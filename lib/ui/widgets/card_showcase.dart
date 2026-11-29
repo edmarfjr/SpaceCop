@@ -574,16 +574,19 @@ class _ShowcasePainter extends CustomPainter {
       def.tint == el.Element.neutral ? null : def.tint,
     );
     if (slash && ticks < HitFlash.lifetime) {
-      _drawCentered(canvas, sprites.slash, _cell(front), paint: tint);
+      //_drawCentered(canvas, sprites.slash, _cell(front), paint: tint);
+      final at = (_cell(front + const GridPos(1, 0)));
+      _anim(canvas,at,ticks,sprites.slash, paint: tint);
     }
     if (slashH && ticks < HitFlash.lifetime) {
       // Centered between its panel and the next, as in battle.
       final at = (_cell(front) + _cell(front + const GridPos(1, 0))) / 2;
-      _drawCentered(canvas, sprites.slashH, at, paint: tint);
+      //_drawCentered(canvas, sprites.slashH, at, paint: tint);
+      _anim(canvas,at,ticks,sprites.slashH,paint: tint);
     }
     for (final cell in pattern) {
       if (def.fx == ChipFx.cut && ticks < HitFlash.lifetime) {
-        _cut(canvas, cell);
+        _cut(canvas, cell, ticks,paint: tint);
       }
       // The battle draws no flash under a slash or a cut.
       //if (!slash && !slashH && def.fx != ChipFx.cut) {
@@ -599,13 +602,14 @@ class _ShowcasePainter extends CustomPainter {
   }
 
   /// Half the slash on [cell], leaning toward it, as the battle's.
-  void _cut(Canvas canvas, GridPos cell) {
+  void _cut(Canvas canvas, GridPos cell, int ticks, {Paint? paint}) {
     final at = _cell(cell);
     canvas
       ..save()
       ..translate(at.dx, at.dy)
       ..rotate(cell.y < 0 ? -0.6 : (cell.y > 0 ? 0.6 : 0));
-    _drawCentered(canvas, sprites.cut, Offset.zero);
+    //_drawCentered(canvas, sprites.cut, Offset.zero);
+    _anim(canvas,Offset.zero,ticks,sprites.cut, paint: paint);
     canvas.restore();
   }
 
@@ -642,6 +646,23 @@ class _ShowcasePainter extends CustomPainter {
       paint: ProjectileLayer.tintOf(kind, element),
     );
   }
+
+  void _anim(Canvas canvas, Offset at, int ticks, List<Sprite> frames, {Paint? paint}) {
+    final def = art.def;
+    if (ticks < 0 || ticks >= HitFlash.lifetime) return;
+    final frame = (ticks * frames.length ~/ HitFlash.lifetime).clamp(
+      0,
+      frames.length - 1,
+    );
+    _drawCentered(
+      canvas,
+      frames[frame],
+      at,
+      paint: paint,
+    );
+  }
+
+  
 
   /// A shot from the hand to [to], then what its hit does there.
   /// The Gancho, as in battle: no shot, its chain reaches from the

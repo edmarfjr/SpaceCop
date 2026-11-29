@@ -2,9 +2,11 @@ import 'dart:math';
 import 'dart:ui';
 
 import 'package:flame/components.dart';
+import 'package:starcop/game/battle/fighter_component.dart';
+import 'package:starcop/game/player_attack_art.dart';
 
 import '../../domain/battle/battle_state.dart';
-import '../../domain/chips/battle_chip.dart' show ChipFx;
+import '../../domain/chips/battle_chip.dart' show ChipFx, ChipDef;
 import '../../domain/element.dart';
 import '../../domain/grid.dart';
 import '../../ui/theme.dart';
@@ -22,11 +24,11 @@ import 'grid_component.dart';
 /// standing on a lower one. The [ground] layer, under every fighter, draws
 /// the warnings on the panels.
 class ProjectileLayer extends Component with ParentIsA<GridComponent> {
-  ProjectileLayer.ground(this.battle, this.sprites)
+  ProjectileLayer.ground(this.battle, this.sprites, this.viewOf)
     : row = null,
       super(priority: 0);
 
-  ProjectileLayer.row(this.battle, this.sprites, int this.row)
+  ProjectileLayer.row(this.battle, this.sprites, this.viewOf, int this.row)
     : super(priority: priorityOf(row) + 1);
 
   /// Priority of the fighters standing on [row]; deeper rows draw later.
@@ -34,6 +36,8 @@ class ProjectileLayer extends Component with ParentIsA<GridComponent> {
 
   final BattleState battle;
   final GameSprites sprites;
+
+  final FighterComponent? Function(Fighter fighter) viewOf;
 
   /// Row this layer draws; null for the ground layer.
   final int? row;
@@ -79,12 +83,30 @@ class ProjectileLayer extends Component with ParentIsA<GridComponent> {
 
   int _frame = 0;
 
+  PlayerAttackArt? _art;
+
+  PlayerAttackArt _artOf(ChipDef def) {
+    if (_art?.def != def) _art = PlayerAttackArt(sprites, def);
+    return _art!;
+  }
+
+  Vector2? _hand() {
+    final view = viewOf(battle.player);
+    if (view == null) return null;
+    final emitter = switch (battle.player.lastChip) {
+      final def? => _artOf(def).emitter,
+      null => PlayerAttackArt.hand,
+    };
+    return view.position - Vector2(view.size.x / 2, view.size.y) + emitter * 2;
+  }
+
   @override
   void update(double dt) => _frame++;
 
   @override
   void render(Canvas canvas) {
     final row = this.row;
+    final hand = _art != null ? _hand() : Vector2(0, -32);
     if (row == null) {
       _renderGround(canvas);
       return;
@@ -96,7 +118,7 @@ class ProjectileLayer extends Component with ParentIsA<GridComponent> {
       (shot.fx == ChipFx.spear ? sprites.spear : sprites.shot[_frame ~/ 6 % 2])
           .render(
             canvas,
-            position: parent.cellCenter(shot.pos) + Vector2(0, -8),
+            position: parent.cellCenter(shot.pos) + Vector2(0, hand!.y),
             size: _size,
             anchor: Anchor.center,
           );
@@ -143,10 +165,14 @@ class ProjectileLayer extends Component with ParentIsA<GridComponent> {
       if (flash.pos.y != row) continue;
       final tint = _tint(flash);
       if (flash.kind == FlashKind.slash) {
-        sprites.slash.render(
+        final frame =
+          (HitFlash.lifetime - flash.ticksLeft) *
+          sprites.slash.length ~/
+          HitFlash.lifetime;
+        sprites.slash[frame.clamp(0, sprites.explosion.length - 1)].render(
           canvas,
-          position: parent.cellCenter(flash.pos),
-          size: sprites.slash.srcSize * 2,
+          position: parent.cellCenter(flash.pos + const GridPos(1, 0)),
+          size: sprites.slash[frame.clamp(0, sprites.explosion.length - 1)].srcSize * 2,
           anchor: Anchor.center,
           overridePaint: tint,
         );
@@ -154,12 +180,16 @@ class ProjectileLayer extends Component with ParentIsA<GridComponent> {
       }
       if (flash.kind == FlashKind.slashH) {
         // Across its panel and the next one, centered between them.
+        final frame =
+          (HitFlash.lifetime - flash.ticksLeft) *
+          sprites.slashH.length ~/
+          HitFlash.lifetime;
         final from = parent.cellCenter(flash.pos);
-        final to = parent.cellCenter(flash.pos + const GridPos(1, 0));
-        sprites.slashH.render(
+        final to = parent.cellCenter(flash.pos + const GridPos(1, 0)) + Vector2(0,-40);
+        sprites.slashH[frame.clamp(0, sprites.explosion.length - 1)].render(
           canvas,
           position: (from + to) / 2,
-          size: sprites.slashH.srcSize * 2,
+          size: sprites.slashH[frame.clamp(0, sprites.explosion.length - 1)].srcSize * 2,
           anchor: Anchor.center,
           overridePaint: tint,
         );
@@ -168,10 +198,18 @@ class ProjectileLayer extends Component with ParentIsA<GridComponent> {
       if (flash.kind == FlashKind.cut) {
         // Half the slash, leaning toward the panel it hits.
         final cut = sprites.cut;
-        final at = parent.cellCenter(flash.pos);
+         final frame =
+          (HitFlash.lifetime - flash.ticksLeft) *
+          sprites.cut.length ~/
+          HitFlash.lifetime;
+        final at = parent.cellCenter(flash.pos) + Vector2(0,-24);
         canvas
           ..save()
-          ..translate(at.x, at.y)
+          ..translate(at.x,
+              flash.pos.y < battle.player.pos.y || flash.pos.y > battle.player.pos.y
+                ? at.y + 24
+                : at.y
+          )
           ..rotate(
             flash.pos.y < battle.player.pos.y
                 ? -_cutAngle
@@ -179,9 +217,9 @@ class ProjectileLayer extends Component with ParentIsA<GridComponent> {
                 ? _cutAngle
                 : 0,
           );
-        cut.render(
+        cut[frame.clamp(0, sprites.explosion.length - 1)].render(
           canvas,
-          size: cut.srcSize * 2,
+          size: cut[frame.clamp(0, sprites.explosion.length - 1)].srcSize * 2,
           anchor: Anchor.center,
           overridePaint: tint,
         );
@@ -194,7 +232,7 @@ class ProjectileLayer extends Component with ParentIsA<GridComponent> {
           HitFlash.lifetime;
       sprites.explosion[frame.clamp(0, sprites.explosion.length - 1)].render(
         canvas,
-        position: parent.cellCenter(flash.pos),
+        position: parent.cellCenter(flash.pos)+ Vector2(0,-32),
         size: _size,
         anchor: Anchor.center,
         overridePaint: tint,

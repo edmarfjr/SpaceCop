@@ -2097,7 +2097,8 @@ abstract final class Chips {
       tagline: 'Enfrente seus inimigos cara a cara.',
       cards: [
         (dagger, 2),
-        (baton, 2),
+        (baton, 1),
+        (sword, 1),
         (areaSteal, 1),
         (shoulderBash, 1),
         (acrobaticLeap, 1),

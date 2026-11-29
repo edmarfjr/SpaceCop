@@ -112,9 +112,9 @@ class BattleWorld extends World
     );
     await add(_grid);
     await _grid.addAll([
-      ProjectileLayer.ground(battle, game.sprites),
+      ProjectileLayer.ground(battle, game.sprites,(fighter) => _views[fighter]),
       for (var row = 0; row < gridRows; row++)
-        ProjectileLayer.row(battle, game.sprites, row),
+        ProjectileLayer.row(battle, game.sprites, (fighter) => _views[fighter],row),
       ShieldLinkLayer(battle, (fighter) => _views[fighter]),
       ChipFxLayer(battle, game.sprites, (fighter) => _views[fighter]),
     ]);

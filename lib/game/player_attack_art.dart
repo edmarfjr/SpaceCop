@@ -33,9 +33,9 @@ class PlayerAttackArt {
   /// The fist in each attack frame that holds something, in art pixels.
   /// Only these poses draw what the card holds (`SpriteFiles.held`).
   static final _fists = <ChipPose, Vector2>{
-    ChipPose.melee: Vector2(22, 9),
+    ChipPose.melee: Vector2(21, 9),
     // The hand at the end of the arm swung down to the right.
-    ChipPose.melee2: Vector2(20, 15),
+    ChipPose.melee2: Vector2(21, 17),
     ChipPose.shoot: Vector2(15, 9),
   };
 

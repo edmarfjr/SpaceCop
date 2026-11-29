@@ -627,12 +627,13 @@ class GameSprites {
 
   Sprite _file(String path) => Sprite(_images[path]!);
 
-  Sprite _frame(String path, int index, double size) => Sprite(
+  Sprite _frame(String path, int index, double size,{sizeY = 0}) => Sprite(
     _images[path]!,
     srcPosition: Vector2(index * size, 0),
-    srcSize: Vector2.all(size),
+    srcSize: Vector2(size,sizeY>0?sizeY:size),
   );
 
+  double sizeY = 0;
   late final Sprite playerIdle = _frame(SpriteFiles.player, 0, 24);
   late final Sprite playerAttack = _frame(SpriteFiles.player, 1, 24);
   late final Sprite playerMelee = _frame(SpriteFiles.player, 2, 24);
@@ -735,9 +736,16 @@ class GameSprites {
       ),
   ];
 
-  late final Sprite slash = _file(SpriteFiles.slash);
-  late final Sprite slashH = _file(SpriteFiles.slashH);
-  late final Sprite cut = _file(SpriteFiles.cut);
+  late final List<Sprite> slash = [
+    for (var i = 0; i < 4; i++) _frame(SpriteFiles.slash, i, 48),
+  ];
+  late final List<Sprite> slashH = [
+    for (var i = 0; i < 4; i++) _frame(SpriteFiles.slashH, i, 32),
+  ];
+  late final List<Sprite> cut = [
+    for (var i = 0; i < 4; i++) _frame(SpriteFiles.cut, i, 16),
+  ];
+ 
 
   /// The middle 16x24 of the slash: a Foice cut.
   // late final Sprite cut = Sprite(
