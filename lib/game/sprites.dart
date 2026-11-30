@@ -219,10 +219,11 @@ abstract final class SpriteFiles {
     ObstacleKind.turret: 'obstacles/drone.png',
     ObstacleKind.reflector: 'chips/stasisGen.png',
     ObstacleKind.tesla: 'chips/teslaCoil.png',
-    ObstacleKind.medic: 'chips/droneCura.png',
+    ObstacleKind.medic: 'obstacles/droneCura.png',
     ObstacleKind.decoy: player,
     ObstacleKind.spear: 'obstacles/lanca.png',
     ObstacleKind.dynamite: 'obstacles/dinamite.png',
+    ObstacleKind.mine: 'obstacles/mina.png',
   };
 
   static final chips = <String, String>{

@@ -759,7 +759,7 @@ class HitFlash {
   HitFlash(this.pos, [this.kind = FlashKind.explosion, this.element]);
 
   /// Long enough for the 4-frame explosion.
-  static const int lifetime = 12;
+  static int lifetime = 8;
 
   final GridPos pos;
   final FlashKind kind;

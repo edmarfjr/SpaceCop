@@ -78,7 +78,7 @@ class GridComponent extends PositionComponent {
             .render(canvas, position: topLeft, size: panelSize);
         if (panel.mine) {
           sprites
-              .chip(Chips.mine)
+              .obstacle(ObstacleKind.mine)
               .render(
                 canvas,
                 position: cellCenter(pos),

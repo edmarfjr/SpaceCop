@@ -2052,20 +2052,20 @@ abstract final class Chips {
 
   /// The decks a new run can start with, picked after "Novo jogo".
   static const starterDecks = [
-    /*  StarterDeck(
+      StarterDeck(
       name: 'teste e animação',
       tagline: 'Testar animações das cartas.',
       cards: [
-        (sniper, 2),
+        (teslaCoil, 2),
         (medicDrone, 2),
-        (homingRocket, 2),
+        (fireTurret, 2),
         (laserSight, 1),
         (neuralVine, 1),
         (mortar, 1),
         (seismicHammer, 1),
       ],
     ),
-    */
+    
     StarterDeck(
       name: 'Kit Padrão',
       tagline: 'Esteja equipado e preparado para qualquer desafio.',
