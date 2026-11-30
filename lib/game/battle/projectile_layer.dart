@@ -90,15 +90,58 @@ class ProjectileLayer extends Component with ParentIsA<GridComponent> {
     return _art!;
   }
 
-  Vector2? _hand() {
-    final view = viewOf(battle.player);
-    if (view == null) return null;
-    final emitter = switch (battle.player.lastChip) {
-      final def? => _artOf(def).emitter,
-      null => PlayerAttackArt.hand,
-    };
-    return view.position - Vector2(view.size.x / 2, view.size.y) + emitter * 2;
+  /// Height of a flash on a body (a blow, a charge), in px above the
+  /// panel's center.
+  static const double _bodyLift = 32;
+
+  /// How far above its panel's center each shot flies, fixed when it is
+  /// first drawn: level with the gun that fired it.
+  final _lifts = Expando<double>();
+
+  double _liftOf(Projectile shot) =>
+      _lifts[shot] ??= _shooterLift(shot.shooter, shot.pos.y);
+
+  /// Height of [shooter]'s gun above the center of the panels of [row]:
+  /// the barrel of the player's card (or the bare hand), the tip of an
+  /// enemy's gun read from its art, or a turret's barrel.
+  double _shooterLift(Fighter? shooter, int row) {
+    final center = parent.cellCenter(GridPos(0, row)).y;
+    switch (shooter) {
+      case EnemyFighter(:final def):
+        final view = viewOf(shooter);
+        final tip = sprites.enemyGunTip(def);
+        if (view == null || tip == null) break;
+        final y =
+            view.position.y - view.size.y + tip.y * FighterComponent.artScale;
+        return center - y;
+      case Obstacle():
+        // The barrel is a quarter down the art, like its muzzle flash.
+        final view = viewOf(shooter);
+        if (view == null) break;
+        return center - (view.position.y - view.size.y * 0.75);
+      default:
+        break;
+    }
+    // The player's, and shots fired from nowhere: from the player's gun.
+    final player = battle.player;
+    final def = player.lastChip;
+    final art = def == null ? null : _artOf(def);
+    final body = art?.body ?? sprites.playerIdle;
+    final emitter = art?.emitter ?? PlayerAttackArt.hand;
+    final feet = parent.cellFeet(GridPos(0, row)).y;
+    final y = feet - (body.srcSize.y - emitter.y) * FighterComponent.artScale;
+    return center - y;
   }
+
+  /// Where [flash] is drawn above its panel's center.
+  double _flashLift(HitFlash flash) => switch (flash.height) {
+    FlashHeight.ground => 0,
+    FlashHeight.body => _bodyLift,
+    FlashHeight.shot => switch (flash.shot) {
+      final shot? => _liftOf(shot),
+      null => _bodyLift,
+    },
+  };
 
   @override
   void update(double dt) => _frame++;
@@ -106,7 +149,6 @@ class ProjectileLayer extends Component with ParentIsA<GridComponent> {
   @override
   void render(Canvas canvas) {
     final row = this.row;
-    final hand = _art != null ? _hand() : Vector2(0, -32);
     if (row == null) {
       _renderGround(canvas);
       return;
@@ -118,7 +160,7 @@ class ProjectileLayer extends Component with ParentIsA<GridComponent> {
       (shot.fx == ChipFx.spear ? sprites.spear : sprites.shot[_frame ~/ 6 % 2])
           .render(
             canvas,
-            position: parent.cellCenter(shot.pos) + Vector2(0, hand!.y),
+            position: parent.cellCenter(shot.pos) - Vector2(0, _liftOf(shot)),
             size: _size,
             anchor: Anchor.center,
           );
@@ -166,13 +208,17 @@ class ProjectileLayer extends Component with ParentIsA<GridComponent> {
       final tint = _tint(flash);
       if (flash.kind == FlashKind.slash) {
         final frame =
-          (HitFlash.lifetime - flash.ticksLeft) *
-          sprites.slash.length ~/
-          HitFlash.lifetime;
+            (HitFlash.lifetime - flash.ticksLeft) *
+            sprites.slash.length ~/
+            HitFlash.lifetime;
         sprites.slash[frame.clamp(0, sprites.explosion.length - 1)].render(
           canvas,
           position: parent.cellCenter(flash.pos + const GridPos(1, 0)),
-          size: sprites.slash[frame.clamp(0, sprites.explosion.length - 1)].srcSize * 2,
+          size:
+              sprites
+                  .slash[frame.clamp(0, sprites.explosion.length - 1)]
+                  .srcSize *
+              2,
           anchor: Anchor.center,
           overridePaint: tint,
         );
@@ -181,15 +227,21 @@ class ProjectileLayer extends Component with ParentIsA<GridComponent> {
       if (flash.kind == FlashKind.slashH) {
         // Across its panel and the next one, centered between them.
         final frame =
-          (HitFlash.lifetime - flash.ticksLeft) *
-          sprites.slashH.length ~/
-          HitFlash.lifetime;
+            (HitFlash.lifetime - flash.ticksLeft) *
+            sprites.slashH.length ~/
+            HitFlash.lifetime;
         final from = parent.cellCenter(flash.pos);
-        final to = parent.cellCenter(flash.pos + const GridPos(1, 0)) + Vector2(0,-40);
+        final to =
+            parent.cellCenter(flash.pos + const GridPos(1, 0)) +
+            Vector2(0, -40);
         sprites.slashH[frame.clamp(0, sprites.explosion.length - 1)].render(
           canvas,
           position: (from + to) / 2,
-          size: sprites.slashH[frame.clamp(0, sprites.explosion.length - 1)].srcSize * 2,
+          size:
+              sprites
+                  .slashH[frame.clamp(0, sprites.explosion.length - 1)]
+                  .srcSize *
+              2,
           anchor: Anchor.center,
           overridePaint: tint,
         );
@@ -198,17 +250,19 @@ class ProjectileLayer extends Component with ParentIsA<GridComponent> {
       if (flash.kind == FlashKind.cut) {
         // Half the slash, leaning toward the panel it hits.
         final cut = sprites.cut;
-         final frame =
-          (HitFlash.lifetime - flash.ticksLeft) *
-          sprites.cut.length ~/
-          HitFlash.lifetime;
-        final at = parent.cellCenter(flash.pos) + Vector2(0,-24);
+        final frame =
+            (HitFlash.lifetime - flash.ticksLeft) *
+            sprites.cut.length ~/
+            HitFlash.lifetime;
+        final at = parent.cellCenter(flash.pos) + Vector2(0, -24);
         canvas
           ..save()
-          ..translate(at.x,
-              flash.pos.y < battle.player.pos.y || flash.pos.y > battle.player.pos.y
+          ..translate(
+            at.x,
+            flash.pos.y < battle.player.pos.y ||
+                    flash.pos.y > battle.player.pos.y
                 ? at.y + 24
-                : at.y
+                : at.y,
           )
           ..rotate(
             flash.pos.y < battle.player.pos.y
@@ -232,7 +286,7 @@ class ProjectileLayer extends Component with ParentIsA<GridComponent> {
           HitFlash.lifetime;
       sprites.explosion[frame.clamp(0, sprites.explosion.length - 1)].render(
         canvas,
-        position: parent.cellCenter(flash.pos)+ Vector2(0,-32),
+        position: parent.cellCenter(flash.pos) - Vector2(0, _flashLift(flash)),
         size: _size,
         anchor: Anchor.center,
         overridePaint: tint,

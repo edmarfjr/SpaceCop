@@ -19,7 +19,7 @@ import 'projectile_layer.dart';
 class FighterComponent extends PositionComponent with ParentIsA<GridComponent> {
   FighterComponent(this.fighter, this.sprites)
     : super(anchor: Anchor.bottomCenter) {
-    size = _idleSprite.srcSize * _scale;
+    size = _idleSprite.srcSize * artScale;
   }
 
   final Fighter fighter;
@@ -28,7 +28,7 @@ class FighterComponent extends PositionComponent with ParentIsA<GridComponent> {
   /// The view is 2x the cart's 128px. Every sprite uses this same scale, so
   /// an art pixel is the same size everywhere; bigger units are bigger in
   /// the art itself.
-  static const double _scale = 2;
+  static const double artScale = 2;
 
   Sprite get _idleSprite {
     return switch (fighter) {
@@ -75,8 +75,8 @@ class FighterComponent extends PositionComponent with ParentIsA<GridComponent> {
     if (held == null || at == null) return;
     held.render(
       canvas,
-      position: at * _scale,
-      size: held.srcSize * _scale,
+      position: at * artScale,
+      size: held.srcSize * artScale,
       overridePaint: _flashing ? _hurtPaint : null,
     );
   }
@@ -143,6 +143,10 @@ class FighterComponent extends PositionComponent with ParentIsA<GridComponent> {
   double _clock = 0;
 
   static const _turretFlashTicks = 4;
+
+  /// Row of the muzzle flash's art on its burst's point (see
+  /// `PlayerAttackArt`), set on the gun's tip.
+  static const _muzzleRootY = 3;
 
   /// Seconds each frame of an animated obstacle (the Drone) shows.
   static const _obstacleFrameTime = 0.15;
@@ -280,14 +284,14 @@ class FighterComponent extends PositionComponent with ParentIsA<GridComponent> {
       frame.render(
         canvas,
         position: Vector2(0, size.y / 2),
-        size: frame.srcSize * _scale,
+        size: frame.srcSize * artScale,
         anchor: Anchor.centerLeft,
       );
     }
     if (shielded) {
       final frames = sprites.energyShield;
       final frame = frames[(_clock / _shieldFrameTime).floor() % frames.length];
-      final shieldSize = frame.srcSize * _scale;
+      final shieldSize = frame.srcSize * artScale;
       frame.render(
         canvas,
         position: size / 2,
@@ -307,7 +311,7 @@ class FighterComponent extends PositionComponent with ParentIsA<GridComponent> {
         sprites.muzzle.render(
           canvas,
           position: Vector2(size.x, size.y * 0.25),
-          size: sprites.muzzle.srcSize * _scale,
+          size: sprites.muzzle.srcSize * artScale,
         );
       }
       // Time left, as a bar under the turret.
@@ -328,9 +332,24 @@ class FighterComponent extends PositionComponent with ParentIsA<GridComponent> {
     if (_attackArt case PlayerAttackArt(:final muzzle, :final muzzleAt?)) {
       muzzle.render(
         canvas,
-        position: muzzleAt * _scale,
-        size: muzzle.srcSize * _scale,
+        position: muzzleAt * artScale,
+        size: muzzle.srcSize * artScale,
       );
+    }
+    // An enemy's shot: the flash at its gun's tip, pointing left.
+    if (fighter case EnemyFighter(
+      :final def,
+      :final muzzleTicks,
+    ) when muzzleTicks > 0) {
+      if (sprites.enemyGunTip(def) case final tip?) {
+        final muzzle = sprites.muzzle;
+        canvas
+          ..save()
+          ..translate(tip.x * artScale, (tip.y - _muzzleRootY) * artScale)
+          ..scale(-1, 1);
+        muzzle.render(canvas, size: muzzle.srcSize * artScale);
+        canvas.restore();
+      }
     }
     // Enemy life bar, under the feet. Parts (a boss's arms) have none of
     // their own.
@@ -370,7 +389,7 @@ class FighterComponent extends PositionComponent with ParentIsA<GridComponent> {
         frame.render(
           canvas,
           position: Vector2(size.x / 2, 6),
-          size: frame.srcSize * _scale,
+          size: frame.srcSize * artScale,
           anchor: Anchor.bottomCenter,
         );
       }

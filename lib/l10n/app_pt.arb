@@ -1,0 +1,3889 @@
+{
+  "@@locale": "pt",
+  "appTitle": "StarCop's Raid",
+  "@appTitle": {
+    "description": "Nome do jogo (título da janela/tarefa)."
+  },
+  "commonBack": "Voltar",
+  "@commonBack": {
+    "description": "Botão que volta à tela anterior."
+  },
+  "commonContinue": "Continuar",
+  "@commonContinue": {
+    "description": "Botão: continuar a run salva ou sair da pausa."
+  },
+  "commonManual": "Manual",
+  "commonSettings": "Configurações",
+  "commonMainMenu": "Menu principal",
+  "settingsTitle": "Configurações",
+  "@settingsTitle": {
+    "description": "Título da tela de configurações (mostrado em maiúsculas)."
+  },
+  "settingsSound": "SOM",
+  "@settingsSound": {
+    "description": "Título da janela de áudio, em maiúsculas."
+  },
+  "settingsMusic": "Música",
+  "settingsEffects": "Efeitos",
+  "settingsAudio": "Áudio",
+  "@settingsAudio": {
+    "description": "Rótulo do interruptor que liga/desliga todo o som."
+  },
+  "settingsOn": "Ligado",
+  "settingsOff": "Mudo",
+  "settingsLanguage": "IDIOMA",
+  "@settingsLanguage": {
+    "description": "Título da janela de idioma, em maiúsculas."
+  },
+  "settingsLanguageHint": "Os textos mudam na hora.",
+  "settingsVolume": "{percent}%",
+  "@settingsVolume": {
+    "description": "Volume em porcentagem.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "pauseTitle": "PAUSA",
+  "pauseTime": "Tempo {time}",
+  "@pauseTime": {
+    "description": "Tempo de jogo da run, já formatado (ex.: 12:34).",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "pauseViewDeck": "Ver deck",
+  "pauseAbandon": "Abandonar run",
+  "abandonTitle": "ABANDONAR RUN?",
+  "abandonBody": "A run termina aqui, como uma derrota.",
+  "abandonConfirm": "Abandonar",
+  "deckTabDraw": "Compra",
+  "@deckTabDraw": {
+    "description": "Aba da pilha de compra."
+  },
+  "deckTabHand": "Mão",
+  "deckTabDiscard": "Descarte",
+  "deckTabAll": "Deck",
+  "deckTab": "{tab} {count}",
+  "@deckTab": {
+    "description": "Aba do deck com o número de cartas.",
+    "placeholders": {
+      "tab": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deckEmpty": "Nenhuma carta aqui · toque para fechar",
+  "deckHintRun": "Deck ({count}) · toque numa carta para ver · fora para fechar",
+  "@deckHintRun": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deckHintBattle": "Toque numa carta para ver · fora das abas para fechar",
+  "enemyMobileCannonName": "Canhão Móvel",
+  "@enemyMobileCannonName": {
+    "description": "Nome do inimigo (Enemies.mobileCannon), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyRootName": "Raiz",
+  "@enemyRootName": {
+    "description": "Nome do inimigo (Enemies.root), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyBubblerName": "Bolhador",
+  "@enemyBubblerName": {
+    "description": "Nome do inimigo (Enemies.bubbler), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyCannonName": "Canhão Fixo",
+  "@enemyCannonName": {
+    "description": "Nome do inimigo (Enemies.cannon), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyBruteName": "Capanga Bruto",
+  "@enemyBruteName": {
+    "description": "Nome do inimigo (Enemies.brute), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyDiggerName": "Capanga Engenheiro",
+  "@enemyDiggerName": {
+    "description": "Nome do inimigo (Enemies.digger), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyPrismName": "Capanga Infiltrador",
+  "@enemyPrismName": {
+    "description": "Nome do inimigo (Enemies.prism), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyLavaGuardName": "Guardião de Lava",
+  "@enemyLavaGuardName": {
+    "description": "Nome do inimigo (Enemies.lavaGuard), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyColossusName": "Colosso Sísmico",
+  "@enemyColossusName": {
+    "description": "Nome do inimigo (Enemies.colossus), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyColossusFistName": "Punho",
+  "@enemyColossusFistName": {
+    "description": "Nome do inimigo (Enemies.colossusFist), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyMaestroName": "Maestro Elemental",
+  "@enemyMaestroName": {
+    "description": "Nome do inimigo (Enemies.maestro), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyNoteName": "Nota",
+  "@enemyNoteName": {
+    "description": "Nome do inimigo (Enemies.note), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyGruntGunName": "Capanga Atirador",
+  "@enemyGruntGunName": {
+    "description": "Nome do inimigo (Enemies.gruntGun), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyGruntDuckName": "Capanga Atirador Agachado",
+  "@enemyGruntDuckName": {
+    "description": "Nome do inimigo (Enemies.gruntDuck), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyGruntMeleeName": "Capanga Corpo-a-Corpo",
+  "@enemyGruntMeleeName": {
+    "description": "Nome do inimigo (Enemies.gruntMelee), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyGruntGrenadeName": "Capanga Granada",
+  "@enemyGruntGrenadeName": {
+    "description": "Nome do inimigo (Enemies.gruntGrenade), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyGruntArtilleryName": "Capanga Artilharia",
+  "@enemyGruntArtilleryName": {
+    "description": "Nome do inimigo (Enemies.gruntArtillery), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemySentryName": "Torreta",
+  "@enemySentryName": {
+    "description": "Nome do inimigo (Enemies.sentry), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyRoosterName": "TecnoCocó",
+  "@enemyRoosterName": {
+    "description": "Nome do inimigo (Enemies.rooster), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyTwoHeadName": "Capanga de Duas Cabeças",
+  "@enemyTwoHeadName": {
+    "description": "Nome do inimigo (Enemies.twoHead), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyTankName": "Tanque de Guerra",
+  "@enemyTankName": {
+    "description": "Nome do inimigo (Enemies.tank), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyColonelName": "Coronel Inimigo",
+  "@enemyColonelName": {
+    "description": "Nome do inimigo (Enemies.colonel), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyColonelGuardName": "Guarda-costas",
+  "@enemyColonelGuardName": {
+    "description": "Nome do inimigo (Enemies.colonelGuard), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyArgosName": "ARGOS",
+  "@enemyArgosName": {
+    "description": "Nome do inimigo (Enemies.argos), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyArgosTurretName": "Torre de Defesa",
+  "@enemyArgosTurretName": {
+    "description": "Nome do inimigo (Enemies.argosTurret), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyEtWarriorName": "ET Guerreiro",
+  "@enemyEtWarriorName": {
+    "description": "Nome do inimigo (Enemies.etWarrior), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyEtGunnerName": "ET Atirador",
+  "@enemyEtGunnerName": {
+    "description": "Nome do inimigo (Enemies.etGunner), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyEtTrapName": "ET Emboscador",
+  "@enemyEtTrapName": {
+    "description": "Nome do inimigo (Enemies.etTrap), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyEtShamanName": "ET Xamã",
+  "@enemyEtShamanName": {
+    "description": "Nome do inimigo (Enemies.etShaman), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyEnergySphereName": "Esfera de Energia",
+  "@enemyEnergySphereName": {
+    "description": "Nome do inimigo (Enemies.energySphere), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyEtRiderName": "ET Montado",
+  "@enemyEtRiderName": {
+    "description": "Nome do inimigo (Enemies.etRider), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyEtShieldBearerName": "ET Escudeiro",
+  "@enemyEtShieldBearerName": {
+    "description": "Nome do inimigo (Enemies.etShieldBearer), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyEtHealerName": "ET Curandeiro",
+  "@enemyEtHealerName": {
+    "description": "Nome do inimigo (Enemies.etHealer), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemySentinelName": "Sentinela Ancestral",
+  "@enemySentinelName": {
+    "description": "Nome do inimigo (Enemies.sentinel), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyScarabName": "Escaravelho Mecânico",
+  "@enemyScarabName": {
+    "description": "Nome do inimigo (Enemies.scarab), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyLeaperName": "Saltador",
+  "@enemyLeaperName": {
+    "description": "Nome do inimigo (Enemies.leaper), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyRuinGolemName": "Golem das Ruínas",
+  "@enemyRuinGolemName": {
+    "description": "Nome do inimigo (Enemies.ruinGolem), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyPriestessName": "Sacerdotisa ET",
+  "@enemyPriestessName": {
+    "description": "Nome do inimigo (Enemies.priestess), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyPortalName": "Portal Ancestral",
+  "@enemyPortalName": {
+    "description": "Nome do inimigo (Enemies.portal), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyTribeKingName": "Rei da Tribo",
+  "@enemyTribeKingName": {
+    "description": "Nome do inimigo (Enemies.tribeKing), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyTotemName": "Totem Ancestral",
+  "@enemyTotemName": {
+    "description": "Nome do inimigo (Enemies.totem), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyHighPriestName": "Sacerdote Xul",
+  "@enemyHighPriestName": {
+    "description": "Nome do inimigo (Enemies.highPriest), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemySerpentName": "Serpente Ancestral",
+  "@enemySerpentName": {
+    "description": "Nome do inimigo (Enemies.serpent), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemySerpentBodyName": "Corpo da Serpente",
+  "@enemySerpentBodyName": {
+    "description": "Nome do inimigo (Enemies.serpentBody), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemySerpentTailName": "Cauda da Serpente",
+  "@enemySerpentTailName": {
+    "description": "Nome do inimigo (Enemies.serpentTail), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyVoidEyeName": "Olho do Abismo",
+  "@enemyVoidEyeName": {
+    "description": "Nome do inimigo (Enemies.voidEye), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyHemisphereName": "Hemisfério",
+  "@enemyHemisphereName": {
+    "description": "Nome do inimigo (Enemies.hemisphere), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyShadowGunName": "Sombra Atiradora",
+  "@enemyShadowGunName": {
+    "description": "Nome do inimigo (Enemies.shadowGun), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyShadowFlyName": "Sombra Alada",
+  "@enemyShadowFlyName": {
+    "description": "Nome do inimigo (Enemies.shadowFly), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyShadowJumperName": "Sombra Saltadora",
+  "@enemyShadowJumperName": {
+    "description": "Nome do inimigo (Enemies.shadowJumper), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyShadowNestName": "Ninho",
+  "@enemyShadowNestName": {
+    "description": "Nome do inimigo (Enemies.shadowNest), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyShadowTickName": "Carrapato",
+  "@enemyShadowTickName": {
+    "description": "Nome do inimigo (Enemies.shadowTick), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyPredatorName": "Predador",
+  "@enemyPredatorName": {
+    "description": "Nome do inimigo (Enemies.predator), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyStalkerName": "Espreitador",
+  "@enemyStalkerName": {
+    "description": "Nome do inimigo (Enemies.stalker), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyKindMachine": "Máquina",
+  "@enemyKindMachine": {
+    "description": "Tipo de inimigo: blindado (Projétil faz metade, Energia o dobro)."
+  },
+  "enemyKindOrganic": "Orgânico",
+  "@enemyKindOrganic": {
+    "description": "Tipo de inimigo: carne (Projétil faz +50%, Energia metade)."
+  },
+  "enemyKindEthereal": "Etéreo",
+  "@enemyKindEthereal": {
+    "description": "Tipo de inimigo: fora da matéria normal (Projétil e Corpo-a-corpo o atravessam)."
+  },
+  "elementNeutral": "Neutro",
+  "@elementNeutral": {
+    "description": "Elemento de um inimigo."
+  },
+  "elementFire": "Fogo",
+  "@elementFire": {
+    "description": "Elemento de um inimigo."
+  },
+  "elementAqua": "Aqua",
+  "@elementAqua": {
+    "description": "Elemento de um inimigo."
+  },
+  "elementElec": "Elétrico",
+  "@elementElec": {
+    "description": "Elemento de um inimigo."
+  },
+  "elementWood": "Madeira",
+  "@elementWood": {
+    "description": "Elemento de um inimigo."
+  },
+  "bestiaryTierCommon": "Comum",
+  "@bestiaryTierCommon": {
+    "description": "Categoria de inimigo no Compêndio: inimigo de batalha normal."
+  },
+  "bestiaryTierElite": "Elite",
+  "@bestiaryTierElite": {
+    "description": "Categoria de inimigo no Compêndio: inimigo de batalha de elite."
+  },
+  "bestiaryTierBoss": "Chefe",
+  "@bestiaryTierBoss": {
+    "description": "Categoria de inimigo no Compêndio: chefe da missão."
+  },
+  "bestiaryGruntGunDesc": "Alinha com você e atira (10).",
+  "@bestiaryGruntGunDesc": {
+    "description": "Compêndio: como o inimigo gruntGun luta. Caixa pequena; números entre parênteses são dano."
+  },
+  "bestiaryGruntDuckDesc": "No fundo, rajadas de 3 tiros de 5.",
+  "@bestiaryGruntDuckDesc": {
+    "description": "Compêndio: como o inimigo gruntDuck luta. Caixa pequena; números entre parênteses são dano."
+  },
+  "bestiaryGruntMeleeDesc": "Avança, corta e volta. Racha os painéis.",
+  "@bestiaryGruntMeleeDesc": {
+    "description": "Compêndio: como o inimigo gruntMelee luta. Caixa pequena; números entre parênteses são dano."
+  },
+  "bestiaryGruntGrenadeDesc": "Granada no seu painel, que vira Lava.",
+  "@bestiaryGruntGrenadeDesc": {
+    "description": "Compêndio: como o inimigo gruntGrenade luta. Caixa pequena; números entre parênteses são dano."
+  },
+  "bestiaryGruntArtilleryDesc": "Mísseis no seu painel. O aviso é longo.",
+  "@bestiaryGruntArtilleryDesc": {
+    "description": "Compêndio: como o inimigo gruntArtillery luta. Caixa pequena; números entre parênteses são dano."
+  },
+  "bestiarySentryDesc": "Sobe do chão, atira na linha e afunda.",
+  "@bestiarySentryDesc": {
+    "description": "Compêndio: como o inimigo sentry luta. Caixa pequena; números entre parênteses são dano."
+  },
+  "bestiaryRoosterDesc": "No fundo. Investe (15) se você ficar na linha.",
+  "@bestiaryRoosterDesc": {
+    "description": "Compêndio: como o inimigo rooster luta. Caixa pequena; números entre parênteses são dano."
+  },
+  "bestiaryBruteDesc": "Escudo frontal. Investe pela sua linha.",
+  "@bestiaryBruteDesc": {
+    "description": "Compêndio: como o inimigo brute luta. Caixa pequena; números entre parênteses são dano."
+  },
+  "bestiaryDiggerDesc": "Cava, surge e fura seu painel.",
+  "@bestiaryDiggerDesc": {
+    "description": "Compêndio: como o inimigo digger luta. Caixa pequena; números entre parênteses são dano."
+  },
+  "bestiaryPrismDesc": "Em dupla. Reflete tiros fora de linha.",
+  "@bestiaryPrismDesc": {
+    "description": "Compêndio: como o inimigo prism luta. Caixa pequena; números entre parênteses são dano."
+  },
+  "bestiaryLavaGuardDesc": "Espalha Lava e varre sua linha com fogo.",
+  "@bestiaryLavaGuardDesc": {
+    "description": "Compêndio: como o inimigo lavaGuard luta. Caixa pequena; números entre parênteses são dano."
+  },
+  "bestiaryTwoHeadDesc": "Na linha: rajada de 3. Fora: 2 granadas de Lava.",
+  "@bestiaryTwoHeadDesc": {
+    "description": "Compêndio: como o inimigo twoHead luta. Caixa pequena; números entre parênteses são dano."
+  },
+  "bestiaryTankDesc": "2 painéis. Rajadas, morteiros e investidas.",
+  "@bestiaryTankDesc": {
+    "description": "Compêndio: como o inimigo tank luta. Caixa pequena; números entre parênteses são dano."
+  },
+  "bestiaryColonelDesc": "Com 2 Guarda-costas. Rajada, tiro de precisão e molotov.",
+  "@bestiaryColonelDesc": {
+    "description": "Compêndio: como o inimigo colonel luta. Caixa pequena; números entre parênteses são dano."
+  },
+  "bestiaryArgosDesc": "A IA da base. Com o núcleo aberto, Energia causa o triplo.",
+  "@bestiaryArgosDesc": {
+    "description": "Compêndio: como o inimigo argos luta. Caixa pequena; números entre parênteses são dano."
+  },
+  "bestiaryEtWarriorDesc": "Golpe de alcance 2. Foge depois.",
+  "@bestiaryEtWarriorDesc": {
+    "description": "Compêndio: como o inimigo etWarrior luta. Caixa pequena; números entre parênteses são dano."
+  },
+  "bestiaryEtGunnerDesc": "Atira (10) e foge.",
+  "@bestiaryEtGunnerDesc": {
+    "description": "Compêndio: como o inimigo etGunner luta. Caixa pequena; números entre parênteses são dano."
+  },
+  "bestiaryEtTrapDesc": "Enterrado: só Explosivo o atinge.",
+  "@bestiaryEtTrapDesc": {
+    "description": "Compêndio: como o inimigo etTrap luta. Caixa pequena; números entre parênteses são dano."
+  },
+  "bestiaryEtShamanDesc": "Deixa Esferas que soltam morteiros.",
+  "@bestiaryEtShamanDesc": {
+    "description": "Compêndio: como o inimigo etShaman luta. Caixa pequena; números entre parênteses são dano."
+  },
+  "bestiaryEtShieldBearerDesc": "Protege um aliado com o escudo.",
+  "@bestiaryEtShieldBearerDesc": {
+    "description": "Compêndio: como o inimigo etShieldBearer luta. Caixa pequena; números entre parênteses são dano."
+  },
+  "bestiaryEtHealerDesc": "Cura o aliado mais ferido. Atordoe-o.",
+  "@bestiaryEtHealerDesc": {
+    "description": "Compêndio: como o inimigo etHealer luta. Caixa pequena; números entre parênteses são dano."
+  },
+  "bestiarySentinelDesc": "Varre suas fileiras com laser.",
+  "@bestiarySentinelDesc": {
+    "description": "Compêndio: como o inimigo sentinel luta. Caixa pequena; números entre parênteses são dano."
+  },
+  "bestiaryScarabDesc": "Em trio. Ao seu lado, pisca e explode em cruz.",
+  "@bestiaryScarabDesc": {
+    "description": "Compêndio: como o inimigo scarab luta. Caixa pequena; números entre parênteses são dano."
+  },
+  "bestiaryLeaperDesc": "Salta no seu painel (20). Saia dele.",
+  "@bestiaryLeaperDesc": {
+    "description": "Compêndio: como o inimigo leaper luta. Caixa pequena; números entre parênteses são dano."
+  },
+  "bestiaryEtRiderDesc": "2 painéis. Só investe pela sua linha.",
+  "@bestiaryEtRiderDesc": {
+    "description": "Compêndio: como o inimigo etRider luta. Caixa pequena; números entre parênteses são dano."
+  },
+  "bestiaryRuinGolemDesc": "Racha sua coluna. Acerte o punho.",
+  "@bestiaryRuinGolemDesc": {
+    "description": "Compêndio: como o inimigo ruinGolem luta. Caixa pequena; números entre parênteses são dano."
+  },
+  "bestiaryPriestessDesc": "Teleporta e cria cópias frágeis.",
+  "@bestiaryPriestessDesc": {
+    "description": "Compêndio: como o inimigo priestess luta. Caixa pequena; números entre parênteses são dano."
+  },
+  "bestiaryPortalDesc": "Solta guerreiros a cada poucos segundos.",
+  "@bestiaryPortalDesc": {
+    "description": "Compêndio: como o inimigo portal luta. Caixa pequena; números entre parênteses são dano."
+  },
+  "bestiaryTribeKingDesc": "Invulnerável enquanto houver Totens.",
+  "@bestiaryTribeKingDesc": {
+    "description": "Compêndio: como o inimigo tribeKing luta. Caixa pequena; números entre parênteses são dano."
+  },
+  "bestiaryHighPriestDesc": "Runas no seu lado: pise nelas para apagar.",
+  "@bestiaryHighPriestDesc": {
+    "description": "Compêndio: como o inimigo highPriest luta. Caixa pequena; números entre parênteses são dano."
+  },
+  "bestiarySerpentDesc": "Mergulha e surge sob você. Quebre os segmentos.",
+  "@bestiarySerpentDesc": {
+    "description": "Compêndio: como o inimigo serpent luta. Caixa pequena; números entre parênteses são dano."
+  },
+  "bestiaryShadowGunDesc": "Alinha com você e atira (10).",
+  "@bestiaryShadowGunDesc": {
+    "description": "Compêndio: como o inimigo shadowGun luta. Caixa pequena; números entre parênteses são dano."
+  },
+  "bestiaryShadowFlyDesc": "Teleporta e lança uma bola.",
+  "@bestiaryShadowFlyDesc": {
+    "description": "Compêndio: como o inimigo shadowFly luta. Caixa pequena; números entre parênteses são dano."
+  },
+  "bestiaryShadowJumperDesc": "Sólida só durante o salto.",
+  "@bestiaryShadowJumperDesc": {
+    "description": "Compêndio: como o inimigo shadowJumper luta. Caixa pequena; números entre parênteses são dano."
+  },
+  "bestiaryShadowNestDesc": "Choca Carrapatos que explodem.",
+  "@bestiaryShadowNestDesc": {
+    "description": "Compêndio: como o inimigo shadowNest luta. Caixa pequena; números entre parênteses são dano."
+  },
+  "bestiaryPredatorDesc": "Some e corta sua coluna inteira.",
+  "@bestiaryPredatorDesc": {
+    "description": "Compêndio: como o inimigo predator luta. Caixa pequena; números entre parênteses são dano."
+  },
+  "bestiaryStalkerDesc": "Investe pela sua linha, rachando o chão.",
+  "@bestiaryStalkerDesc": {
+    "description": "Compêndio: como o inimigo stalker luta. Caixa pequena; números entre parênteses são dano."
+  },
+  "bestiaryVoidEyeDesc": "Ao se partir, solta Hemisférios e fica invulnerável.",
+  "@bestiaryVoidEyeDesc": {
+    "description": "Compêndio: como o inimigo voidEye luta. Caixa pequena; números entre parênteses são dano."
+  },
+  "rarityCommon": "Comum",
+  "@rarityCommon": {
+    "description": "Raridade de carta ou relíquia."
+  },
+  "rarityUncommon": "Incomum",
+  "rarityRare": "Raro",
+  "familyProjectile": "Projétil",
+  "@familyProjectile": {
+    "description": "Família de carta (tag na carta e no manual)."
+  },
+  "familyExplosive": "Explosivo",
+  "familyEnergy": "Energia",
+  "@familyEnergy": {
+    "description": "Família de carta: armas de energia."
+  },
+  "familyMelee": "Corpo-a-corpo",
+  "@familyMelee": {
+    "description": "Família de carta: ataques corpo a corpo."
+  },
+  "familyEquipment": "Equipamento",
+  "familyConsumable": "Consumível",
+  "familyTactical": "Tático",
+  "deckTestName": "teste e animação",
+  "@deckTestName": {
+    "description": "Deck inicial de teste (desenvolvimento)."
+  },
+  "deckTestTagline": "Testar animações das cartas.",
+  "deckStandardName": "Kit Padrão",
+  "@deckStandardName": {
+    "description": "Nome de deck inicial, escolhido em Novo jogo."
+  },
+  "deckStandardTagline": "Esteja equipado e preparado para qualquer desafio.",
+  "@deckStandardTagline": {
+    "description": "Frase sob o nome do deck inicial."
+  },
+  "deckProjectileName": "Projéteis",
+  "deckProjectileTagline": "Encare seus inimigos com puro poder de fogo.",
+  "deckMeleeName": "Corpo-a-corpo",
+  "deckMeleeTagline": "Enfrente seus inimigos cara a cara.",
+  "deckEnergyName": "Energia",
+  "deckEnergyTagline": "Cause dano em área e atrapalhe seus inimigos.",
+  "deckExplosiveName": "Explosivos",
+  "deckExplosiveTagline": "Exploda seus problemas.",
+  "cardViewCancel": "Cancelar",
+  "@cardViewCancel": {
+    "description": "Botão que fecha a escolha de carta sem escolher."
+  },
+  "chipShotName": "Tiro Rápido",
+  "@chipShotName": {
+    "description": "Nome da carta 'shot'."
+  },
+  "chipShotDesc": "Dispara um projétil.",
+  "@chipShotDesc": {
+    "description": "Descrição da carta 'shot'."
+  },
+  "chipCannonName": "Tiro Mirado",
+  "@chipCannonName": {
+    "description": "Nome da carta 'cannon'."
+  },
+  "chipCannonDesc": "Dispara um projétil.",
+  "@chipCannonDesc": {
+    "description": "Descrição da carta 'cannon'."
+  },
+  "chipSmgName": "SMG",
+  "@chipSmgName": {
+    "description": "Nome da carta 'smg'."
+  },
+  "chipSmgDesc": "Rajada de 3 tiros.",
+  "@chipSmgDesc": {
+    "description": "Descrição da carta 'smg'."
+  },
+  "chipShotgunName": "Escopeta",
+  "@chipShotgunName": {
+    "description": "Nome da carta 'shotgun'."
+  },
+  "chipShotgunDesc": "Acerta o alvo e o painel atrás.",
+  "@chipShotgunDesc": {
+    "description": "Descrição da carta 'shotgun'."
+  },
+  "chipVShotName": "Plasma",
+  "@chipVShotName": {
+    "description": "Nome da carta 'vshot'."
+  },
+  "chipVShotDesc": "Acerta o alvo e as diagonais atrás dele.",
+  "@chipVShotDesc": {
+    "description": "Descrição da carta 'vshot'."
+  },
+  "chipMeltaName": "Melta",
+  "@chipMeltaName": {
+    "description": "Nome da carta 'melta'."
+  },
+  "chipMeltaDesc": "Acerta toda a linha à sua frente.",
+  "@chipMeltaDesc": {
+    "description": "Descrição da carta 'melta'."
+  },
+  "chipMissileName": "Míssil",
+  "@chipMissileName": {
+    "description": "Nome da carta 'missile'."
+  },
+  "chipMissileDesc": "Explode em cruz no primeiro alvo da linha.",
+  "@chipMissileDesc": {
+    "description": "Descrição da carta 'missile'."
+  },
+  "chipBatonName": "Cacetete",
+  "@chipBatonName": {
+    "description": "Nome da carta 'baton'."
+  },
+  "chipBatonDesc": "Golpe frontal que atordoa por 3 s.",
+  "@chipBatonDesc": {
+    "description": "Descrição da carta 'baton'."
+  },
+  "chipSwordName": "Espada",
+  "@chipSwordName": {
+    "description": "Nome da carta 'sword'."
+  },
+  "chipSwordDesc": "Golpeia a coluna a frente.",
+  "@chipSwordDesc": {
+    "description": "Descrição da carta 'sword'."
+  },
+  "chipShoulderBashName": "Ombrada",
+  "@chipShoulderBashName": {
+    "description": "Nome da carta 'shoulder_bash'."
+  },
+  "chipShoulderBashDesc": "Golpe frontal que empurra o alvo.",
+  "@chipShoulderBashDesc": {
+    "description": "Descrição da carta 'shoulder_bash'."
+  },
+  "chipEnergyWhipName": "Chicote de Energia",
+  "@chipEnergyWhipName": {
+    "description": "Nome da carta 'energy_whip'."
+  },
+  "chipEnergyWhipDesc": "Acerta os 2 painéis à frente e puxa quem está no segundo.",
+  "@chipEnergyWhipDesc": {
+    "description": "Descrição da carta 'energy_whip'."
+  },
+  "chipSeismicHammerName": "Martelo Sísmico",
+  "@chipSeismicHammerName": {
+    "description": "Nome da carta 'seismic_hammer'."
+  },
+  "chipSeismicHammerDesc": "Acerta o painel à frente e o racha.",
+  "@chipSeismicHammerDesc": {
+    "description": "Descrição da carta 'seismic_hammer'."
+  },
+  "chipGrenadeName": "Granada",
+  "@chipGrenadeName": {
+    "description": "Nome da carta 'grenade'."
+  },
+  "chipGrenadeDesc": "Atira no 3º painel à frente. Uso único.",
+  "@chipGrenadeDesc": {
+    "description": "Descrição da carta 'grenade'."
+  },
+  "chipIncendiaryGrenadeName": "Granada Incendiária",
+  "@chipIncendiaryGrenadeName": {
+    "description": "Nome da carta 'incendiary_grenade'."
+  },
+  "chipIncendiaryGrenadeDesc": "Atira no 3º painel à frente: centro vira Lava. Uso único.",
+  "@chipIncendiaryGrenadeDesc": {
+    "description": "Descrição da carta 'incendiary_grenade'."
+  },
+  "chipSmokeGrenadeName": "Granada de Fumaça",
+  "@chipSmokeGrenadeName": {
+    "description": "Nome da carta 'smoke_grenade'."
+  },
+  "chipSmokeGrenadeDesc": "Atira no 3º painel à frente: deixa Fumaça. Uso único.",
+  "@chipSmokeGrenadeDesc": {
+    "description": "Descrição da carta 'smoke_grenade'."
+  },
+  "chipStunGrenadeName": "Granada Atordoante",
+  "@chipStunGrenadeName": {
+    "description": "Nome da carta 'stun_grenade'."
+  },
+  "chipStunGrenadeDesc": "Atira no 3º painel à frente: atordoa. Uso único.",
+  "@chipStunGrenadeDesc": {
+    "description": "Descrição da carta 'stun_grenade'."
+  },
+  "chipRecoverName": "Primeiros Socorros",
+  "@chipRecoverName": {
+    "description": "Nome da carta 'recover'."
+  },
+  "chipRecoverDesc": "Recupera 10 de vida. Uso único.",
+  "@chipRecoverDesc": {
+    "description": "Descrição da carta 'recover'."
+  },
+  "chipAtkBoostName": "Bala Oca",
+  "@chipAtkBoostName": {
+    "description": "Nome da carta 'atk_boost'."
+  },
+  "chipAtkBoostDesc": "O próximo ataque causa +10 de dano.",
+  "@chipAtkBoostDesc": {
+    "description": "Descrição da carta 'atk_boost'."
+  },
+  "chipEnergyDrinkName": "Energético",
+  "@chipEnergyDrinkName": {
+    "description": "Nome da carta 'energy_drink'."
+  },
+  "chipEnergyDrinkDesc": "+2 de Energia neste turno.",
+  "@chipEnergyDrinkDesc": {
+    "description": "Descrição da carta 'energy_drink'."
+  },
+  "chipEnergyTankName": "Tanque de Energia",
+  "@chipEnergyTankName": {
+    "description": "Nome da carta 'energy_tank'."
+  },
+  "chipEnergyTankDesc": "+1 de Energia máxima até o fim da luta. Uso único.",
+  "@chipEnergyTankDesc": {
+    "description": "Descrição da carta 'energy_tank'."
+  },
+  "chipPowerGeneratorName": "Gerador de Energia",
+  "@chipPowerGeneratorName": {
+    "description": "Nome da carta 'power_generator'."
+  },
+  "chipPowerGeneratorDesc": "A carga carrega 20% mais rápido até o fim da luta. Uso único.",
+  "@chipPowerGeneratorDesc": {
+    "description": "Descrição da carta 'power_generator'."
+  },
+  "chipCrackerName": "Rachador",
+  "@chipCrackerName": {
+    "description": "Nome da carta 'cracker'."
+  },
+  "chipCrackerDesc": "Projetil que racha o painel do alvo .",
+  "@chipCrackerDesc": {
+    "description": "Descrição da carta 'cracker'."
+  },
+  "chipBubblePushName": "Canhão d'agua",
+  "@chipBubblePushName": {
+    "description": "Nome da carta 'bubble_push'."
+  },
+  "chipBubblePushDesc": "Molha e empurra o alvo.",
+  "@chipBubblePushDesc": {
+    "description": "Descrição da carta 'bubble_push'."
+  },
+  "chipCrossFlameName": "Chama Cruzada",
+  "@chipCrossFlameName": {
+    "description": "Nome da carta 'cross_flame'."
+  },
+  "chipCrossFlameDesc": "Lançada no primeiro inimigo da linha, por cima de obstáculos: explode em cruz.",
+  "@chipCrossFlameDesc": {
+    "description": "Descrição da carta 'cross_flame'."
+  },
+  "chipThunderLanceName": "Lança Trovão",
+  "@chipThunderLanceName": {
+    "description": "Nome da carta 'thunder_lance'."
+  },
+  "chipThunderLanceDesc": "Acerta as 3 colunas inimigas da sua linha.",
+  "@chipThunderLanceDesc": {
+    "description": "Descrição da carta 'thunder_lance'."
+  },
+  "chipBarrierName": "Escudo de Energia",
+  "@chipBarrierName": {
+    "description": "Nome da carta 'barrier'."
+  },
+  "chipBarrierDesc": "Anula o próximo dano. Dura até 5 s.",
+  "@chipBarrierDesc": {
+    "description": "Descrição da carta 'barrier'."
+  },
+  "chipMirrorName": "Escudo Refletor",
+  "@chipMirrorName": {
+    "description": "Nome da carta 'mirror'."
+  },
+  "chipMirrorDesc": "Escudo no seu painel por 5 s: devolve tiros inimigos com o dobro do dano.",
+  "@chipMirrorDesc": {
+    "description": "Descrição da carta 'mirror'."
+  },
+  "chipSeedGrassName": "Semear Grama",
+  "@chipSeedGrassName": {
+    "description": "Nome da carta 'seed_grass'."
+  },
+  "chipSeedGrassDesc": "Seus painéis viram Grama por 15 s.",
+  "@chipSeedGrassDesc": {
+    "description": "Descrição da carta 'seed_grass'."
+  },
+  "chipAreaStealName": "Avanço",
+  "@chipAreaStealName": {
+    "description": "Nome da carta 'area_steal'."
+  },
+  "chipAreaStealDesc": "Rouba uma coluna inimiga, causa 5 de dano e empurra quem lá estiver.",
+  "@chipAreaStealDesc": {
+    "description": "Descrição da carta 'area_steal'."
+  },
+  "chipBarricadeName": "Barricada",
+  "@chipBarricadeName": {
+    "description": "Nome da carta 'rock'."
+  },
+  "chipBarricadeDesc": "Barricada de 40 HP à sua frente. Bloqueia tiros inimigos.",
+  "@chipBarricadeDesc": {
+    "description": "Descrição da carta 'rock'."
+  },
+  "chipMineName": "Mina",
+  "@chipMineName": {
+    "description": "Nome da carta 'mine'."
+  },
+  "chipMineDesc": "Mina escondida no lado inimigo: 40 de dano.",
+  "@chipMineDesc": {
+    "description": "Descrição da carta 'mine'."
+  },
+  "chipTurretName": "Drone",
+  "@chipTurretName": {
+    "description": "Nome da carta 'turret'."
+  },
+  "chipTurretDesc": "Drone de 30 HP que atira 5 de dano por segundo por 10 s.",
+  "@chipTurretDesc": {
+    "description": "Descrição da carta 'turret'."
+  },
+  "chipHookName": "Gancho",
+  "@chipHookName": {
+    "description": "Nome da carta 'hook'."
+  },
+  "chipHookDesc": "Puxa o primeiro alvo da linha para a frente e o atordoa.",
+  "@chipHookDesc": {
+    "description": "Descrição da carta 'hook'."
+  },
+  "chipCryoGrenadeName": "Criogranada",
+  "@chipCryoGrenadeName": {
+    "description": "Nome da carta 'cryo_grenade'."
+  },
+  "chipCryoGrenadeDesc": "Atira no 3º painel à frente: molha e centro congela. Uso único.",
+  "@chipCryoGrenadeDesc": {
+    "description": "Descrição da carta 'cryo_grenade'."
+  },
+  "chipEmpName": "Pulso EMP",
+  "@chipEmpName": {
+    "description": "Nome da carta 'emp'."
+  },
+  "chipEmpDesc": "Atira no 3º painel à frente: derruba escudos. Uso único.",
+  "@chipEmpDesc": {
+    "description": "Descrição da carta 'emp'."
+  },
+  "chipNeuralVineName": "Vinha Neural",
+  "@chipNeuralVineName": {
+    "description": "Nome da carta 'neural_vine'."
+  },
+  "chipNeuralVineDesc": "Projetil que enraíza o alvo por 3 s.",
+  "@chipNeuralVineDesc": {
+    "description": "Descrição da carta 'neural_vine'."
+  },
+  "chipLaserSightName": "Mira Laser",
+  "@chipLaserSightName": {
+    "description": "Nome da carta 'laser_sight'."
+  },
+  "chipLaserSightDesc": "Marca o primeiro alvo da linha.",
+  "@chipLaserSightDesc": {
+    "description": "Descrição da carta 'laser_sight'."
+  },
+  "chipOverchargeName": "Sobrecarga",
+  "@chipOverchargeName": {
+    "description": "Nome da carta 'overcharge'."
+  },
+  "chipOverchargeDesc": "A próxima carta de Ataque conta 2 vezes na corrente.",
+  "@chipOverchargeDesc": {
+    "description": "Descrição da carta 'overcharge'."
+  },
+  "chipTractorBeamName": "Feixe Trator",
+  "@chipTractorBeamName": {
+    "description": "Nome da carta 'tractor_beam'."
+  },
+  "chipTractorBeamDesc": "Puxa 1 painel todos os inimigos da linha.",
+  "@chipTractorBeamDesc": {
+    "description": "Descrição da carta 'tractor_beam'."
+  },
+  "chipTeslaCoilName": "Bobina Tesla",
+  "@chipTeslaCoilName": {
+    "description": "Nome da carta 'tesla_coil'."
+  },
+  "chipTeslaCoilDesc": "Bobina de 30 HP na frente: causa 5 de dano de energia.",
+  "@chipTeslaCoilDesc": {
+    "description": "Descrição da carta 'tesla_coil'."
+  },
+  "chipOverclockName": "Overclock",
+  "@chipOverclockName": {
+    "description": "Nome da carta 'overclock'."
+  },
+  "chipOverclockDesc": "A próxima carta é usada 2 vezes. Uso único.",
+  "@chipOverclockDesc": {
+    "description": "Descrição da carta 'overclock'."
+  },
+  "chipSniperName": "Rifle de Precisão",
+  "@chipSniperName": {
+    "description": "Nome da carta 'sniper'."
+  },
+  "chipSniperDesc": "Dispare um projetil; +15 se o alvo estiver na coluna do fundo.",
+  "@chipSniperDesc": {
+    "description": "Descrição da carta 'sniper'."
+  },
+  "chipIncendiaryRoundName": "Bala Incendiária",
+  "@chipIncendiaryRoundName": {
+    "description": "Nome da carta 'incendiary_round'."
+  },
+  "chipIncendiaryRoundDesc": "Dispare um projetil que incendeia o alvo.",
+  "@chipIncendiaryRoundDesc": {
+    "description": "Descrição da carta 'incendiary_round'."
+  },
+  "chipPiercingShotName": "Tiro Perfurante",
+  "@chipPiercingShotName": {
+    "description": "Nome da carta 'piercing_shot'."
+  },
+  "chipPiercingShotDesc": "Dispare um projetil que atravessa alvos.",
+  "@chipPiercingShotDesc": {
+    "description": "Descrição da carta 'piercing_shot'."
+  },
+  "chipTranqDartName": "Dardo Tranquilizante",
+  "@chipTranqDartName": {
+    "description": "Nome da carta 'tranq_dart'."
+  },
+  "chipTranqDartDesc": "Dispare um projetil que atordoa o alvo.",
+  "@chipTranqDartDesc": {
+    "description": "Descrição da carta 'tranq_dart'."
+  },
+  "chipFragGrenadeName": "Granada Frag.",
+  "@chipFragGrenadeName": {
+    "description": "Nome da carta 'frag_grenade'."
+  },
+  "chipFragGrenadeDesc": "Atira no 3º painel à frente: explode num quadrado 3x3. Uso único.",
+  "@chipFragGrenadeDesc": {
+    "description": "Descrição da carta 'frag_grenade'."
+  },
+  "chipMortarName": "Morteiro",
+  "@chipMortarName": {
+    "description": "Nome da carta 'mortar'."
+  },
+  "chipMortarDesc": "Bombardeia a coluna do fundo. Uso único.",
+  "@chipMortarDesc": {
+    "description": "Descrição da carta 'mortar'."
+  },
+  "chipFissureBombName": "Bomba de Fissura",
+  "@chipFissureBombName": {
+    "description": "Nome da carta 'fissure_bomb'."
+  },
+  "chipFissureBombDesc": "Atira no 3º painel à frente: racha a coluna. Uso único.",
+  "@chipFissureBombDesc": {
+    "description": "Descrição da carta 'fissure_bomb'."
+  },
+  "chipFusionLaserName": "Laser de Fusão",
+  "@chipFusionLaserName": {
+    "description": "Nome da carta 'fusion_laser'."
+  },
+  "chipFusionLaserDesc": "Laser que atravessa toda a linha; o painel do primeiro alvo vira Lava.",
+  "@chipFusionLaserDesc": {
+    "description": "Descrição da carta 'fusion_laser'."
+  },
+  "chipFreezeRayName": "Raio Congelante",
+  "@chipFreezeRayName": {
+    "description": "Nome da carta 'freeze_ray'."
+  },
+  "chipFreezeRayDesc": "Raio que molha o alvo e congela seu painél",
+  "@chipFreezeRayDesc": {
+    "description": "Descrição da carta 'freeze_ray'."
+  },
+  "chipSteadyBeamName": "Feixe Contínuo",
+  "@chipSteadyBeamName": {
+    "description": "Nome da carta 'steady_beam'."
+  },
+  "chipSteadyBeamDesc": "Feixe Contínuo de energia.",
+  "@chipSteadyBeamDesc": {
+    "description": "Descrição da carta 'steady_beam'."
+  },
+  "chipDaggerName": "Adaga",
+  "@chipDaggerName": {
+    "description": "Nome da carta 'dagger'."
+  },
+  "chipDaggerDesc": "Golpe frontal.",
+  "@chipDaggerDesc": {
+    "description": "Descrição da carta 'dagger'."
+  },
+  "chipThermalBladeName": "Lâmina Térmica",
+  "@chipThermalBladeName": {
+    "description": "Nome da carta 'thermal_blade'."
+  },
+  "chipThermalBladeDesc": "Golpeia a coluna a frente e incendeia os alvos.",
+  "@chipThermalBladeDesc": {
+    "description": "Descrição da carta 'thermal_blade'."
+  },
+  "chipScytheName": "Foice",
+  "@chipScytheName": {
+    "description": "Nome da carta 'scythe'."
+  },
+  "chipScytheDesc": "Golpeia os 2 painéis diagonais à frente.",
+  "@chipScytheDesc": {
+    "description": "Descrição da carta 'scythe'."
+  },
+  "chipHydraulicFistName": "Punho Hidráulico",
+  "@chipHydraulicFistName": {
+    "description": "Nome da carta 'hydraulic_fist'."
+  },
+  "chipHydraulicFistDesc": "Golpe frontal que empurra o alvo 3 painéis.",
+  "@chipHydraulicFistDesc": {
+    "description": "Descrição da carta 'hydraulic_fist'."
+  },
+  "chipFireTurretName": "Torre Incendiária",
+  "@chipFireTurretName": {
+    "description": "Nome da carta 'fire_turret'."
+  },
+  "chipFireTurretDesc": "Torre de 30 HP que causa 5 de dano a cada 2 s por 10 s; alvos são incendiados.",
+  "@chipFireTurretDesc": {
+    "description": "Descrição da carta 'fire_turret'."
+  },
+  "chipMinefieldName": "Campo Minado",
+  "@chipMinefieldName": {
+    "description": "Nome da carta 'minefield'."
+  },
+  "chipMinefieldDesc": "2 minas escondidas no lado inimigo: 25 de dano cada.",
+  "@chipMinefieldDesc": {
+    "description": "Descrição da carta 'minefield'."
+  },
+  "chipStimulantName": "Estimulante",
+  "@chipStimulantName": {
+    "description": "Nome da carta 'stimulant'."
+  },
+  "chipStimulantDesc": "+3 de Energia neste turno. Uso único.",
+  "@chipStimulantDesc": {
+    "description": "Descrição da carta 'stimulant'."
+  },
+  "chipSpecialAmmoName": "Munição Especial",
+  "@chipSpecialAmmoName": {
+    "description": "Nome da carta 'special_ammo'."
+  },
+  "chipSpecialAmmoDesc": "Suas cartas de Projétil causam +3 de dano até o fim da luta. Uso único.",
+  "@chipSpecialAmmoDesc": {
+    "description": "Descrição da carta 'special_ammo'."
+  },
+  "chipCombatScanName": "Análise de Combate",
+  "@chipCombatScanName": {
+    "description": "Nome da carta 'combat_scan'."
+  },
+  "chipCombatScanDesc": "Marca todos os inimigos por 3 s: cada acerto causa +5.",
+  "@chipCombatScanDesc": {
+    "description": "Descrição da carta 'combat_scan'."
+  },
+  "chipJammerName": "Interferência",
+  "@chipJammerName": {
+    "description": "Nome da carta 'jammer'."
+  },
+  "chipJammerDesc": "Atordoa todos os inimigos por 3 s.",
+  "@chipJammerDesc": {
+    "description": "Descrição da carta 'jammer'."
+  },
+  "chipDashName": "Investida",
+  "@chipDashName": {
+    "description": "Nome da carta 'dash'."
+  },
+  "chipDashDesc": "Avança até a frente do seu lado e golpeia o painel à frente.",
+  "@chipDashDesc": {
+    "description": "Descrição da carta 'dash'."
+  },
+  "chipMedicDroneName": "Drone Médico",
+  "@chipMedicDroneName": {
+    "description": "Nome da carta 'medic_drone'."
+  },
+  "chipMedicDroneDesc": "Drone de 20 HP que cura 2 de vida por segundo por 8 s.",
+  "@chipMedicDroneDesc": {
+    "description": "Descrição da carta 'medic_drone'."
+  },
+  "chipDomeGeneratorName": "Gerador de Domo",
+  "@chipDomeGeneratorName": {
+    "description": "Nome da carta 'dome_generator'."
+  },
+  "chipDomeGeneratorDesc": "Anula os 3 próximos danos. Dura até 10 s.",
+  "@chipDomeGeneratorDesc": {
+    "description": "Descrição da carta 'dome_generator'."
+  },
+  "chipRepairKitName": "Kit de Reparos",
+  "@chipRepairKitName": {
+    "description": "Nome da carta 'repair_kit'."
+  },
+  "chipRepairKitDesc": "Recupera 5 de vida e remove os status negativos. Uso único.",
+  "@chipRepairKitDesc": {
+    "description": "Descrição da carta 'repair_kit'."
+  },
+  "chipNanobotsName": "Nanobots",
+  "@chipNanobotsName": {
+    "description": "Nome da carta 'nanobots'."
+  },
+  "chipNanobotsDesc": "Regenera 1 de vida por segundo por 15 s. Uso único.",
+  "@chipNanobotsDesc": {
+    "description": "Descrição da carta 'nanobots'."
+  },
+  "chipTacticalReloadName": "Recarga Tática",
+  "@chipTacticalReloadName": {
+    "description": "Nome da carta 'tactical_reload'."
+  },
+  "chipTacticalReloadDesc": "Compra 2 cartas (máximo 7 cartas).",
+  "@chipTacticalReloadDesc": {
+    "description": "Descrição da carta 'tactical_reload'."
+  },
+  "chipResonanceName": "Pulso Ressonante",
+  "@chipResonanceName": {
+    "description": "Nome da carta 'resonance'."
+  },
+  "chipResonanceDesc": "Projetil de energia: dano extra pela posição na corrente.",
+  "@chipResonanceDesc": {
+    "description": "Descrição da carta 'resonance'."
+  },
+  "chipWildcardName": "Coringa",
+  "@chipWildcardName": {
+    "description": "Nome da carta 'wildcard'."
+  },
+  "chipWildcardDesc": "A próxima carta de Ataque conta como da família da corrente atual.",
+  "@chipWildcardDesc": {
+    "description": "Descrição da carta 'wildcard'."
+  },
+  "chipAdrenalineName": "Adrenalina",
+  "@chipAdrenalineName": {
+    "description": "Nome da carta 'adrenaline'."
+  },
+  "chipAdrenalineDesc": "Os 3 próximos ataques causam +5 de dano. Uso único.",
+  "@chipAdrenalineDesc": {
+    "description": "Descrição da carta 'adrenaline'."
+  },
+  "chipRicochetName": "Ricochete",
+  "@chipRicochetName": {
+    "description": "Nome da carta 'ricochet'."
+  },
+  "chipRicochetDesc": "Atira um projétil que rebate em um alvo aleatório.",
+  "@chipRicochetDesc": {
+    "description": "Descrição da carta 'ricochet'."
+  },
+  "chipVoltaicArcName": "Arco Voltaico",
+  "@chipVoltaicArcName": {
+    "description": "Nome da carta 'voltaic_arc'."
+  },
+  "chipVoltaicArcDesc": "Projétil de energia que salta para um inimigo adjacente ao alvo",
+  "@chipVoltaicArcDesc": {
+    "description": "Descrição da carta 'voltaic_arc'."
+  },
+  "chipHomingRocketName": "Foguete Teleguiado",
+  "@chipHomingRocketName": {
+    "description": "Nome da carta 'homing_rocket'."
+  },
+  "chipHomingRocketDesc": "Acerta alvo com menos vida; explode em cruz. Uso único.",
+  "@chipHomingRocketDesc": {
+    "description": "Descrição da carta 'homing_rocket'."
+  },
+  "chipC4Name": "Carga C4",
+  "@chipC4Name": {
+    "description": "Nome da carta 'c4'."
+  },
+  "chipC4Desc": "Gruda no primeiro inimigo da linha e explode em cruz 3 s depois. Uso único.",
+  "@chipC4Desc": {
+    "description": "Descrição da carta 'c4'."
+  },
+  "chipTntName": "TNT",
+  "@chipTntName": {
+    "description": "Nome da carta 'tnt'."
+  },
+  "chipTntDesc": "Lançada uma tnt no 3º painel à frente, que explode 2 s depois. Uso único.",
+  "@chipTntDesc": {
+    "description": "Descrição da carta 'tnt'."
+  },
+  "chipAssistedAimName": "Mira Assistida",
+  "@chipAssistedAimName": {
+    "description": "Nome da carta 'assisted_aim'."
+  },
+  "chipAssistedAimDesc": "O próximo tiro acerta o alvo com menos vida, em qualquer linha.",
+  "@chipAssistedAimDesc": {
+    "description": "Descrição da carta 'assisted_aim'."
+  },
+  "chipHologramName": "Holograma",
+  "@chipHologramName": {
+    "description": "Nome da carta 'hologram'."
+  },
+  "chipHologramDesc": "Isca de 40 HP no seu painel por 5 s: Atrai inimigos.",
+  "@chipHologramDesc": {
+    "description": "Descrição da carta 'hologram'."
+  },
+  "chipSpearName": "Lança",
+  "@chipSpearName": {
+    "description": "Nome da carta 'spear'."
+  },
+  "chipSpearDesc": "Lança que empurra o alvo e crava no chão bloqueando movimentos inimigos.",
+  "@chipSpearDesc": {
+    "description": "Descrição da carta 'spear'."
+  },
+  "chipEnergyCannonName": "Canhão de braço",
+  "@chipEnergyCannonName": {
+    "description": "Nome da carta 'energy_cannon'."
+  },
+  "chipEnergyCannonDesc": "Projetil de energia.",
+  "@chipEnergyCannonDesc": {
+    "description": "Descrição da carta 'energy_cannon'."
+  },
+  "chipPolearmName": "Arma de Haste",
+  "@chipPolearmName": {
+    "description": "Nome da carta 'polearm'."
+  },
+  "chipPolearmDesc": "Golpeia os 2 painéis à frente e empurra o alvo que estiver no segundo painel.",
+  "@chipPolearmDesc": {
+    "description": "Descrição da carta 'polearm'."
+  },
+  "chipBugName": "Bug",
+  "@chipBugName": {
+    "description": "Nome da carta 'bug'."
+  },
+  "chipBugDesc": "Não faz nada.",
+  "@chipBugDesc": {
+    "description": "Descrição da carta 'bug'."
+  },
+  "chipWhisperName": "Sussurro",
+  "@chipWhisperName": {
+    "description": "Nome da carta 'whisper'."
+  },
+  "chipWhisperDesc": "Ao ser comprada, causa 2 de dano em você.",
+  "@chipWhisperDesc": {
+    "description": "Descrição da carta 'whisper'."
+  },
+  "chipExecutionShotName": "Tiro de Execução",
+  "@chipExecutionShotName": {
+    "description": "Nome da carta 'execution_shot'."
+  },
+  "chipExecutionShotDesc": "Dispara um projetil; +20 de dano se o alvo estiver abaixo de 30% da vida.",
+  "@chipExecutionShotDesc": {
+    "description": "Descrição da carta 'execution_shot'."
+  },
+  "chipStackingRoundName": "Tiro Contínuo",
+  "@chipStackingRoundName": {
+    "description": "Nome da carta 'stacking_round'."
+  },
+  "chipStackingRoundDesc": "Dispara um projetil. +5 de dano em todas as copias desta carta.",
+  "@chipStackingRoundDesc": {
+    "description": "Descrição da carta 'stacking_round'."
+  },
+  "chipStaticDischargeName": "Descarga Estática",
+  "@chipStaticDischargeName": {
+    "description": "Nome da carta 'static_discharge'."
+  },
+  "chipStaticDischargeDesc": "Dispara um projetil de energia; se o alvo estiver Molhado, atordoa por 1 s.",
+  "@chipStaticDischargeDesc": {
+    "description": "Descrição da carta 'static_discharge'."
+  },
+  "chipConductorName": "Condutor",
+  "@chipConductorName": {
+    "description": "Nome da carta 'conductor'."
+  },
+  "chipConductorDesc": "Projetil de energia; se o alvo estiver Molhado, salta para todos os alvos molhados.",
+  "@chipConductorDesc": {
+    "description": "Descrição da carta 'conductor'."
+  },
+  "chipQuantumAnchorName": "Ancoragem Quântica",
+  "@chipQuantumAnchorName": {
+    "description": "Nome da carta 'quantum_anchor'."
+  },
+  "chipQuantumAnchorDesc": "Dispara um projetil de energia; um alvo Etéreo atingido fica sólido por 3 s.",
+  "@chipQuantumAnchorDesc": {
+    "description": "Descrição da carta 'quantum_anchor'."
+  },
+  "chipNetworkSurgeName": "Sobrecarga de Rede",
+  "@chipNetworkSurgeName": {
+    "description": "Nome da carta 'network_surge'."
+  },
+  "chipNetworkSurgeDesc": "Atinge todas as Máquinas da arena.",
+  "@chipNetworkSurgeDesc": {
+    "description": "Descrição da carta 'network_surge'."
+  },
+  "chipSweepLaserName": "Laser de Varredura",
+  "@chipSweepLaserName": {
+    "description": "Nome da carta 'sweep_laser'."
+  },
+  "chipSweepLaserDesc": "Dispara laseres nos primeiros alvos das 3 linhas.",
+  "@chipSweepLaserDesc": {
+    "description": "Descrição da carta 'sweep_laser'."
+  },
+  "chipDetonatorName": "Detonador",
+  "@chipDetonatorName": {
+    "description": "Nome da carta 'detonator'."
+  },
+  "chipDetonatorDesc": "Cada inimigo Queimando leva o dano da carta e deixa de queimar.",
+  "@chipDetonatorDesc": {
+    "description": "Descrição da carta 'detonator'."
+  },
+  "chipGravityGrenadeName": "Granada Grav.",
+  "@chipGravityGrenadeName": {
+    "description": "Nome da carta 'gravity_grenade'."
+  },
+  "chipGravityGrenadeDesc": "Atira no 3º painel à frente: atrai os alvos para o centro. Uso único.",
+  "@chipGravityGrenadeDesc": {
+    "description": "Descrição da carta 'gravity_grenade'."
+  },
+  "chipParryName": "Aparar",
+  "@chipParryName": {
+    "description": "Nome da carta 'parry'."
+  },
+  "chipParryDesc": "Por 3 s, apara todo ataque e revida no primeiro inimigo da sua linha.",
+  "@chipParryDesc": {
+    "description": "Descrição da carta 'parry'."
+  },
+  "chipAcrobaticLeapName": "Salto Acrobático",
+  "@chipAcrobaticLeapName": {
+    "description": "Nome da carta 'acrobatic_leap'."
+  },
+  "chipAcrobaticLeapDesc": "Golpeia o painel à frente e recua 1 painel.",
+  "@chipAcrobaticLeapDesc": {
+    "description": "Descrição da carta 'acrobatic_leap'."
+  },
+  "chipVampireBladeName": "Lâmina Vampírica",
+  "@chipVampireBladeName": {
+    "description": "Nome da carta 'vampire_blade'."
+  },
+  "chipVampireBladeDesc": "Golpe frontal que cura metade do dano causado.",
+  "@chipVampireBladeDesc": {
+    "description": "Descrição da carta 'vampire_blade'."
+  },
+  "chipAmmoKitName": "Kit de Munição",
+  "@chipAmmoKitName": {
+    "description": "Nome da carta 'ammo_kit'."
+  },
+  "chipAmmoKitDesc": "Põe 2 Tiros Rápidos na mão, nesta luta. Uso único.",
+  "@chipAmmoKitDesc": {
+    "description": "Descrição da carta 'ammo_kit'."
+  },
+  "chipRecycleCapsuleName": "Reciclagem",
+  "@chipRecycleCapsuleName": {
+    "description": "Nome da carta 'recycle_capsule'."
+  },
+  "chipRecycleCapsuleDesc": "A última carta usada volta do descarte para a mão. Uso único.",
+  "@chipRecycleCapsuleDesc": {
+    "description": "Descrição da carta 'recycle_capsule'."
+  },
+  "chipReserveBatteryName": "Bateria Reserva",
+  "@chipReserveBatteryName": {
+    "description": "Nome da carta 'reserve_battery'."
+  },
+  "chipReserveBatteryDesc": "A Energia que sobrar neste turno passa para a próxima. Uso único.",
+  "@chipReserveBatteryDesc": {
+    "description": "Descrição da carta 'reserve_battery'."
+  },
+  "chipStabilizerName": "Estabilizador",
+  "@chipStabilizerName": {
+    "description": "Nome da carta 'stabilizer'."
+  },
+  "chipStabilizerDesc": "As cartas da próxima mão custam 1 a menos. Uso único.",
+  "@chipStabilizerDesc": {
+    "description": "Descrição da carta 'stabilizer'."
+  },
+  "chipEmergencySyringeName": "Seringa Emergêncial",
+  "@chipEmergencySyringeName": {
+    "description": "Nome da carta 'emergency_syringe'."
+  },
+  "chipEmergencySyringeDesc": "Cura 25 de vida se você estiver abaixo de 30% da vida; senão, cura 5. Uso único.",
+  "@chipEmergencySyringeDesc": {
+    "description": "Descrição da carta 'emergency_syringe'."
+  },
+  "chipFreezeSprayName": "Nitrogenio Líq.",
+  "@chipFreezeSprayName": {
+    "description": "Nome da carta 'freeze_spray'."
+  },
+  "chipFreezeSprayDesc": "Os painéis a sua frente congelam.",
+  "@chipFreezeSprayDesc": {
+    "description": "Descrição da carta 'freeze_spray'."
+  },
+  "chipRepairPlatformName": "Plataforma de Reparo",
+  "@chipRepairPlatformName": {
+    "description": "Nome da carta 'repair_platform'."
+  },
+  "chipRepairPlatformDesc": "Restaura os painéis do seu lado.",
+  "@chipRepairPlatformDesc": {
+    "description": "Descrição da carta 'repair_platform'."
+  },
+  "chipChargePadName": "Placa de Recarga",
+  "@chipChargePadName": {
+    "description": "Nome da carta 'charge_pad'."
+  },
+  "chipChargePadDesc": "Seu painel enche a carga 50% mais rápido enquanto você estiver nele, por 10 s.",
+  "@chipChargePadDesc": {
+    "description": "Descrição da carta 'charge_pad'."
+  },
+  "chipRetreatOrderName": "Intimidar",
+  "@chipRetreatOrderName": {
+    "description": "Nome da carta 'retreat_order'."
+  },
+  "chipRetreatOrderDesc": "Empurra todos os inimigos 1 painel para trás.",
+  "@chipRetreatOrderDesc": {
+    "description": "Descrição da carta 'retreat_order'."
+  },
+  "chipPatternReadingName": "Leitura de Padrão",
+  "@chipPatternReadingName": {
+    "description": "Nome da carta 'pattern_reading'."
+  },
+  "chipPatternReadingDesc": "Por 5 s, você leva metade do dano.",
+  "@chipPatternReadingDesc": {
+    "description": "Descrição da carta 'pattern_reading'."
+  },
+  "chipSmgUpDesc": "Rajada de 4 tiros.",
+  "@chipSmgUpDesc": {
+    "description": "Descrição da carta 'smg' melhorada (+)."
+  },
+  "chipBatonUpDesc": "Golpeia a coluna à frente e atordoa por 4 s.",
+  "@chipBatonUpDesc": {
+    "description": "Descrição da carta 'baton' melhorada (+)."
+  },
+  "chipStunGrenadeUpDesc": "Atira no 3º painel à frente: atordoa por 4 s. Uso único.",
+  "@chipStunGrenadeUpDesc": {
+    "description": "Descrição da carta 'stun_grenade' melhorada (+)."
+  },
+  "chipSmokeGrenadeUpDesc": "Atira no 3º painel à frente: deixa Fumaça por 15 s. Uso único.",
+  "@chipSmokeGrenadeUpDesc": {
+    "description": "Descrição da carta 'smoke_grenade' melhorada (+)."
+  },
+  "chipRecoverUpDesc": "Recupera 15 de vida. Uso único.",
+  "@chipRecoverUpDesc": {
+    "description": "Descrição da carta 'recover' melhorada (+)."
+  },
+  "chipAtkBoostUpDesc": "O próximo ataque causa +20 de dano.",
+  "@chipAtkBoostUpDesc": {
+    "description": "Descrição da carta 'atk_boost' melhorada (+)."
+  },
+  "chipPowerGeneratorUpDesc": "A carga carrega 30% mais rápido até o fim da luta. Uso único.",
+  "@chipPowerGeneratorUpDesc": {
+    "description": "Descrição da carta 'power_generator' melhorada (+)."
+  },
+  "chipBubblePushUpDesc": "Molha e empurra o alvo 2 painéis.",
+  "@chipBubblePushUpDesc": {
+    "description": "Descrição da carta 'bubble_push' melhorada (+)."
+  },
+  "chipBarrierUpDesc": "Anula o próximo dano. Dura até 8 s.",
+  "@chipBarrierUpDesc": {
+    "description": "Descrição da carta 'barrier' melhorada (+)."
+  },
+  "chipMirrorUpDesc": "Escudo no seu painel por 8 s: devolve tiros inimigos com o dobro do dano.",
+  "@chipMirrorUpDesc": {
+    "description": "Descrição da carta 'mirror' melhorada (+)."
+  },
+  "chipAreaStealUpDesc": "Rouba uma coluna inimiga, causa 10 de dano e empurra quem lá estiver.",
+  "@chipAreaStealUpDesc": {
+    "description": "Descrição da carta 'area_steal' melhorada (+)."
+  },
+  "chipBarricadeUpDesc": "Barricada de 60 HP à sua frente. Bloqueia tiros inimigos.",
+  "@chipBarricadeUpDesc": {
+    "description": "Descrição da carta 'rock' melhorada (+)."
+  },
+  "chipMineUpDesc": "Mina escondida no lado inimigo: 60 de dano.",
+  "@chipMineUpDesc": {
+    "description": "Descrição da carta 'mine' melhorada (+)."
+  },
+  "chipTurretUpDesc": "Drone de 30 HP que atira 5 de dano por segundo por 15 s.",
+  "@chipTurretUpDesc": {
+    "description": "Descrição da carta 'turret' melhorada (+)."
+  },
+  "chipLaserSightUpDesc": "Marca o primeiro alvo da linha por 8 s.",
+  "@chipLaserSightUpDesc": {
+    "description": "Descrição da carta 'laser_sight' melhorada (+)."
+  },
+  "chipTractorBeamUpDesc": "Puxa 2 painéis todos os inimigos da linha.",
+  "@chipTractorBeamUpDesc": {
+    "description": "Descrição da carta 'tractor_beam' melhorada (+)."
+  },
+  "chipTeslaCoilUpDesc": "Bobina de 30 HP na frente: causa 5 de dano de energia por 12 s.",
+  "@chipTeslaCoilUpDesc": {
+    "description": "Descrição da carta 'tesla_coil' melhorada (+)."
+  },
+  "chipTranqDartUpDesc": "Dispare um projetil que atordoa o alvo por 4 s.",
+  "@chipTranqDartUpDesc": {
+    "description": "Descrição da carta 'tranq_dart' melhorada (+)."
+  },
+  "chipFireTurretUpDesc": "Torre de 30 HP que causa 5 de dano a cada 2 s por 15 s; alvos são incendiados.",
+  "@chipFireTurretUpDesc": {
+    "description": "Descrição da carta 'fire_turret' melhorada (+)."
+  },
+  "chipMinefieldUpDesc": "3 minas escondidas no lado inimigo: 25 de dano cada.",
+  "@chipMinefieldUpDesc": {
+    "description": "Descrição da carta 'minefield' melhorada (+)."
+  },
+  "chipStimulantUpDesc": "+4 de Energia neste turno. Uso único.",
+  "@chipStimulantUpDesc": {
+    "description": "Descrição da carta 'stimulant' melhorada (+)."
+  },
+  "chipSpecialAmmoUpDesc": "Suas cartas de Projétil causam +5 de dano até o fim da luta. Uso único.",
+  "@chipSpecialAmmoUpDesc": {
+    "description": "Descrição da carta 'special_ammo' melhorada (+)."
+  },
+  "chipCombatScanUpDesc": "Marca todos os inimigos por 5 s: cada acerto causa +5.",
+  "@chipCombatScanUpDesc": {
+    "description": "Descrição da carta 'combat_scan' melhorada (+)."
+  },
+  "chipMedicDroneUpDesc": "Drone de 20 HP que cura 2 de vida por segundo por 12 s.",
+  "@chipMedicDroneUpDesc": {
+    "description": "Descrição da carta 'medic_drone' melhorada (+)."
+  },
+  "chipDomeGeneratorUpDesc": "Anula os 4 próximos danos. Dura até 10 s.",
+  "@chipDomeGeneratorUpDesc": {
+    "description": "Descrição da carta 'dome_generator' melhorada (+)."
+  },
+  "chipRepairKitUpDesc": "Recupera 10 de vida e remove os status negativos. Uso único.",
+  "@chipRepairKitUpDesc": {
+    "description": "Descrição da carta 'repair_kit' melhorada (+)."
+  },
+  "chipNanobotsUpDesc": "Regenera 1 de vida por segundo por 20 s. Uso único.",
+  "@chipNanobotsUpDesc": {
+    "description": "Descrição da carta 'nanobots' melhorada (+)."
+  },
+  "chipStackingRoundUpDesc": "Dispara um projetil. +8 de dano em todas as copias desta carta.",
+  "@chipStackingRoundUpDesc": {
+    "description": "Descrição da carta 'stacking_round' melhorada (+)."
+  },
+  "chipAmmoKitUpDesc": "Põe 3 Tiros Rápidos na mão, nesta luta. Uso único.",
+  "@chipAmmoKitUpDesc": {
+    "description": "Descrição da carta 'ammo_kit' melhorada (+)."
+  },
+  "chipEmergencySyringeUpDesc": "Cura 35 de vida se você estiver abaixo de 30% da vida; senão, cura 8. Uso único.",
+  "@chipEmergencySyringeUpDesc": {
+    "description": "Descrição da carta 'emergency_syringe' melhorada (+)."
+  },
+  "chipChargePadUpDesc": "Seu painel enche a carga 50% mais rápido enquanto você estiver nele, por 15 s.",
+  "@chipChargePadUpDesc": {
+    "description": "Descrição da carta 'charge_pad' melhorada (+)."
+  },
+  "chipPatternReadingUpDesc": "Por 8 s, você leva metade do dano.",
+  "@chipPatternReadingUpDesc": {
+    "description": "Descrição da carta 'pattern_reading' melhorada (+)."
+  },
+  "chipHologramUpDesc": "Isca de 40 HP no seu painel por 8 s: Atrai inimigos.",
+  "@chipHologramUpDesc": {
+    "description": "Descrição da carta 'hologram' melhorada (+)."
+  },
+  "chipAssistedAimUpDesc": "Os 2 próximos tiros acertam o alvo com menos vida, em qualquer linha.",
+  "@chipAssistedAimUpDesc": {
+    "description": "Descrição da carta 'assisted_aim' melhorada (+)."
+  },
+  "chipAdrenalineUpDesc": "Os 3 próximos ataques causam +8 de dano. Uso único.",
+  "@chipAdrenalineUpDesc": {
+    "description": "Descrição da carta 'adrenaline' melhorada (+)."
+  },
+  "eventLeave": "Sair",
+  "@eventLeave": {
+    "description": "Opção genérica de evento: ir embora sem fazer nada."
+  },
+  "eventChooseRelic": "Escolha uma relíquia",
+  "@eventChooseRelic": {
+    "description": "Título da escolha de relíquia de um evento."
+  },
+  "eventChooseCard": "Escolha uma carta",
+  "@eventChooseCard": {
+    "description": "Título da escolha de carta de um evento."
+  },
+  "eventChooseSecondCard": "Escolha a segunda carta",
+  "@eventChooseSecondCard": {
+    "description": "Título: escolher a segunda carta a melhorar."
+  },
+  "eventChooseUpgrade": "Escolha a carta a melhorar",
+  "@eventChooseUpgrade": {
+    "description": "Título: escolher uma carta do deck a melhorar."
+  },
+  "eventNoticeFound": "Você encontrou: {name}",
+  "@eventNoticeFound": {
+    "description": "Aviso após uma opção: o que a policial ganhou (relíquia).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "eventNoticeTake": "Você leva: {name}",
+  "@eventNoticeTake": {
+    "description": "Aviso após uma opção: o que a policial levou (carta/relíquia).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "eventNoticeReceive": "Você recebe: {name}",
+  "@eventNoticeReceive": {
+    "description": "Aviso após uma opção: relíquia recebida.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "eventNoticeAltarGrants": "O altar lhe concede: {name}",
+  "@eventNoticeAltarGrants": {
+    "description": "Aviso: relíquia(s) dadas por um altar.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "eventNoticeBecame": "{from} virou {to}",
+  "@eventNoticeBecame": {
+    "description": "Aviso: uma carta do deck virou outra.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "eventAnd": "{first} e {second}",
+  "@eventAnd": {
+    "description": "Junta dois nomes (cartas/relíquias) numa lista.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "eventLoseHp": "-{hp} HP",
+  "@eventLoseHp": {
+    "description": "Custo de opção: perde HP.",
+    "placeholders": {
+      "hp": {
+        "type": "int"
+      }
+    }
+  },
+  "eventLoseMaxHp": "-{hp} de HP máximo",
+  "@eventLoseMaxHp": {
+    "description": "Custo de opção: perde HP máximo.",
+    "placeholders": {
+      "hp": {
+        "type": "int"
+      }
+    }
+  },
+  "eventGainMaxHp": "+{hp} de HP máximo",
+  "@eventGainMaxHp": {
+    "description": "Recompensa de opção: ganha HP máximo.",
+    "placeholders": {
+      "hp": {
+        "type": "int"
+      }
+    }
+  },
+  "eventHealHp": "Recupera {hp} HP",
+  "@eventHealHp": {
+    "description": "Recompensa de opção: cura HP.",
+    "placeholders": {
+      "hp": {
+        "type": "int"
+      }
+    }
+  },
+  "eventGainCredits": "+{amount} Créditos",
+  "@eventGainCredits": {
+    "description": "Recompensa de opção: ganha Créditos (dinheiro).",
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "eventCredits": "{amount} Créditos",
+  "@eventCredits": {
+    "description": "Preço de uma opção em Créditos.",
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "eventRelicOrCredits": "{relic} (ou +{credits} Créditos)",
+  "@eventRelicOrCredits": {
+    "description": "Recompensa: uma relíquia, ou Créditos se já a tiver.",
+    "placeholders": {
+      "relic": {
+        "type": "String"
+      },
+      "credits": {
+        "type": "int"
+      }
+    }
+  },
+  "eventGetCard": "Recebe a carta {card}",
+  "@eventGetCard": {
+    "description": "Custo de opção: uma carta ruim entra no deck.",
+    "placeholders": {
+      "card": {
+        "type": "String"
+      }
+    }
+  },
+  "eventGetOneCard": "Recebe 1 {card}",
+  "@eventGetOneCard": {
+    "description": "Custo de opção: uma carta ruim entra no deck.",
+    "placeholders": {
+      "card": {
+        "type": "String"
+      }
+    }
+  },
+  "eventRemoveCard": "Remove 1 carta",
+  "@eventRemoveCard": {
+    "description": "Custo de opção: tira 1 carta do deck."
+  },
+  "eventRemoveUpTo2": "Remove até 2 cartas",
+  "@eventRemoveUpTo2": {
+    "description": "Efeito de opção: tira até 2 cartas do deck."
+  },
+  "eventUpgradeCard": "Melhora 1 carta",
+  "@eventUpgradeCard": {
+    "description": "Recompensa de opção: melhora 1 carta do deck."
+  },
+  "eventRelicOf2": "1 relíquia entre 2",
+  "@eventRelicOf2": {
+    "description": "Recompensa: escolher 1 entre 2 relíquias."
+  },
+  "eventRareRelic": "1 relíquia Rara",
+  "@eventRareRelic": {
+    "description": "Recompensa de opção."
+  },
+  "eventRareCardOf3": "1 carta Rara entre 3",
+  "@eventRareCardOf3": {
+    "description": "Recompensa: escolher 1 entre 3 cartas Raras."
+  },
+  "eventStunNextFight": "Na próxima luta, os inimigos começam atordoados por 2 s",
+  "@eventStunNextFight": {
+    "description": "Recompensa de opção (sabotagem)."
+  },
+  "eventOptHack": "Hackear",
+  "@eventOptHack": {
+    "description": "Opção de evento: hackear um terminal/cápsula."
+  },
+  "eventArmoryTitle": "Arsenal Desprotegido",
+  "@eventArmoryTitle": {
+    "description": "Título do evento (1º ato, base da organização criminosa)."
+  },
+  "eventArmoryBody": "Um depósito de armas da organização, com o guarda cochilando.",
+  "@eventArmoryBody": {
+    "description": "Texto do evento Arsenal Desprotegido."
+  },
+  "eventArmoryOptLoot": "Saquear o arsenal",
+  "@eventArmoryOptLoot": {
+    "description": "Opção do evento Arsenal Desprotegido."
+  },
+  "eventArmoryOptLootCost": "-10 HP (o alarme dispara)",
+  "@eventArmoryOptLootCost": {
+    "description": "Custo da opção Saquear o arsenal."
+  },
+  "eventArmoryOptLootReward": "1 carta de ataque entre 3",
+  "@eventArmoryOptLootReward": {
+    "description": "Recompensa da opção Saquear o arsenal."
+  },
+  "eventArmoryChooseWeapon": "Escolha uma arma",
+  "@eventArmoryChooseWeapon": {
+    "description": "Título da escolha de carta de ataque após saquear o arsenal."
+  },
+  "eventArmoryOptDismantle": "Desmontar uma arma",
+  "@eventArmoryOptDismantle": {
+    "description": "Opção do evento Arsenal Desprotegido."
+  },
+  "eventArmoryOptSneak": "Sair de fininho",
+  "@eventArmoryOptSneak": {
+    "description": "Opção do evento Arsenal Desprotegido: ir embora."
+  },
+  "eventInformantTitle": "Cela do Informante",
+  "@eventInformantTitle": {
+    "description": "Título do evento."
+  },
+  "eventInformantBody": "Um prisioneiro acena da cela: diz que conhece os segredos da base.",
+  "@eventInformantBody": {
+    "description": "Texto do evento Cela do Informante."
+  },
+  "eventInformantOptFree": "Libertar o informante",
+  "@eventInformantOptFree": {
+    "description": "Opção do evento Cela do Informante."
+  },
+  "eventInformantOptFreeCost": "Luta contra os guardas, sem carta de recompensa",
+  "@eventInformantOptFreeCost": {
+    "description": "Custo da opção Libertar o informante."
+  },
+  "eventInformantOptInterrogate": "Interrogar",
+  "@eventInformantOptInterrogate": {
+    "description": "Opção do evento Cela do Informante."
+  },
+  "eventInformantOptIgnore": "Ignorar",
+  "@eventInformantOptIgnore": {
+    "description": "Opção do evento Cela do Informante: ir embora."
+  },
+  "eventTerminalTitle": "Terminal de Segurança",
+  "@eventTerminalTitle": {
+    "description": "Título do evento."
+  },
+  "eventTerminalBody": "Um terminal da segurança, logado e sem ninguém por perto.",
+  "@eventTerminalBody": {
+    "description": "Texto do evento Terminal de Segurança."
+  },
+  "eventTerminalOptHackCost": "50%: o alarme chama uma elite",
+  "@eventTerminalOptHackCost": {
+    "description": "Custo da opção Hackear (Terminal de Segurança)."
+  },
+  "eventTerminalOptHackReward": "50%: +75 Créditos",
+  "@eventTerminalOptHackReward": {
+    "description": "Recompensa da opção Hackear (Terminal de Segurança)."
+  },
+  "eventTerminalHacked": "Acesso liberado: +75 Créditos",
+  "@eventTerminalHacked": {
+    "description": "Aviso: o hack deu certo."
+  },
+  "eventTerminalOptCopy": "Copiar os arquivos",
+  "@eventTerminalOptCopy": {
+    "description": "Opção do evento Terminal de Segurança."
+  },
+  "eventTerminalOptCopyCost": "-1 de Energia base",
+  "@eventTerminalOptCopyCost": {
+    "description": "Custo da opção Copiar os arquivos."
+  },
+  "eventTerminalOptCopyReward": "1 relíquia de combate",
+  "@eventTerminalOptCopyReward": {
+    "description": "Recompensa da opção Copiar os arquivos."
+  },
+  "eventTerminalOptShutDown": "Desligar o terminal",
+  "@eventTerminalOptShutDown": {
+    "description": "Opção do evento Terminal de Segurança: ir embora."
+  },
+  "eventVaultTitle": "Cofre da Organização",
+  "@eventVaultTitle": {
+    "description": "Título do evento."
+  },
+  "eventVaultBody": "O cofre onde a gangue guarda o dinheiro sujo.",
+  "@eventVaultBody": {
+    "description": "Texto do evento Cofre da Organização."
+  },
+  "eventVaultOptForce": "Arrombar na força",
+  "@eventVaultOptForce": {
+    "description": "Opção do evento Cofre da Organização."
+  },
+  "eventVaultOptBlow": "Usar um explosivo",
+  "@eventVaultOptBlow": {
+    "description": "Opção do evento Cofre da Organização."
+  },
+  "eventVaultOptBlowCost": "Gasta 1 Míssil ou Mina do deck",
+  "@eventVaultOptBlowCost": {
+    "description": "Custo da opção Usar um explosivo (cartas Míssil/Mina)."
+  },
+  "eventVaultOptLeave": "Deixar o cofre",
+  "@eventVaultOptLeave": {
+    "description": "Opção do evento Cofre da Organização: ir embora."
+  },
+  "eventRangeTitle": "Campo de Tiro",
+  "@eventRangeTitle": {
+    "description": "Título do evento."
+  },
+  "eventRangeBody": "O campo de tiro onde os capangas treinam. Está vazio agora.",
+  "@eventRangeBody": {
+    "description": "Texto do evento Campo de Tiro."
+  },
+  "eventRangeOptPractice": "Treinar a pontaria",
+  "@eventRangeOptPractice": {
+    "description": "Opção do evento Campo de Tiro."
+  },
+  "eventRangeOptPracticeReward": "Melhora 1 carta de ataque",
+  "@eventRangeOptPracticeReward": {
+    "description": "Recompensa da opção Treinar a pontaria."
+  },
+  "eventRangeOptHard": "Treino intenso",
+  "@eventRangeOptHard": {
+    "description": "Opção do evento Campo de Tiro."
+  },
+  "eventRangeOptHardReward": "Melhora 2 cartas de ataque",
+  "@eventRangeOptHardReward": {
+    "description": "Recompensa da opção Treino intenso."
+  },
+  "eventRangeOptWatch": "Só observar",
+  "@eventRangeOptWatch": {
+    "description": "Opção do evento Campo de Tiro: ir embora."
+  },
+  "eventAgentTitle": "Agente Infiltrado",
+  "@eventAgentTitle": {
+    "description": "Título do evento."
+  },
+  "eventAgentBody": "Um colega da polícia, disfarçada de capanga, puxa você num canto.",
+  "@eventAgentBody": {
+    "description": "Texto do evento Agente Infiltrado."
+  },
+  "eventAgentOptGear": "Pegar o equipamento dele",
+  "@eventAgentOptGear": {
+    "description": "Opção do evento Agente Infiltrado."
+  },
+  "eventAgentOptCover": "Pedir cobertura",
+  "@eventAgentOptCover": {
+    "description": "Opção do evento Agente Infiltrado."
+  },
+  "eventAgentOptCoverReward": "Recupera 30% do HP e melhora 1 carta",
+  "@eventAgentOptCoverReward": {
+    "description": "Recompensa da opção Pedir cobertura."
+  },
+  "eventAgentOptSendAway": "Mandar ele sair dali",
+  "@eventAgentOptSendAway": {
+    "description": "Opção do evento Agente Infiltrado."
+  },
+  "eventAgentOptSendAwayReward": "1 carta Rara aleatória",
+  "@eventAgentOptSendAwayReward": {
+    "description": "Recompensa da opção Mandar ele sair dali."
+  },
+  "eventClinicTitle": "Enfermaria Clandestina",
+  "@eventClinicTitle": {
+    "description": "Título do evento."
+  },
+  "eventClinicBody": "A enfermaria da organização, com uma câmara médica ainda ligada.",
+  "@eventClinicBody": {
+    "description": "Texto do evento Enfermaria Clandestina."
+  },
+  "eventClinicOptChamber": "Usar a câmara médica",
+  "@eventClinicOptChamber": {
+    "description": "Opção do evento Enfermaria Clandestina."
+  },
+  "eventClinicOptChamberCost": "Recebe a carta {card} (efeito colateral)",
+  "@eventClinicOptChamberCost": {
+    "description": "Custo da opção Usar a câmara médica; card é o nome da carta Bug.",
+    "placeholders": {
+      "card": {
+        "type": "String"
+      }
+    }
+  },
+  "eventClinicOptSupplies": "Roubar suprimentos",
+  "@eventClinicOptSupplies": {
+    "description": "Opção do evento Enfermaria Clandestina."
+  },
+  "eventClinicOptSuppliesReward": "2 {card}",
+  "@eventClinicOptSuppliesReward": {
+    "description": "Recompensa: 2 cartas; card é o nome da carta (Primeiros Socorros).",
+    "placeholders": {
+      "card": {
+        "type": "String"
+      }
+    }
+  },
+  "eventClinicOptImplant": "Instalar um implante",
+  "@eventClinicOptImplant": {
+    "description": "Opção do evento Enfermaria Clandestina."
+  },
+  "eventClinicOptImplantReward": "+1 de Energia base",
+  "@eventClinicOptImplantReward": {
+    "description": "Recompensa da opção Instalar um implante."
+  },
+  "eventHangarTitle": "Hangar de Contrabando",
+  "@eventHangarTitle": {
+    "description": "Título do evento."
+  },
+  "eventHangarBody": "Caixas de contrabando empilhadas ao lado de uma nave de carga.",
+  "@eventHangarBody": {
+    "description": "Texto do evento Hangar de Contrabando."
+  },
+  "eventHangarOptBox": "Abrir uma caixa misteriosa",
+  "@eventHangarOptBox": {
+    "description": "Opção do evento Hangar de Contrabando."
+  },
+  "eventHangarOptBoxReward": "50%: 1 relíquia; 50%: a carta {card}",
+  "@eventHangarOptBoxReward": {
+    "description": "Recompensa da caixa misteriosa; card é o nome da carta Bug.",
+    "placeholders": {
+      "card": {
+        "type": "String"
+      }
+    }
+  },
+  "eventHangarBoxJunk": "A caixa só tinha sucata: você recebe {card}",
+  "@eventHangarBoxJunk": {
+    "description": "Aviso: a caixa misteriosa deu a carta Bug.",
+    "placeholders": {
+      "card": {
+        "type": "String"
+      }
+    }
+  },
+  "eventHangarBoxRelic": "Dentro da caixa: {name}",
+  "@eventHangarBoxRelic": {
+    "description": "Aviso: a relíquia que veio na caixa misteriosa.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "eventHangarOptTrade": "Trocar mercadoria",
+  "@eventHangarOptTrade": {
+    "description": "Opção do evento Hangar de Contrabando."
+  },
+  "eventHangarOptTradeCost": "1 carta Comum ou Incomum",
+  "@eventHangarOptTradeCost": {
+    "description": "Custo da opção Trocar mercadoria."
+  },
+  "eventHangarOptTradeReward": "1 carta aleatória de raridade maior",
+  "@eventHangarOptTradeReward": {
+    "description": "Recompensa da opção Trocar mercadoria."
+  },
+  "eventShredderTitle": "Triturador de Evidências",
+  "@eventShredderTitle": {
+    "description": "Título do evento."
+  },
+  "eventShredderBody": "A gangue tritura aqui tudo o que poderia incriminá-la.",
+  "@eventShredderBody": {
+    "description": "Texto do evento Triturador de Evidências."
+  },
+  "eventShredderOptShred": "Destruir arquivos",
+  "@eventShredderOptShred": {
+    "description": "Opção do evento Triturador de Evidências."
+  },
+  "eventShredderOptShredCost": "-{hp} HP por carta",
+  "@eventShredderOptShredCost": {
+    "description": "Custo da opção Destruir arquivos.",
+    "placeholders": {
+      "hp": {
+        "type": "int"
+      }
+    }
+  },
+  "eventShredderMore": "Destruir mais 1 carta? (-{hp} HP)",
+  "@eventShredderMore": {
+    "description": "Título da escolha de uma segunda carta a destruir.",
+    "placeholders": {
+      "hp": {
+        "type": "int"
+      }
+    }
+  },
+  "eventShredderOptRecover": "Recuperar um documento",
+  "@eventShredderOptRecover": {
+    "description": "Opção do evento Triturador de Evidências."
+  },
+  "eventShredderOptRecoverReward": "1 carta aleatória de custo 2",
+  "@eventShredderOptRecoverReward": {
+    "description": "Recompensa da opção Recuperar um documento."
+  },
+  "eventShredderRecovered": "Você recuperou: {name}",
+  "@eventShredderRecovered": {
+    "description": "Aviso: a carta recuperada.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "eventMessHallTitle": "Refeitório dos Capangas",
+  "@eventMessHallTitle": {
+    "description": "Título do evento."
+  },
+  "eventMessHallBody": "Os capangas comem distraídos, de costas para a porta.",
+  "@eventMessHallBody": {
+    "description": "Texto do evento Refeitório dos Capangas."
+  },
+  "eventMessHallOptSabotage": "Sabotar a comida",
+  "@eventMessHallOptSabotage": {
+    "description": "Opção do evento Refeitório dos Capangas."
+  },
+  "eventMessHallOptAmbush": "Atacar de surpresa",
+  "@eventMessHallOptAmbush": {
+    "description": "Opção do evento Refeitório dos Capangas."
+  },
+  "eventMessHallOptAmbushCost": "Luta contra uma elite, sem carta de recompensa",
+  "@eventMessHallOptAmbushCost": {
+    "description": "Custo da opção Atacar de surpresa."
+  },
+  "eventMessHallOptAmbushReward": "1 relíquia entre 2 + 50 Créditos",
+  "@eventMessHallOptAmbushReward": {
+    "description": "Recompensa da opção Atacar de surpresa."
+  },
+  "eventMuralTitle": "Mural dos Ancestrais",
+  "@eventMuralTitle": {
+    "description": "Título do evento (2º ato, ruínas de uma civilização antiga)."
+  },
+  "eventMuralBody": "Uma parede inteira gravada com a história da civilização antiga.",
+  "@eventMuralBody": {
+    "description": "Texto do evento Mural dos Ancestrais."
+  },
+  "eventMuralOptDecipher": "Decifrar",
+  "@eventMuralOptDecipher": {
+    "description": "Opção do evento Mural dos Ancestrais."
+  },
+  "eventMuralOptDecipherReward": "1 carta de Energia entre 3",
+  "@eventMuralOptDecipherReward": {
+    "description": "Recompensa da opção Decifrar."
+  },
+  "eventMuralChooseEnergy": "Escolha uma carta de Energia",
+  "@eventMuralChooseEnergy": {
+    "description": "Título da escolha de carta após decifrar o mural."
+  },
+  "eventMuralOptCopy": "Copiar os símbolos",
+  "@eventMuralOptCopy": {
+    "description": "Opção do evento Mural dos Ancestrais."
+  },
+  "eventMuralKnown": "Você já entende os símbolos: +{credits} Créditos",
+  "@eventMuralKnown": {
+    "description": "Aviso: já tinha o Decodificador, ganha Créditos.",
+    "placeholders": {
+      "credits": {
+        "type": "int"
+      }
+    }
+  },
+  "eventAltarTitle": "Altar da Oferenda",
+  "@eventAltarTitle": {
+    "description": "Título do evento."
+  },
+  "eventAltarBody": "Um pedestal com a marca de uma mão. A inscrição pede um tributo.",
+  "@eventAltarBody": {
+    "description": "Texto do evento Altar da Oferenda."
+  },
+  "eventAltarOptBlood": "Oferecer sangue",
+  "@eventAltarOptBlood": {
+    "description": "Opção do evento Altar da Oferenda."
+  },
+  "eventAltarOptCard": "Oferecer uma carta",
+  "@eventAltarOptCard": {
+    "description": "Opção do evento Altar da Oferenda."
+  },
+  "eventAltarOptCardReward": "Melhora outra carta",
+  "@eventAltarOptCardReward": {
+    "description": "Recompensa da opção Oferecer uma carta."
+  },
+  "eventFountainTitle": "Fonte Luminosa",
+  "@eventFountainTitle": {
+    "description": "Título do evento."
+  },
+  "eventFountainBody": "Um líquido brilhante que os ETs bebem em seus rituais.",
+  "@eventFountainBody": {
+    "description": "Texto do evento Fonte Luminosa."
+  },
+  "eventFountainOptDrink": "Beber",
+  "@eventFountainOptDrink": {
+    "description": "Opção do evento Fonte Luminosa."
+  },
+  "eventFountainOptDrinkCost": "Recebe a carta {card} (alucinação)",
+  "@eventFountainOptDrinkCost": {
+    "description": "Custo da opção Beber; card é o nome da carta Bug.",
+    "placeholders": {
+      "card": {
+        "type": "String"
+      }
+    }
+  },
+  "eventFountainOptDrinkReward": "Recupera todo o HP",
+  "@eventFountainOptDrinkReward": {
+    "description": "Recompensa da opção Beber."
+  },
+  "eventFountainOptFlask": "Encher um frasco",
+  "@eventFountainOptFlask": {
+    "description": "Opção do evento Fonte Luminosa."
+  },
+  "eventFountainOptFlaskReward": "1 carta Consumível Rara",
+  "@eventFountainOptFlaskReward": {
+    "description": "Recompensa da opção Encher um frasco."
+  },
+  "eventNestTitle": "Ninho do Escaravelho",
+  "@eventNestTitle": {
+    "description": "Título do evento."
+  },
+  "eventNestBody": "Mecanismos antigos zumbem numa câmara cheia de casulos de metal.",
+  "@eventNestBody": {
+    "description": "Texto do evento Ninho do Escaravelho."
+  },
+  "eventNestOptDisarm": "Desativar o ninho",
+  "@eventNestOptDisarm": {
+    "description": "Opção do evento Ninho do Escaravelho."
+  },
+  "eventNestOptDisarmCost": "Luta contra 3 Escaravelhos, sem carta de recompensa",
+  "@eventNestOptDisarmCost": {
+    "description": "Custo da opção Desativar o ninho."
+  },
+  "eventNestWon": "Peças valiosas no ninho: +{credits} Créditos",
+  "@eventNestWon": {
+    "description": "Aviso após vencer a luta do ninho.",
+    "placeholders": {
+      "credits": {
+        "type": "int"
+      }
+    }
+  },
+  "eventNestOptGrab": "Arrancar uma peça",
+  "@eventNestOptGrab": {
+    "description": "Opção do evento Ninho do Escaravelho."
+  },
+  "eventNestSpareCoil": "Uma bobina repetida: +{credits} Créditos",
+  "@eventNestSpareCoil": {
+    "description": "Aviso: já tinha a Bobina Supercondutora, ganha Créditos.",
+    "placeholders": {
+      "credits": {
+        "type": "int"
+      }
+    }
+  },
+  "eventNestRipped": "Você arrancou: {name}",
+  "@eventNestRipped": {
+    "description": "Aviso: a relíquia arrancada do ninho.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "eventPrisonerTitle": "Prisioneiro da Tribo",
+  "@eventPrisonerTitle": {
+    "description": "Título do evento."
+  },
+  "eventPrisonerBody": "Um ET de outra tribo, preso numa jaula de energia, pede ajuda.",
+  "@eventPrisonerBody": {
+    "description": "Texto do evento Prisioneiro da Tribo (ET = alienígena)."
+  },
+  "eventPrisonerOptFree": "Libertar",
+  "@eventPrisonerOptFree": {
+    "description": "Opção do evento Prisioneiro da Tribo."
+  },
+  "eventPrisonerOptFreeCost": "-{hp} HP (a jaula dá choque)",
+  "@eventPrisonerOptFreeCost": {
+    "description": "Custo da opção Libertar.",
+    "placeholders": {
+      "hp": {
+        "type": "int"
+      }
+    }
+  },
+  "eventPrisonerOptTrade": "Trocar informação",
+  "@eventPrisonerOptTrade": {
+    "description": "Opção do evento Prisioneiro da Tribo."
+  },
+  "eventPrisonerOptLeave": "Deixar",
+  "@eventPrisonerOptLeave": {
+    "description": "Opção do evento Prisioneiro da Tribo: ir embora."
+  },
+  "eventStasisTitle": "Câmara de Estase",
+  "@eventStasisTitle": {
+    "description": "Título do evento."
+  },
+  "eventStasisBody": "Uma cápsula antiga, ainda ligada, guarda um equipamento intacto.",
+  "@eventStasisBody": {
+    "description": "Texto do evento Câmara de Estase."
+  },
+  "eventStasisOptForce": "Abrir na força",
+  "@eventStasisOptForce": {
+    "description": "Opção do evento Câmara de Estase."
+  },
+  "eventStasisOptForceCost": "Luta contra 2 Sentinelas, sem carta de recompensa",
+  "@eventStasisOptForceCost": {
+    "description": "Custo da opção Abrir na força."
+  },
+  "eventStasisOptHackCost": "50%: -{hp} HP",
+  "@eventStasisOptHackCost": {
+    "description": "Custo da opção Hackear (Câmara de Estase).",
+    "placeholders": {
+      "hp": {
+        "type": "int"
+      }
+    }
+  },
+  "eventStasisOptHackReward": "50%: 1 relíquia",
+  "@eventStasisOptHackReward": {
+    "description": "Recompensa da opção Hackear (Câmara de Estase)."
+  },
+  "eventStasisShock": "A cápsula dá um choque: -{hp} HP",
+  "@eventStasisShock": {
+    "description": "Aviso: o hack falhou.",
+    "placeholders": {
+      "hp": {
+        "type": "int"
+      }
+    }
+  },
+  "eventStasisOpen": "A cápsula se abre: {name}",
+  "@eventStasisOpen": {
+    "description": "Aviso: o hack deu certo; name é a relíquia.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "eventFeastTitle": "Festa da Colheita",
+  "@eventFeastTitle": {
+    "description": "Título do evento."
+  },
+  "eventFeastBody": "A tribo dança em volta de uma fogueira, distraída com o ritual.",
+  "@eventFeastBody": {
+    "description": "Texto do evento Festa da Colheita."
+  },
+  "eventFeastOptLoot": "Saquear",
+  "@eventFeastOptLoot": {
+    "description": "Opção do evento Festa da Colheita."
+  },
+  "eventFeastOptLootReward": "+{credits} Créditos e 1 carta Comum entre 3",
+  "@eventFeastOptLootReward": {
+    "description": "Recompensa da opção Saquear.",
+    "placeholders": {
+      "credits": {
+        "type": "int"
+      }
+    }
+  },
+  "eventFeastOptDance": "Juntar-se à dança",
+  "@eventFeastOptDance": {
+    "description": "Opção do evento Festa da Colheita."
+  },
+  "eventFeastOptDanceReward": "Recupera 30% do HP; +{energy} de Energia na próxima luta",
+  "@eventFeastOptDanceReward": {
+    "description": "Recompensa da opção Juntar-se à dança.",
+    "placeholders": {
+      "energy": {
+        "type": "int"
+      }
+    }
+  },
+  "eventFeastOptSabotage": "Sabotar",
+  "@eventFeastOptSabotage": {
+    "description": "Opção do evento Festa da Colheita."
+  },
+  "eventForgeTitle": "Forja Ancestral",
+  "@eventForgeTitle": {
+    "description": "Título do evento."
+  },
+  "eventForgeBody": "Uma bigorna de plasma que ainda funciona depois de milênios.",
+  "@eventForgeBody": {
+    "description": "Texto do evento Forja Ancestral."
+  },
+  "eventForgeOptForge": "Forjar",
+  "@eventForgeOptForge": {
+    "description": "Opção do evento Forja Ancestral."
+  },
+  "eventForgeOptForgeReward": "Melhora 2 cartas",
+  "@eventForgeOptForgeReward": {
+    "description": "Recompensa da opção Forjar."
+  },
+  "eventForgeOptSmelt": "Fundir",
+  "@eventForgeOptSmelt": {
+    "description": "Opção do evento Forja Ancestral."
+  },
+  "eventForgeOptSmeltCost": "Remove até 2 cartas de Projétil",
+  "@eventForgeOptSmeltCost": {
+    "description": "Custo da opção Fundir (família Projétil)."
+  },
+  "eventForgeOptSmeltReward": "1 carta Corpo-a-corpo Incomum",
+  "@eventForgeOptSmeltReward": {
+    "description": "Recompensa da opção Fundir (família Corpo-a-corpo)."
+  },
+  "eventForgeChooseSecond": "Escolha o segundo Projétil",
+  "@eventForgeChooseSecond": {
+    "description": "Título: escolher a segunda carta de Projétil a fundir."
+  },
+  "eventForgeChooseWeapon": "Escolha uma arma forjada",
+  "@eventForgeChooseWeapon": {
+    "description": "Título da escolha de carta após fundir."
+  },
+  "eventOracleTitle": "Oráculo do Totem",
+  "@eventOracleTitle": {
+    "description": "Título do evento."
+  },
+  "eventOracleBody": "Um totem fala com voz metálica. Os ETs acham que é um deus.",
+  "@eventOracleBody": {
+    "description": "Texto do evento Oráculo do Totem."
+  },
+  "eventOracleOptAsk": "Perguntar sobre o futuro",
+  "@eventOracleOptAsk": {
+    "description": "Opção do evento Oráculo do Totem."
+  },
+  "eventOracleOptAskReward": "1 carta entre 3",
+  "@eventOracleOptAskReward": {
+    "description": "Recompensa da opção Perguntar sobre o futuro."
+  },
+  "eventOracleOptDestroy": "Destruir o totem",
+  "@eventOracleOptDestroy": {
+    "description": "Opção do evento Oráculo do Totem."
+  },
+  "eventOracleOptDestroyCost": "Luta contra os guardiões, sem carta de recompensa",
+  "@eventOracleOptDestroyCost": {
+    "description": "Custo da opção Destruir o totem."
+  },
+  "eventOracleOptKneel": "Ajoelhar",
+  "@eventOracleOptKneel": {
+    "description": "Opção do evento Oráculo do Totem."
+  },
+  "eventBridgeTitle": "Ponte Quebrada",
+  "@eventBridgeTitle": {
+    "description": "Título do evento."
+  },
+  "eventBridgeBody": "Uma passarela sobre o abismo, com painéis soltos e instáveis.",
+  "@eventBridgeBody": {
+    "description": "Texto do evento Ponte Quebrada."
+  },
+  "eventBridgeOptJump": "Pular",
+  "@eventBridgeOptJump": {
+    "description": "Opção do evento Ponte Quebrada."
+  },
+  "eventBridgeOptJumpCost": "30%: cai e perde {hp} HP",
+  "@eventBridgeOptJumpCost": {
+    "description": "Custo da opção Pular.",
+    "placeholders": {
+      "hp": {
+        "type": "int"
+      }
+    }
+  },
+  "eventBridgeOptJumpReward": "70%: +{credits} Créditos e 1 carta",
+  "@eventBridgeOptJumpReward": {
+    "description": "Recompensa da opção Pular.",
+    "placeholders": {
+      "credits": {
+        "type": "int"
+      }
+    }
+  },
+  "eventBridgeFell": "Você escorrega e cai: -{hp} HP",
+  "@eventBridgeFell": {
+    "description": "Aviso: o pulo falhou.",
+    "placeholders": {
+      "hp": {
+        "type": "int"
+      }
+    }
+  },
+  "eventBridgeCrossed": "Do outro lado: +{credits} Créditos e {card}",
+  "@eventBridgeCrossed": {
+    "description": "Aviso: o pulo deu certo; card é a carta ganha.",
+    "placeholders": {
+      "credits": {
+        "type": "int"
+      },
+      "card": {
+        "type": "String"
+      }
+    }
+  },
+  "eventBridgeOptBuild": "Construir com cartas",
+  "@eventBridgeOptBuild": {
+    "description": "Opção do evento Ponte Quebrada."
+  },
+  "eventBridgeMore": "Usar mais 1 carta?",
+  "@eventBridgeMore": {
+    "description": "Título da escolha de uma segunda carta a gastar na ponte."
+  },
+  "eventArchiveTitle": "Arquivo dos Últimos Dias",
+  "@eventArchiveTitle": {
+    "description": "Título do evento (3º ato, o abismo)."
+  },
+  "eventArchiveBody": "Telas holográficas tocam a última transmissão da civilização: gritos, e uma forma que nenhuma câmera consegue focar.",
+  "@eventArchiveBody": {
+    "description": "Texto do evento Arquivo dos Últimos Dias."
+  },
+  "eventArchiveOptWatch": "Assistir até o fim",
+  "@eventArchiveOptWatch": {
+    "description": "Opção do evento Arquivo dos Últimos Dias."
+  },
+  "eventArchiveOptCopy": "Copiar os dados",
+  "@eventArchiveOptCopy": {
+    "description": "Opção do evento Arquivo dos Últimos Dias."
+  },
+  "eventArchiveOptOff": "Desligar",
+  "@eventArchiveOptOff": {
+    "description": "Opção do evento Arquivo dos Últimos Dias: ir embora."
+  },
+  "eventFledTitle": "Os Que Fugiram",
+  "@eventFledTitle": {
+    "description": "Título do evento."
+  },
+  "eventFledBody": "Centenas de ETs petrificados no meio da corrida, todos olhando para o mesmo ponto atrás de você.",
+  "@eventFledBody": {
+    "description": "Texto do evento Os Que Fugiram."
+  },
+  "eventFledOptSearch": "Revistar os corpos",
+  "@eventFledOptSearch": {
+    "description": "Opção do evento Os Que Fugiram."
+  },
+  "eventFledOptSearchCost": "50%: luta contra os Ecos, sem carta de recompensa",
+  "@eventFledOptSearchCost": {
+    "description": "Custo da opção Revistar os corpos (Ecos são inimigos)."
+  },
+  "eventFledOptSearchReward": "1 relíquia",
+  "@eventFledOptSearchReward": {
+    "description": "Recompensa da opção Revistar os corpos."
+  },
+  "eventFledOnBodies": "Nos corpos: {name}",
+  "@eventFledOnBodies": {
+    "description": "Aviso: a relíquia achada nos corpos.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "eventFledOptFollow": "Seguir o olhar deles",
+  "@eventFledOptFollow": {
+    "description": "Opção do evento Os Que Fugiram."
+  },
+  "eventSleeperTitle": "Câmara do Sono Eterno",
+  "@eventSleeperTitle": {
+    "description": "Título do evento."
+  },
+  "eventSleeperBody": "Algo dorme, preso por correntes do tamanho de prédios. As correntes estão rachadas.",
+  "@eventSleeperBody": {
+    "description": "Texto do evento Câmara do Sono Eterno."
+  },
+  "eventSleeperOptChains": "Reforçar as correntes",
+  "@eventSleeperOptChains": {
+    "description": "Opção do evento Câmara do Sono Eterno."
+  },
+  "eventSleeperOptChainsCost": "Remove 2 cartas",
+  "@eventSleeperOptChainsCost": {
+    "description": "Custo da opção Reforçar as correntes."
+  },
+  "eventSleeperOptChainsReward": "O boss do ato começa com -{percent}% de HP",
+  "@eventSleeperOptChainsReward": {
+    "description": "Recompensa da opção Reforçar as correntes.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "eventSleeperChooseSecond": "Escolha a segunda carta a remover",
+  "@eventSleeperChooseSecond": {
+    "description": "Título: escolher a segunda carta a remover."
+  },
+  "eventSleeperOptLink": "Roubar um elo",
+  "@eventSleeperOptLink": {
+    "description": "Opção do evento Câmara do Sono Eterno."
+  },
+  "eventSleeperSpareLink": "Um elo repetido: +{credits} Créditos",
+  "@eventSleeperSpareLink": {
+    "description": "Aviso: já tinha o Elo do Abismo, ganha Créditos.",
+    "placeholders": {
+      "credits": {
+        "type": "int"
+      }
+    }
+  },
+  "eventSleeperOptTiptoe": "Sair na ponta dos pés",
+  "@eventSleeperOptTiptoe": {
+    "description": "Opção do evento Câmara do Sono Eterno: ir embora."
+  },
+  "eventWhisperTitle": "Sussurro na Escuridão",
+  "@eventWhisperTitle": {
+    "description": "Título do evento."
+  },
+  "eventWhisperBody": "Uma voz sem boca promete poder. Ela sabe seu nome e o número do seu distintivo.",
+  "@eventWhisperBody": {
+    "description": "Texto do evento Sussurro na Escuridão."
+  },
+  "eventWhisperOptPact": "Aceitar o pacto",
+  "@eventWhisperOptPact": {
+    "description": "Opção do evento Sussurro na Escuridão."
+  },
+  "eventWhisperOptPactCost": "Recebe 2 Sussurros",
+  "@eventWhisperOptPactCost": {
+    "description": "Custo da opção Aceitar o pacto (Sussurro é uma carta ruim)."
+  },
+  "eventWhisperOptPactReward": "Melhora todas as cartas de uma família",
+  "@eventWhisperOptPactReward": {
+    "description": "Recompensa da opção Aceitar o pacto."
+  },
+  "eventWhisperChooseFamily": "Escolha uma família",
+  "@eventWhisperChooseFamily": {
+    "description": "Título da escolha de família de cartas."
+  },
+  "eventWhisperFamilyDescription": "Melhora todas as cartas de {family}",
+  "@eventWhisperFamilyDescription": {
+    "description": "Descrição de uma família na escolha; family é o nome da família.",
+    "placeholders": {
+      "family": {
+        "type": "String"
+      }
+    }
+  },
+  "eventWhisperOptAnswer": "Responder com voz de prisão",
+  "@eventWhisperOptAnswer": {
+    "description": "Opção do evento Sussurro na Escuridão: dar voz de prisão à voz."
+  },
+  "eventWhisperOptAnswerCost": "Luta contra um elite, sem a recompensa de sempre",
+  "@eventWhisperOptAnswerCost": {
+    "description": "Custo da opção Responder com voz de prisão."
+  },
+  "eventWhisperOptEars": "Tapar os ouvidos",
+  "@eventWhisperOptEars": {
+    "description": "Opção do evento Sussurro na Escuridão."
+  },
+  "eventLibraryTitle": "Biblioteca Viva",
+  "@eventLibraryTitle": {
+    "description": "Título do evento."
+  },
+  "eventLibraryBody": "Livros de carne e metal que se reescrevem enquanto você lê.",
+  "@eventLibraryBody": {
+    "description": "Texto do evento Biblioteca Viva."
+  },
+  "eventLibraryOptRead": "Ler um livro",
+  "@eventLibraryOptRead": {
+    "description": "Opção do evento Biblioteca Viva."
+  },
+  "eventLibraryOptReadReward": "Uma carta vira outra da mesma raridade, já melhorada",
+  "@eventLibraryOptReadReward": {
+    "description": "Recompensa da opção Ler um livro."
+  },
+  "eventLibraryOptBurn": "Queimar a biblioteca",
+  "@eventLibraryOptBurn": {
+    "description": "Opção do evento Biblioteca Viva."
+  },
+  "eventLibraryOptBurnReward": "Remove todas as cartas {bug} e {whisper}",
+  "@eventLibraryOptBurnReward": {
+    "description": "Recompensa da opção Queimar a biblioteca; nomes das cartas Bug e Sussurro.",
+    "placeholders": {
+      "bug": {
+        "type": "String"
+      },
+      "whisper": {
+        "type": "String"
+      }
+    }
+  },
+  "eventMirrorTitle": "Espelho Errado",
+  "@eventMirrorTitle": {
+    "description": "Título do evento."
+  },
+  "eventMirrorBody": "Seu reflexo se move meio segundo atrasado. Depois, meio segundo adiantado.",
+  "@eventMirrorBody": {
+    "description": "Texto do evento Espelho Errado."
+  },
+  "eventMirrorOptTouch": "Tocar o espelho",
+  "@eventMirrorOptTouch": {
+    "description": "Opção do evento Espelho Errado."
+  },
+  "eventMirrorOptTouchReward": "Duplica 1 carta",
+  "@eventMirrorOptTouchReward": {
+    "description": "Recompensa da opção Tocar o espelho."
+  },
+  "eventMirrorTwo": "Agora você tem duas: {name}",
+  "@eventMirrorTwo": {
+    "description": "Aviso: a carta duplicada.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "eventMirrorOptBreak": "Quebrar o espelho",
+  "@eventMirrorOptBreak": {
+    "description": "Opção do evento Espelho Errado."
+  },
+  "eventMirrorOptBreakCost": "Luta contra o seu Reflexo, sem a recompensa de sempre",
+  "@eventMirrorOptBreakCost": {
+    "description": "Custo da opção Quebrar o espelho (Reflexo é um inimigo)."
+  },
+  "eventMirrorOptBreakReward": "2 cartas Incomuns",
+  "@eventMirrorOptBreakReward": {
+    "description": "Recompensa da opção Quebrar o espelho."
+  },
+  "eventMirrorWon": "Do espelho: {cards}",
+  "@eventMirrorWon": {
+    "description": "Aviso após vencer o Reflexo; cards são os nomes das cartas ganhas.",
+    "placeholders": {
+      "cards": {
+        "type": "String"
+      }
+    }
+  },
+  "eventMirrorOptTurn": "Virar de costas",
+  "@eventMirrorOptTurn": {
+    "description": "Opção do evento Espelho Errado: ir embora."
+  },
+  "eventSurvivorTitle": "Último Sobrevivente",
+  "@eventSurvivorTitle": {
+    "description": "Título do evento."
+  },
+  "eventSurvivorBody": "Um ET velhíssimo, meio fundido à parede, ainda vivo e lúcido.",
+  "@eventSurvivorBody": {
+    "description": "Texto do evento Último Sobrevivente."
+  },
+  "eventSurvivorOptStory": "Ouvir a história",
+  "@eventSurvivorOptStory": {
+    "description": "Opção do evento Último Sobrevivente."
+  },
+  "eventSurvivorOptStoryReward": "Recupera 50% do HP; +1 de Energia nas próximas {battles} lutas",
+  "@eventSurvivorOptStoryReward": {
+    "description": "Recompensa da opção Ouvir a história.",
+    "placeholders": {
+      "battles": {
+        "type": "int"
+      }
+    }
+  },
+  "eventSurvivorOptMercy": "Dar um fim misericordioso",
+  "@eventSurvivorOptMercy": {
+    "description": "Opção do evento Último Sobrevivente."
+  },
+  "eventNamelessTitle": "Altar do Inominável",
+  "@eventNamelessTitle": {
+    "description": "Título do evento."
+  },
+  "eventNamelessBody": "Um altar sem inscrição alguma. Todas as outras salas apontam para cá.",
+  "@eventNamelessBody": {
+    "description": "Texto do evento Altar do Inominável."
+  },
+  "eventNamelessOptMaxHp": "Oferecer HP máximo",
+  "@eventNamelessOptMaxHp": {
+    "description": "Opção do evento Altar do Inominável."
+  },
+  "eventNamelessOptMaxHpReward": "1 relíquia de boss entre 3",
+  "@eventNamelessOptMaxHpReward": {
+    "description": "Recompensa da opção Oferecer HP máximo."
+  },
+  "eventNamelessOptBadge": "Oferecer o distintivo",
+  "@eventNamelessOptBadge": {
+    "description": "Opção do evento Altar do Inominável."
+  },
+  "eventNamelessOptBadgeCost": "Perde todos os Créditos",
+  "@eventNamelessOptBadgeCost": {
+    "description": "Custo da opção Oferecer o distintivo."
+  },
+  "eventNamelessOptBadgeReward": "2 relíquias Raras",
+  "@eventNamelessOptBadgeReward": {
+    "description": "Recompensa da opção Oferecer o distintivo."
+  },
+  "eventNamelessOptDesecrate": "Profanar",
+  "@eventNamelessOptDesecrate": {
+    "description": "Opção do evento Altar do Inominável."
+  },
+  "eventNamelessOptDesecrateCost": "Luta contra os Acólitos, sem carta de recompensa",
+  "@eventNamelessOptDesecrateCost": {
+    "description": "Custo da opção Profanar (Acólitos são inimigos)."
+  },
+  "eventRiftTitle": "Fenda no Real",
+  "@eventRiftTitle": {
+    "description": "Título do evento."
+  },
+  "eventRiftBody": "Uma rachadura no ar. Do outro lado, a mesma sala, com outra versão de você já morta.",
+  "@eventRiftBody": {
+    "description": "Texto do evento Fenda no Real (a policial vê outra versão dela)."
+  },
+  "eventRiftOptGear": "Pegar o equipamento dela",
+  "@eventRiftOptGear": {
+    "description": "Opção do evento Fenda no Real (dela = da outra versão da policial)."
+  },
+  "eventRiftOptGearReward": "1 carta e 1 relíquia aleatórias",
+  "@eventRiftOptGearReward": {
+    "description": "Recompensa da opção Pegar o equipamento dela."
+  },
+  "eventRiftOptClose": "Fechar a fenda",
+  "@eventRiftOptClose": {
+    "description": "Opção do evento Fenda no Real."
+  },
+  "eventTransmissionTitle": "Transmissão para a Base",
+  "@eventTransmissionTitle": {
+    "description": "Título do evento."
+  },
+  "eventTransmissionBody": "Um terminal de comunicação ainda funciona. Dá pra pedir reforço, ou avisar a galáxia.",
+  "@eventTransmissionBody": {
+    "description": "Texto do evento Transmissão para a Base."
+  },
+  "eventTransmissionOptSupplies": "Pedir suprimento",
+  "@eventTransmissionOptSupplies": {
+    "description": "Opção do evento Transmissão para a Base."
+  },
+  "eventTransmissionOptSuppliesReward": "+{credits} Créditos; 1 item de graça na próxima loja",
+  "@eventTransmissionOptSuppliesReward": {
+    "description": "Recompensa da opção Pedir suprimento.",
+    "placeholders": {
+      "credits": {
+        "type": "int"
+      }
+    }
+  },
+  "eventTransmissionOptAlert": "Mandar o alerta",
+  "@eventTransmissionOptAlert": {
+    "description": "Opção do evento Transmissão para a Base."
+  },
+  "eventTransmissionOptAlertReward": "Começa a luta contra o boss do ato com Escudo de Energia",
+  "@eventTransmissionOptAlertReward": {
+    "description": "Recompensa da opção Mandar o alerta."
+  },
+  "eventTransmissionOptNoRisk": "Não arriscar",
+  "@eventTransmissionOptNoRisk": {
+    "description": "Opção do evento Transmissão para a Base: ir embora."
+  },
+  "manualPrev": "< Anterior",
+  "@manualPrev": {
+    "description": "Manual: botão que volta uma página."
+  },
+  "manualNext": "Próxima >",
+  "@manualNext": {
+    "description": "Manual: botão que avança uma página."
+  },
+  "manualIndex": "Índice",
+  "@manualIndex": {
+    "description": "Manual: título da página de índice e botão que volta a ela."
+  },
+  "manualBossTag": "Chefe",
+  "@manualBossTag": {
+    "description": "Manual: etiqueta de uma relíquia de chefe."
+  },
+  "manualEnemyStats": "HP {hp} · {kind}",
+  "@manualEnemyStats": {
+    "description": "Manual: vida e tipo (Máquina, Orgânico, Etéreo) de um inimigo.",
+    "placeholders": {
+      "hp": {
+        "type": "int"
+      },
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "manualMissionTitle": "A missão",
+  "@manualMissionTitle": {
+    "description": "Manual: título de capítulo."
+  },
+  "manualMissionIntro": "Você é uma *policial espacial*. Sem parceiro e sem reforços, vai atender uma ocorrência em um remoto planeta...",
+  "@manualMissionIntro": {
+    "description": "Manual. Em todos os textos do manual, trechos entre *asteriscos* aparecem em amarelo (o negrito do livreto): mantenha os asteriscos na tradução."
+  },
+  "manualMissionActs": "Cada partida tem *3 Atos*. Em cada uma você sobe um mapa até o chefe no topo.",
+  "manualMissionDeck": "Você luta com um *deck de cartas* que cresce a cada vitória. ",
+  "manualControlsTitle": "Controles",
+  "@manualControlsTitle": {
+    "description": "Manual: título de capítulo."
+  },
+  "manualControlsSwipe": "*Deslize o dedo* em qualquer lugar: a policial anda uma casa.",
+  "manualControlsDrag": "*Continue arrastando* sem soltar para andar mais.",
+  "manualControlsTap": "*Toque numa carta* para usá-la.",
+  "manualControlsTwoFingers": "Dá para segurar uma carta com um dedo e deslizar com outro.",
+  "manualControlsKeyboard": "Teclado: *setas* ou *WASD* movem. *X* ou *K* usa a carta. *Z* ou *J* passa para a próxima.",
+  "@manualControlsKeyboard": {
+    "description": "Manual: controles de teclado. Os nomes de tecla (WASD, X, K, Z, J) não se traduzem."
+  },
+  "manualControlsIcons": "Os ícones no topo mostram o *deck* e *pausam*. Toque em qualquer lugar para fechar.",
+  "manualControlsFreeze": "A cada mão nova a batalha *congela* até você agir: planeje.",
+  "manualBattleTitle": "A batalha",
+  "@manualBattleTitle": {
+    "description": "Manual: título de capítulo."
+  },
+  "manualBattleGrid": "Grade de *6×3*. As 3 colunas da esquerda (moldura vermelha) são suas; você só anda por elas.",
+  "manualBattleFacing": "A policial atira e golpeia sempre para a direita.",
+  "manualBattleWarning": "Painéis em vermelho e o *sinal* piscando sobre o inimigo avisam onde e quando o ataque vai cair.",
+  "manualBattleTurn": "A cada *10 s* o medidor de turno enche: a mão vai para o descarte e você compra *5 cartas*.",
+  "manualBattleEnergy": "Cada mão traz *3 de Energia*. A carta custa o número azul; o vermelho é o dano. A Energia que sobra *não acumula*.",
+  "manualBattleSingleUse": "Cartas de *uso único* saem do deck até o fim da luta.",
+  "manualChainsTitle": "Correntes",
+  "@manualChainsTitle": {
+    "description": "Manual: título de capítulo."
+  },
+  "manualChainsRule": "Cartas da *mesma família* com até *2 s* entre elas formam uma corrente: a 2ª causa *×1,25*, a 3ª *×1,5* e um status.",
+  "manualChainsStatus": "{family}: a 3ª deixa o alvo *{status}*.",
+  "@manualChainsStatus": {
+    "description": "Manual: o status que a 3ª carta de uma corrente da família deixa.",
+    "placeholders": {
+      "family": {
+        "type": "String",
+        "example": "Projétil"
+      },
+      "status": {
+        "type": "String",
+        "example": "Marcado"
+      }
+    }
+  },
+  "manualChainsNeutral": "Equipamento, Consumível e Tático não quebram a corrente.",
+  "manualStatusNameMarked": "Marcado",
+  "@manualStatusNameMarked": {
+    "description": "Nome do status, como em \"deixa o alvo Marcado\"."
+  },
+  "manualStatusNameBurning": "Queimando",
+  "manualStatusNameStunned": "Atordoado",
+  "manualStatusNameRooted": "Enraizado",
+  "manualFoesTitle": "Inimigos e status",
+  "@manualFoesTitle": {
+    "description": "Manual: título de capítulo."
+  },
+  "manualFoesMachine": "*Máquina*: Projétil causa metade; Energia, o dobro.",
+  "manualFoesOrganic": "*Orgânico*: Projétil causa ×1,5; Energia, metade.",
+  "manualFoesEthereal": "*Etéreo*: Projétil e Corpo-a-corpo o atravessam e Explosivo causa metade, menos quando ele ataca ou por 2 s depois de um Explosivo.",
+  "manualFoesShields": "Escudos frontais só param *tiros retos* de frente: Corpo-a-corpo e Explosivo passam. O Pulso EMP os derruba.",
+  "manualStatusBurning": "*Queimando*: 3 de dano por segundo.",
+  "manualStatusWet": "*Molhado*: age na metade da velocidade.",
+  "manualStatusStunned": "*Atordoado*: não anda, não ataca.",
+  "manualStatusRooted": "*Enraizado*: não anda, mas ataca.",
+  "manualStatusMarked": "*Marcado*: +5 de dano em cada acerto.",
+  "manualStatusRegen": "*Regenerando*: recupera 1 de vida por segundo.",
+  "manualTerrainTitle": "Terreno",
+  "@manualTerrainTitle": {
+    "description": "Manual: título de capítulo."
+  },
+  "manualTerrainCracked": "*Rachado*: quem sai dele abre um Buraco.",
+  "manualTerrainHole": "*Buraco*: ninguém pisa. Tiros passam.",
+  "manualTerrainIce": "*Gelo*: quem pisa desliza.",
+  "manualTerrainGrass": "*Grama*: cura 1 HP por segundo.",
+  "manualTerrainLava": "*Lava*: 5 de dano por segundo.",
+  "manualTerrainNormal": "Os painéis voltam ao normal com o tempo.",
+  "manualTerrainBump": "Bater em alguém ou na borda: *10* de dano e 0,5 s atordoado.",
+  "manualTerrainRock": "Bater numa pedra: *30* de dano.",
+  "manualTerrainPit": "Empurrado para um buraco: *20* de dano e 1 s atordoado.",
+  "manualTerrainBarricade": "A *Barricada* bloqueia tiros inimigos, mas todos andam por ela.",
+  "manualMapTitle": "O mapa",
+  "@manualMapTitle": {
+    "description": "Manual: título de capítulo."
+  },
+  "manualMapBattle": "*Combate*: 20 Créditos e uma carta.",
+  "manualMapElite": "*Elite*: 40 Créditos e uma relíquia.",
+  "manualMapEvent": "*Evento*: escolhas. Pode ter luta.",
+  "manualMapRest": "*Fogueira*: descanse ou melhore.",
+  "manualMapShop": "*Loja*: compre ou remova cartas.",
+  "manualMapBoss": "*Chefe*: escolha 1 entre 3 relíquias.",
+  "manualMapFloors": "16 andares. O primeiro é sempre combate; o último, uma fogueira antes do chefe. Arraste o mapa para ver tudo.",
+  "manualMapRewards": "Após cada vitória, escolha *1 entre 3 cartas* (ou nenhuma). Elites dão cartas melhores; o chefe, só raras.",
+  "manualMapBossHeal": "Vencido o chefe, você recupera *75%* do HP que faltava.",
+  "manualRestShopTitle": "Fogueira e loja",
+  "@manualRestShopTitle": {
+    "description": "Manual: título de capítulo."
+  },
+  "manualRestShopRest": "Fogueira: *descanse* (30% do HP máximo) ou *melhore* uma carta, que ganha a versão \"+\".",
+  "manualRestShopShop": "Loja: cartas por *40/65/100 C*, relíquias por *110/150/200 C* (comum/incomum/rara). Remover uma carta: *75 C*, *+25 C* a cada remoção feita na run.",
+  "manualEventsTitle": "Eventos",
+  "@manualEventsTitle": {
+    "description": "Manual: título de capítulo."
+  },
+  "manualCardsTitle": "Cartas",
+  "@manualCardsTitle": {
+    "description": "Manual: título de capítulo (desativado no momento)."
+  },
+  "manualRelicsTitle": "Relíquias",
+  "@manualRelicsTitle": {
+    "description": "Manual: título de capítulo (desativado no momento)."
+  },
+  "manualEnemiesTitle": "Inimigos",
+  "@manualEnemiesTitle": {
+    "description": "Manual: título de capítulo (desativado no momento)."
+  },
+  "manualFoesCommon": "Missão {mission} · Comuns",
+  "@manualFoesCommon": {
+    "description": "Manual: grupo de inimigos comuns de uma missão.",
+    "placeholders": {
+      "mission": {
+        "type": "int"
+      }
+    }
+  },
+  "manualFoesElites": "Missão {mission} · Elites",
+  "@manualFoesElites": {
+    "description": "Manual: grupo de inimigos elite de uma missão.",
+    "placeholders": {
+      "mission": {
+        "type": "int"
+      }
+    }
+  },
+  "manualFoesBosses": "Missão {mission} · Chefes",
+  "@manualFoesBosses": {
+    "description": "Manual: grupo de chefes de uma missão.",
+    "placeholders": {
+      "mission": {
+        "type": "int"
+      }
+    }
+  },
+  "manualFoesElitesAndBoss": "Missão {mission} · Elites e chefe",
+  "@manualFoesElitesAndBoss": {
+    "description": "Manual: grupo de elites e chefe de uma missão.",
+    "placeholders": {
+      "mission": {
+        "type": "int"
+      }
+    }
+  },
+  "manualFoeGruntGun": "Alinha com você e atira (10).",
+  "@manualFoeGruntGun": {
+    "description": "Manual: como o inimigo luta. Números entre parênteses são dano."
+  },
+  "manualFoeGruntDuck": "No fundo, rajadas de 3 tiros de 5.",
+  "manualFoeGruntMelee": "Avança, corta e volta. Racha os painéis.",
+  "manualFoeGruntGrenade": "Granada no seu painel, que vira Lava.",
+  "manualFoeGruntArtillery": "Mísseis no seu painel. O aviso é longo.",
+  "manualFoeSentry": "Sobe do chão, atira na linha e afunda.",
+  "manualFoeRooster": "No fundo. Investe (15) se você ficar na linha.",
+  "manualFoeBrute": "Escudo frontal. Investe pela sua linha.",
+  "manualFoeDigger": "Cava, surge e fura seu painel.",
+  "manualFoePrism": "Em dupla. Reflete tiros fora de linha.",
+  "manualFoeLavaGuard": "Espalha Lava e varre sua linha com fogo.",
+  "manualFoeTwoHead": "Na linha: rajada de 3. Fora: 2 granadas de Lava.",
+  "manualFoeTank": "2 painéis. Rajadas, morteiros e investidas.",
+  "manualFoeColonel": "Com 2 Guarda-costas. Rajada, tiro de precisão e molotov.",
+  "manualFoeArgos": "A IA da base. Com o núcleo aberto, Energia causa o triplo.",
+  "manualFoeEtWarrior": "Golpe de alcance 2. Foge depois.",
+  "manualFoeEtGunner": "Atira (10) e foge.",
+  "manualFoeEtTrap": "Enterrado: só Explosivo o atinge.",
+  "manualFoeEtShaman": "Deixa Esferas que soltam morteiros.",
+  "manualFoeEtShieldBearer": "Protege um aliado com o escudo.",
+  "manualFoeEtHealer": "Cura o aliado mais ferido. Atordoe-o.",
+  "manualFoeSentinel": "Varre suas fileiras com laser.",
+  "manualFoeScarab": "Em trio. Ao seu lado, pisca e explode em cruz.",
+  "manualFoeLeaper": "Salta no seu painel (20). Saia dele.",
+  "manualFoeEtRider": "2 painéis. Só investe pela sua linha.",
+  "manualFoeRuinGolem": "Racha sua coluna. Acerte o punho.",
+  "manualFoePriestess": "Teleporta e cria cópias frágeis.",
+  "manualFoePortal": "Solta guerreiros a cada poucos segundos.",
+  "manualFoeTribeKing": "Invulnerável enquanto houver Totens.",
+  "manualFoeHighPriest": "Runas no seu lado: pise nelas para apagar.",
+  "manualFoeSerpent": "Mergulha e surge sob você. Quebre os segmentos.",
+  "manualFoeShadowGun": "Alinha com você e atira (10).",
+  "manualFoeShadowFly": "Teleporta e lança uma bola.",
+  "manualFoeShadowJumper": "Sólida só durante o salto.",
+  "manualFoeShadowNest": "Choca Carrapatos que explodem.",
+  "manualFoePredator": "Some e corta sua coluna inteira.",
+  "manualFoeStalker": "Investe pela sua linha, rachando o chão.",
+  "manualFoeVoidEye": "Ao se partir, solta Hemisférios e fica invulnerável.",
+  "manualTipsTitle": "Dicas",
+  "@manualTipsTitle": {
+    "description": "Manual: título de capítulo."
+  },
+  "manualTipsDodge": "*Saia da linha* quando o sinal piscar.",
+  "manualTipsEnergy": "*Gaste a Energia*: ela não passa para a próxima mão.",
+  "manualTipsKinds": "Energia contra Máquinas, Projétil contra Orgânicos.",
+  "manualTipsChains": "*Monte correntes*: 3 da mesma família deixam um status.",
+  "manualTipsLeanDeck": "Deck enxuto bate forte: remova cartas fracas na loja.",
+  "gameJackInBattle": "BATTLE",
+  "@gameJackInBattle": {
+    "description": "Palavra grande da animação de entrada numa batalha comum."
+  },
+  "gameJackInElite": "ELITE BATTLE",
+  "@gameJackInElite": {
+    "description": "Palavra grande da animação de entrada numa batalha de elite."
+  },
+  "fxEnergy": "+{amount} En.",
+  "@fxEnergy": {
+    "description": "Texto flutuante na batalha: Energia ganha por uma carta (En. = Energia).",
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "fxEnergyMax": "+{amount} En. Max",
+  "@fxEnergyMax": {
+    "description": "Texto flutuante na batalha: Energia máxima ganha por uma carta.",
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "relicExtraBatteryName": "Bateria Extra",
+  "@relicExtraBatteryName": {
+    "description": "Nome de relíquia."
+  },
+  "relicExtraBatteryDesc": "+1 de Energia base.",
+  "relicSortedFolderName": "Pasta Ordenada",
+  "@relicSortedFolderName": {
+    "description": "Nome de relíquia."
+  },
+  "relicSortedFolderDesc": "Na recarga, mostra as 2 próximas cartas; mande 1 para o fundo do deck.",
+  "relicMemberCardName": "Cartão de Sócio",
+  "@relicMemberCardName": {
+    "description": "Nome de relíquia."
+  },
+  "relicMemberCardDesc": "Loja 25% mais barata; remover carta é grátis.",
+  "relicFrontLineName": "Linha de Frente",
+  "@relicFrontLineName": {
+    "description": "Nome de relíquia."
+  },
+  "relicFrontLineDesc": "Cartas usadas na coluna mais à frente do seu lado causam +20% de dano.",
+  "relicCollisionCoreName": "Núcleo de Colisão",
+  "@relicCollisionCoreName": {
+    "description": "Nome de relíquia."
+  },
+  "relicCollisionCoreDesc": "Colisões que você causa: +20 de dano e +1 s atordoado.",
+  "relicChainTriggerName": "Gatilho de Corrente",
+  "@relicChainTriggerName": {
+    "description": "Nome de relíquia."
+  },
+  "relicChainTriggerDesc": "Corrente de 3 completa: a próxima recarga é 50% mais rápida.",
+  "relicIceBootsName": "Botas de Gelo",
+  "@relicIceBootsName": {
+    "description": "Nome de relíquia."
+  },
+  "relicIceBootsDesc": "Você não desliza no Gelo e não abre Buracos.",
+  "relicPiercingAmmoName": "Munição Perfurante",
+  "@relicPiercingAmmoName": {
+    "description": "Nome de relíquia."
+  },
+  "relicPiercingAmmoDesc": "Cartas de Projétil causam +3 de dano.",
+  "relicExtendedMagName": "Carregador Estendido",
+  "@relicExtendedMagName": {
+    "description": "Nome de relíquia."
+  },
+  "relicExtendedMagDesc": "A 1ª carta de Projétil de cada turno devolve a Energia gasta.",
+  "relicDoubleChargeName": "Carga Dupla",
+  "@relicDoubleChargeName": {
+    "description": "Nome de relíquia."
+  },
+  "relicDoubleChargeDesc": "Cartas de Explosivo causam +5 de dano.",
+  "relicShortFuseName": "Pavio Curto",
+  "@relicShortFuseName": {
+    "description": "Nome de relíquia."
+  },
+  "relicShortFuseDesc": "Explosivos racham o painel onde explodem.",
+  "relicSuperconductorName": "Bobina Supercondutora",
+  "@relicSuperconductorName": {
+    "description": "Nome de relíquia."
+  },
+  "relicSuperconductorDesc": "Energia em alvo Molhado atordoa por 1 segundo.",
+  "relicCapacitorName": "Capacitor",
+  "@relicCapacitorName": {
+    "description": "Nome de relíquia."
+  },
+  "relicCapacitorDesc": "Na recarga, até 2 de Energia restantes passam para o próximo turno.",
+  "relicServoArmName": "Servo-braço",
+  "@relicServoArmName": {
+    "description": "Nome de relíquia."
+  },
+  "relicServoArmDesc": "Cartas Corpo-a-corpo empurram o alvo.",
+  "relicMonoBladeName": "Lâmina Monomolecular",
+  "@relicMonoBladeName": {
+    "description": "Nome de relíquia."
+  },
+  "relicMonoBladeDesc": "Cartas Corpo-a-corpo causa +50% de dano em alvo atordoado.",
+  "relicEngineeringKitName": "Kit de Engenharia",
+  "@relicEngineeringKitName": {
+    "description": "Nome de relíquia."
+  },
+  "relicEngineeringKitDesc": "Seus equipamentos duram 50% mais.",
+  "relicArmorPlateName": "Placa Blindada",
+  "@relicArmorPlateName": {
+    "description": "Nome de relíquia."
+  },
+  "relicArmorPlateDesc": "Começa cada luta com uma Barricada à sua frente.",
+  "relicArmorName": "Armadura",
+  "@relicArmorName": {
+    "description": "Nome de relíquia."
+  },
+  "relicArmorDesc": "Anula o primeiro dano que você sofre em cada luta.",
+  "relicTacticalPackName": "Mochila Tática",
+  "@relicTacticalPackName": {
+    "description": "Nome de relíquia."
+  },
+  "relicTacticalPackDesc": "A 1ª carta de uso único de cada luta vai para o descarte em vez de exaurir.",
+  "relicSymbioteName": "Simbionte",
+  "@relicSymbioteName": {
+    "description": "Nome de relíquia."
+  },
+  "relicSymbioteDesc": "Cada carta Consumível usada cura 5.",
+  "relicPhaseTunerName": "Sintonizador de Fase",
+  "@relicPhaseTunerName": {
+    "description": "Nome de relíquia."
+  },
+  "relicPhaseTunerDesc": "Projéteis acertam Inimigos Etéreos em fase com 50% do dano.",
+  "relicDecoderName": "Decodificador",
+  "@relicDecoderName": {
+    "description": "Nome de relíquia."
+  },
+  "relicDecoderDesc": "+25% de dano contra Máquinas.",
+  "relicLuckyChipName": "Chip da Sorte",
+  "@relicLuckyChipName": {
+    "description": "Nome de relíquia."
+  },
+  "relicLuckyChipDesc": "Cartas raras aparecem com o dobro da chance.",
+  "relicFieldRationName": "Ração de Campanha",
+  "@relicFieldRationName": {
+    "description": "Nome de relíquia."
+  },
+  "relicFieldRationDesc": "+5 de HP máximo.",
+  "relicKevlarVestName": "Colete de Kevlar",
+  "@relicKevlarVestName": {
+    "description": "Nome de relíquia."
+  },
+  "relicKevlarVestDesc": "+8 de HP máximo.",
+  "relicBionicHeartName": "Coração Biônico",
+  "@relicBionicHeartName": {
+    "description": "Nome de relíquia."
+  },
+  "relicBionicHeartDesc": "+12 de HP máximo.",
+  "relicSyntheticMarrowName": "Medula Sintética",
+  "@relicSyntheticMarrowName": {
+    "description": "Nome de relíquia."
+  },
+  "relicSyntheticMarrowDesc": "+16 de HP máximo.",
+  "relicJumpPackName": "Propulsor de Salto",
+  "@relicJumpPackName": {
+    "description": "Nome de relíquia."
+  },
+  "relicJumpPackDesc": "Ignore caminhos das proximas salas por 3 vezes.",
+  "relicQuantumClonerName": "Clonador Quântico",
+  "@relicQuantumClonerName": {
+    "description": "Nome de relíquia."
+  },
+  "relicQuantumClonerDesc": "Ao pegar, escolha uma carta do deck para duplicar.",
+  "relicDataBankName": "Banco de Dados Tático",
+  "@relicDataBankName": {
+    "description": "Nome de relíquia."
+  },
+  "relicDataBankDesc": "Ao pegar, ganhe 5 recompensas de carta.",
+  "relicDataForgeName": "Forja de Dados",
+  "@relicDataForgeName": {
+    "description": "Nome de relíquia."
+  },
+  "relicDataForgeDesc": "Ao pegar, transforme 3 cartas do deck em cartas melhoradas aleatórias.",
+  "relicIncineratorName": "Incinerador",
+  "@relicIncineratorName": {
+    "description": "Nome de relíquia."
+  },
+  "relicIncineratorDesc": "Ao pegar, remova 2 cartas do deck.",
+  "relicSupplyCrateName": "Caixa de Suprimentos",
+  "@relicSupplyCrateName": {
+    "description": "Nome de relíquia."
+  },
+  "relicSupplyCrateDesc": "Ao pegar: +50 Créditos, +5 de HP máximo, uma recompensa de carta e uma carta aleatória melhorada.",
+  "relicPrinter3dName": "Impressora 3D",
+  "@relicPrinter3dName": {
+    "description": "Nome de relíquia."
+  },
+  "relicPrinter3dDesc": "No início de cada luta, ganhe uma carta aleatória temporária; ela se exaure ao ser usada.",
+  "relicUnstableReactorName": "Reator Instável",
+  "@relicUnstableReactorName": {
+    "description": "Nome de relíquia."
+  },
+  "relicUnstableReactorDesc": "+1 de Energia base. Não pode descansar na fogueira.",
+  "relicEtCrownName": "Coroa do Rei ET",
+  "@relicEtCrownName": {
+    "description": "Nome de relíquia."
+  },
+  "relicEtCrownDesc": "+1 de Energia base. Recompensas de batalha oferecem 2 cartas em vez de 3.",
+  "relicHeavyExoskeletonName": "Exoesqueleto Pesado",
+  "@relicHeavyExoskeletonName": {
+    "description": "Nome de relíquia."
+  },
+  "relicHeavyExoskeletonDesc": "+1 de Energia base. Cada passo seu leva 60% mais tempo.",
+  "relicNeuralImplantName": "Implante Neural",
+  "@relicNeuralImplantName": {
+    "description": "Nome de relíquia."
+  },
+  "relicNeuralImplantDesc": "Mão de 6 cartas. O medidor enche 25% mais devagar.",
+  "relicArmoredVaultName": "Cofre Blindado",
+  "@relicArmoredVaultName": {
+    "description": "Nome de relíquia."
+  },
+  "relicArmoredVaultDesc": "+1 de Energia base. Você não ganha mais Créditos.",
+  "relicCombatVisorName": "Visor de Combate",
+  "@relicCombatVisorName": {
+    "description": "Nome de relíquia."
+  },
+  "relicCombatVisorDesc": "Mostra ao lado dos inimigos quanto falta para o próximo ataque. -15 de HP máximo.",
+  "relicMedKitName": "Kit Médico",
+  "@relicMedKitName": {
+    "description": "Nome de relíquia."
+  },
+  "relicMedKitDesc": "Cura 6 HP ao fim de cada luta.",
+  "relicHelmetName": "Capacete Tático",
+  "@relicHelmetName": {
+    "description": "Nome de relíquia."
+  },
+  "relicHelmetDesc": "Reduz em 1 todo dano que você sofre.",
+  "relicQuickHolsterName": "Coldre Rápido",
+  "@relicQuickHolsterName": {
+    "description": "Nome de relíquia."
+  },
+  "relicQuickHolsterDesc": "A 1ª carta de cada luta custa 0.",
+  "relicHumidifierName": "Umidificador",
+  "@relicHumidifierName": {
+    "description": "Nome de relíquia."
+  },
+  "relicHumidifierDesc": "Os inimigos começam as lutas Molhados.",
+  "relicExtraFuelName": "Combustível Extra",
+  "@relicExtraFuelName": {
+    "description": "Nome de relíquia."
+  },
+  "relicExtraFuelDesc": "Queimando dura o dobro nos inimigos.",
+  "relicReactiveSpikesName": "Espinhos Reativos",
+  "@relicReactiveSpikesName": {
+    "description": "Nome de relíquia."
+  },
+  "relicReactiveSpikesDesc": "Quando você sofre dano, inimigos adjacentes a você levam 5 de dano.",
+  "relicRouteRadarName": "Radar de Rota",
+  "@relicRouteRadarName": {
+    "description": "Nome de relíquia."
+  },
+  "relicRouteRadarDesc": "Salas \"?\" não escondem mais combates.",
+  "relicRewardChipName": "Chip de Recompensa",
+  "@relicRewardChipName": {
+    "description": "Nome de relíquia."
+  },
+  "relicRewardChipDesc": "+10 Créditos por batalha vencida.",
+  "relicAbyssLinkName": "Elo do Abismo",
+  "@relicAbyssLinkName": {
+    "description": "Nome de relíquia."
+  },
+  "relicAbyssLinkDesc": "Cartas de ataque de uso único causam +10 de dano.",
+  "relicLastBlessingName": "Bênção do Último",
+  "@relicLastBlessingName": {
+    "description": "Nome de relíquia."
+  },
+  "relicLastBlessingDesc": "Uma vez por partida, ao morrer, fica com 1 HP. Depois se apaga.",
+  "relicPhoenixCoreName": "Núcleo Fênix",
+  "@relicPhoenixCoreName": {
+    "description": "Nome de relíquia."
+  },
+  "relicPhoenixCoreDesc": "Uma vez por partida, ao morrer, revive com 30% do HP. Depois se apaga.",
+  "relicEscortDroneName": "Drone de Escolta",
+  "@relicEscortDroneName": {
+    "description": "Nome de relíquia."
+  },
+  "relicEscortDroneDesc": "A cada 5 segundos, cause 5 de dano no primeiro inimigo da linha.",
+  "relicDoubleTriggerName": "Gatilho Duplo",
+  "@relicDoubleTriggerName": {
+    "description": "Nome de relíquia."
+  },
+  "relicDoubleTriggerDesc": "A cada 8 cartas usadas, a próxima é usada duas vezes.",
+  "relicElementalAmpName": "Amplificador Elemental",
+  "@relicElementalAmpName": {
+    "description": "Nome de relíquia."
+  },
+  "relicElementalAmpDesc": "Status causados aos inimigos duram o dobro.",
+  "relicAbsorbPlateName": "Placa de Absorção",
+  "@relicAbsorbPlateName": {
+    "description": "Nome de relíquia."
+  },
+  "relicAbsorbPlateDesc": "Ao sofrer dano, ganha 1 de Energia (uma vez por turno).",
+  "relicThermalInsulatorName": "Isolante Térmico",
+  "@relicThermalInsulatorName": {
+    "description": "Nome de relíquia."
+  },
+  "relicThermalInsulatorDesc": "Painéis de lava não causam dano a você.",
+  "relicClonerPickTitle": "Clonador Quântico: escolha uma carta para duplicar",
+  "@relicClonerPickTitle": {
+    "description": "Título da escolha que a relíquia Clonador Quântico pede ao ser pega."
+  },
+  "relicDataBankRewardTitle": "Banco de Dados Tático ({index}/{total})",
+  "@relicDataBankRewardTitle": {
+    "description": "Título de cada recompensa de carta dada pela relíquia Banco de Dados Tático.",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "relicDataForgePickTitle": "Forja de Dados: escolha 3 cartas para transformar",
+  "@relicDataForgePickTitle": {
+    "description": "Título da escolha que a relíquia Forja de Dados pede ao ser pega."
+  },
+  "relicIncineratorPickTitle": "Incinerador: escolha uma carta para remover ({index}/{total})",
+  "@relicIncineratorPickTitle": {
+    "description": "Título de cada remoção de carta pedida pela relíquia Incinerador.",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "menuLoading": "Carregando...",
+  "@menuLoading": {
+    "description": "Tela de carregamento, enquanto a arte do jogo carrega."
+  },
+  "menuWindowTitle": "MENU",
+  "@menuWindowTitle": {
+    "description": "Barra de título da janela do menu inicial (depois de '> '), em maiúsculas."
+  },
+  "menuNewGame": "Novo jogo",
+  "@menuNewGame": {
+    "description": "Botão do menu inicial: começa uma run nova."
+  },
+  "menuCompendium": "Compêndio",
+  "@menuCompendium": {
+    "description": "Botão do menu inicial: abre o compêndio de cartas, relíquias e inimigos."
+  },
+  "deckSelectCardCount": "DECK · {count, plural, =1{1 CARTA} other{{count} CARTAS}}",
+  "@deckSelectCardCount": {
+    "description": "Barra de título da janela com as cartas do deck inicial (depois de '> '), em maiúsculas. Caixa estreita.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deckSelectStart": "Começar",
+  "@deckSelectStart": {
+    "description": "Botão: começa a run com o deck inicial mostrado."
+  },
+  "rewardTitle": "Espólios",
+  "@rewardTitle": {
+    "description": "Título da tela de espólios depois de uma batalha vencida, sem nada restante."
+  },
+  "rewardTitleRemaining": "{count, plural, =1{Espólios · 1 restante} other{Espólios · {count} restantes}}",
+  "@rewardTitleRemaining": {
+    "description": "Título da tela de espólios com quantos ainda não foram pegos.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rewardNothingLeft": "Nada mais a ser pego.",
+  "rewardSkipRemaining": "Pular restantes",
+  "@rewardSkipRemaining": {
+    "description": "Botão: sai dos espólios deixando os que restam."
+  },
+  "rewardCredits": "{amount} Créditos",
+  "@rewardCredits": {
+    "description": "Espólio de Créditos.",
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "rewardAddCard": "Adicione uma carta ao seu deck",
+  "@rewardAddCard": {
+    "description": "Espólio que abre a escolha de uma carta."
+  },
+  "rewardChooseCard": "Escolha uma carta",
+  "@rewardChooseCard": {
+    "description": "Título da escolha de carta dos espólios."
+  },
+  "rewardChooseBossRelic": "Escolha uma relíquia de chefe",
+  "@rewardChooseBossRelic": {
+    "description": "Espólio de chefe e título da escolha de relíquia de chefe."
+  },
+  "rewardTakenCard": "Carta: {name}",
+  "@rewardTakenCard": {
+    "description": "Espólio já pego: a carta escolhida.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rewardTakenRelic": "Relíquia: {name}",
+  "@rewardTakenRelic": {
+    "description": "Espólio já pego: a relíquia escolhida.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rewardTaken": "PEGO",
+  "@rewardTaken": {
+    "description": "Marca à direita de um espólio já pego, em maiúsculas."
+  },
+  "rewardSkipTitle": "PULAR ESPÓLIOS?",
+  "@rewardSkipTitle": {
+    "description": "Título do aviso ao pular espólios restantes, em maiúsculas."
+  },
+  "rewardSkipBody": "Estes serão perdidos:",
+  "@rewardSkipBody": {
+    "description": "Aviso ao pular espólios, seguido da lista dos que se perdem."
+  },
+  "rewardSkipConfirm": "Pular mesmo assim",
+  "rewardSkip": "Pular",
+  "@rewardSkip": {
+    "description": "Botão: não pega nenhuma das cartas/relíquias oferecidas."
+  },
+  "rewardPick": "ESCOLHER",
+  "@rewardPick": {
+    "description": "Botão que pega a relíquia selecionada, em maiúsculas."
+  },
+  "restTitle": "Descanso",
+  "@restTitle": {
+    "description": "Título da tela de descanso (fogueira)."
+  },
+  "restRest": "Descansar (+30%)",
+  "@restRest": {
+    "description": "Botão: recupera 30% do HP máximo."
+  },
+  "restRestBlocked": "Descansar (Reator)",
+  "@restRestBlocked": {
+    "description": "Botão desabilitado: a relíquia Reator Instável impede descansar."
+  },
+  "restUpgrade": "Melhorar uma carta",
+  "restMoveOn": "Seguir",
+  "@restMoveOn": {
+    "description": "Botão: sai do descanso quando não há nada a fazer."
+  },
+  "restUpgradeTitle": "Melhorar carta",
+  "@restUpgradeTitle": {
+    "description": "Título da tela de melhorar carta (descanso e eventos)."
+  },
+  "restUpgradePick": "Escolha a carta a melhorar",
+  "shopScreenTitle": "Loja",
+  "shopScreenLeave": "Sair",
+  "@shopScreenLeave": {
+    "description": "Botão: sai da loja."
+  },
+  "shopScreenBuy": "Comprar",
+  "shopScreenRemove": "Remover",
+  "@shopScreenRemove": {
+    "description": "Botão de confirmar quando o serviço de remoção está selecionado."
+  },
+  "shopScreenRemoveTitle": "Remover carta ({cost} C)",
+  "@shopScreenRemoveTitle": {
+    "description": "Título da tela de escolher a carta a remover; C = Créditos.",
+    "placeholders": {
+      "cost": {
+        "type": "int"
+      }
+    }
+  },
+  "shopScreenRemovePick": "Escolha a carta a remover",
+  "shopScreenService": "SERVIÇO",
+  "@shopScreenService": {
+    "description": "Barra de título da caixa do serviço de remoção (depois de '> '), em maiúsculas. Caixa de ~50 px."
+  },
+  "shopScreenServiceText": "Remover\numa carta\ndo deck",
+  "@shopScreenServiceText": {
+    "description": "Texto da caixa do serviço de remoção, em linhas curtas: caixa de ~50 px de largura."
+  },
+  "shopScreenServiceUsed": "Serviço\nusado",
+  "@shopScreenServiceUsed": {
+    "description": "Caixa do serviço de remoção, já usado nesta loja. Linhas curtas: ~50 px."
+  },
+  "shopScreenRemoveName": "Remover carta",
+  "@shopScreenRemoveName": {
+    "description": "Nome do serviço de remoção, na barra de título da caixa de informação (em maiúsculas)."
+  },
+  "shopScreenRemoveText": "Tira uma carta do deck. Fica {step} C mais cara a cada remoção.",
+  "@shopScreenRemoveText": {
+    "description": "Descrição do serviço de remoção; C = Créditos.",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      }
+    }
+  },
+  "shopScreenInfo": "INFO",
+  "@shopScreenInfo": {
+    "description": "Barra de título da caixa de informação sem item selecionado (depois de '> ')."
+  },
+  "shopScreenHint": "Toque num item para ver o que é.",
+  "shopScreenMissing": "Faltam {amount} C",
+  "@shopScreenMissing": {
+    "description": "Quantos Créditos faltam para comprar o item selecionado.",
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "eventScreenNoPicture": "imagem",
+  "@eventScreenNoPicture": {
+    "description": "Marcador no lugar da arte de um evento que ainda não tem arte."
+  },
+  "eventScreenPickCard": "Escolha uma carta do deck",
+  "pickupTitle": "Relíquia",
+  "@pickupTitle": {
+    "description": "Título das escolhas que uma relíquia recém-pega pede."
+  },
+  "pickupConfirm": "Confirmar",
+  "gameOverWon": "MISSÃO CUMPRIDA",
+  "@gameOverWon": {
+    "description": "Faixa do fim da run: vitória."
+  },
+  "gameOverAbandoned": "MISSÃO ABANDONADA",
+  "@gameOverAbandoned": {
+    "description": "Faixa do fim da run: run abandonada pela pausa."
+  },
+  "gameOverFailed": "MISSÃO FALHOU",
+  "@gameOverFailed": {
+    "description": "Faixa do fim da run: derrota."
+  },
+  "gameOverReport": "RELATÓRIO",
+  "@gameOverReport": {
+    "description": "Título da janela de estatísticas da run, em maiúsculas."
+  },
+  "gameOverFinalDeck": "DECK FINAL · {count}",
+  "@gameOverFinalDeck": {
+    "description": "Título da janela com o deck do fim da run e seu número de cartas, em maiúsculas.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gameOverActFloor": "Ato · andar",
+  "@gameOverActFloor": {
+    "description": "Estatística: ato e andar alcançados (valor ex.: '2 · 7')."
+  },
+  "gameOverTime": "Tempo",
+  "gameOverBattlesWon": "Batalhas vencidas",
+  "gameOverEnemiesDefeated": "Inimigos derrotados",
+  "gameOverCreditsEarned": "Créditos ganhos",
+  "gameOverRelics": "Relíquias",
+  "gameOverFavoriteCard": "Carta mais usada",
+  "gameOverNewRun": "Nova run",
+  "gameOverMenu": "Menu",
+  "@gameOverMenu": {
+    "description": "Botão: volta ao menu inicial."
+  },
+  "mapScreenAct": "ATO {act}",
+  "@mapScreenAct": {
+    "description": "Etiqueta do ato atual no topo do mapa, em maiúsculas.",
+    "placeholders": {
+      "act": {
+        "type": "int"
+      }
+    }
+  },
+  "mapScreenDeck": "Deck {count}",
+  "@mapScreenDeck": {
+    "description": "Botão do topo do mapa que mostra o deck, com o número de cartas.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mapScreenYou": "VOCÊ",
+  "@mapScreenYou": {
+    "description": "Etiqueta ao lado da policial, no nó atual do mapa. Bem curta."
+  },
+  "mapScreenLegend": "LEGENDA",
+  "@mapScreenLegend": {
+    "description": "Título da legenda dos ícones do mapa. Caixa de 84 px."
+  },
+  "mapScreenLegendHint": "Segure um nó para ver o que ele dá.",
+  "mapScreenBattle": "Batalha",
+  "@mapScreenBattle": {
+    "description": "Tipo de nó do mapa."
+  },
+  "mapScreenBattleText": "Inimigos comuns. Dá Créditos e uma carta.",
+  "mapScreenElite": "Elite",
+  "mapScreenEliteText": "Inimigos fortes. Dá uma relíquia e cartas melhores.",
+  "mapScreenEvent": "Evento",
+  "mapScreenEventText": "Um evento aleatório.",
+  "mapScreenRest": "Descanso",
+  "mapScreenRestText": "Descanse ou melhore seu arsenal.",
+  "mapScreenShop": "Loja",
+  "mapScreenShopText": "Gaste seus creditos com produtos e serviços.",
+  "mapScreenBoss": "Chefe",
+  "compendiumCards": "Cartas",
+  "@compendiumCards": {
+    "description": "Aba do compêndio."
+  },
+  "compendiumRelics": "Relíquias",
+  "compendiumEnemies": "Inimigos",
+  "compendiumAll": "Todas",
+  "@compendiumAll": {
+    "description": "Filtro de cartas: todas as famílias."
+  },
+  "compendiumSortRarity": "Raridade",
+  "@compendiumSortRarity": {
+    "description": "Ordenar cartas por raridade."
+  },
+  "compendiumSortType": "Tipo",
+  "compendiumSortCost": "Custo",
+  "compendiumShowUpgrades": "Ver aprimoramento",
+  "@compendiumShowUpgrades": {
+    "description": "Caixa de marcar: mostra as versões melhoradas (+) das cartas."
+  },
+  "compendiumCommon": "Comum",
+  "@compendiumCommon": {
+    "description": "Seção de relíquias comuns."
+  },
+  "compendiumCommonText": "Relíquias fracas, fáceis de achar.",
+  "compendiumUncommon": "Incomum",
+  "compendiumUncommonText": "Mais fortes, aparecem menos que as comuns.",
+  "compendiumRare": "Rara",
+  "compendiumRareText": "Únicas e poderosas, raramente vistas.",
+  "compendiumEvent": "Evento",
+  "compendiumEventText": "Só dadas por eventos: não caem nem são vendidas.",
+  "compendiumBoss": "Chefe",
+  "compendiumBossText": "Só nos espólios de um chefe: bônus forte com desvantagem.",
+  "compendiumRelicHint": "Toque numa relíquia para ver o que ela faz.",
+  "@compendiumRelicHint": {
+    "description": "Caixa de 112 px."
+  },
+  "compendiumMachineText": "Projétil faz metade; Energia, o dobro.",
+  "@compendiumMachineText": {
+    "description": "Fraquezas de inimigos do tipo Máquina (Projétil e Energia são famílias de cartas)."
+  },
+  "compendiumOrganicText": "Projétil faz +50%; Energia, metade.",
+  "compendiumEtherealText": "Projétil e Corpo-a-corpo o atravessam, e Explosivo faz metade, exceto enquanto ataca.",
+  "compendiumRegistered": "Registrados: {known}/{total}",
+  "@compendiumRegistered": {
+    "description": "Quantos inimigos o jogador já registrou no compêndio.",
+    "placeholders": {
+      "known": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "compendiumMission": "Missão {act}",
+  "@compendiumMission": {
+    "description": "Ato (missão) em que um inimigo aparece.",
+    "placeholders": {
+      "act": {
+        "type": "int"
+      }
+    }
+  },
+  "compendiumEnemyHint": "Toque num inimigo para ver sua ficha. Enfrente um inimigo 5 vezes (chefes: 1 vez) para registrá-lo.",
+  "@compendiumEnemyHint": {
+    "description": "Caixa de 120 px."
+  },
+  "compendiumUnlockHint": "{count, plural, =1{Enfrente este chefe para registrá-lo.} other{Enfrente este inimigo {count} vezes para registrá-lo.}}",
+  "@compendiumUnlockHint": {
+    "description": "Inimigo ainda não registrado: quantas lutas são precisas (1 = chefe).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "compendiumBattles": "Batalhas: {fights}/{needed}",
+  "@compendiumBattles": {
+    "placeholders": {
+      "fights": {
+        "type": "int"
+      },
+      "needed": {
+        "type": "int"
+      }
+    }
+  },
+  "compendiumTraitSize": "Ocupa {count} painéis.",
+  "@compendiumTraitSize": {
+    "description": "Inimigo que ocupa mais de um painel da grade.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "compendiumTraitUnpushable": "Não pode ser empurrado.",
+  "compendiumTraitFrontShield": "Escudo frontal: bloqueia tiros de frente.",
+  "compendiumTraitPrism": "Reflete tiros fora de linha com o parceiro.",
+  "compendiumTraitLavaImmune": "Imune a Lava.",
+  "compendiumStatKind": "Tipo",
+  "@compendiumStatKind": {
+    "description": "Tipo do inimigo (Máquina, Orgânico, Etéreo)."
+  },
+  "compendiumStatElement": "Elemento",
+  "compendiumStatShot": "Tiro",
+  "@compendiumStatShot": {
+    "description": "Dano do tiro do inimigo."
+  },
+  "compendiumDamage": "{damage} de dano",
+  "@compendiumDamage": {
+    "placeholders": {
+      "damage": {
+        "type": "int"
+      }
+    }
+  },
+  "compendiumFaced": "Enfrentado {count, plural, =1{1 vez} other{{count} vezes}}.",
+  "@compendiumFaced": {
+    "description": "Quantas vezes o jogador lutou contra o inimigo.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hudWaiting": "AGUARDANDO · mova ou use uma carta",
+  "@hudWaiting": {
+    "description": "Linha sobre a grade enquanto a batalha espera o jogador agir."
+  },
+  "hudGauge": "CARGA",
+  "@hudGauge": {
+    "description": "Rótulo da barra que, cheia, dá uma mão nova. Caixa estreita (~60 px, com a barra)."
+  },
+  "hudReshuffle": "Embaralha na próxima mão",
+  "@hudReshuffle": {
+    "description": "O descarte volta à pilha de compra na próxima mão. Caixa de ~60 px."
+  },
+  "hudChain": "Corrente {family} x{count}",
+  "@hudChain": {
+    "description": "Corrente de cartas da mesma família em andamento.",
+    "placeholders": {
+      "family": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hudEmptyHand": "MÃO VAZIA\nnova mão quando a CARGA encher",
+  "@hudEmptyHand": {
+    "description": "No lugar da mão vazia (caixa de 112x54 px). CARGA é o rótulo de hudGauge."
+  },
+  "hudPeekHint": "Toque numa carta para mandá-la ao fundo do deck",
+  "@hudPeekHint": {
+    "description": "Relíquia Pasta Ordenada: escolha das 2 próximas cartas."
+  },
+  "hudKeepOrder": "Manter ordem",
+  "rankRecruit": "Recruta",
+  "@rankRecruit": {"description": "Patente da carreira: a inicial."},
+  "rankCorporal": "Cabo",
+  "rankSergeant": "Sargento",
+  "rankWarrantOfficer": "Subtenente",
+  "rankLieutenant": "Tenente",
+  "rankCaptain": "Capitã",
+  "rankMajor": "Major",
+  "rankColonel": "Coronel",
+  "rankInspector": "Inspetora",
+  "rankCommissioner": "Comissária",
+  "rankSuperintendent": "Superintendente",
+  "rankCommander": "Comandante",
+  "careerRank": "Patente: {rank}",
+  "@careerRank": {
+    "description": "Patente atual da carreira (menu e fim de run).",
+    "placeholders": {"rank": {"type": "String"}}
+  },
+  "careerXpGain": "+{xp} XP",
+  "@careerXpGain": {
+    "description": "XP da carreira ganho na run.",
+    "placeholders": {"xp": {"type": "int"}}
+  },
+  "careerToNext": "{xp} XP para {rank}",
+  "@careerToNext": {
+    "description": "Quanto falta para a próxima patente.",
+    "placeholders": {"xp": {"type": "int"}, "rank": {"type": "String"}}
+  },
+  "careerMaxRank": "Patente máxima",
+  "@careerMaxRank": {"description": "Já está na última patente."},
+  "careerNewRank": "NOVA PATENTE: {rank}",
+  "@careerNewRank": {
+    "description": "Título da janela do fim de run quando uma patente nova foi alcançada, em maiúsculas.",
+    "placeholders": {"rank": {"type": "String"}}
+  },
+  "careerUnlocked": "Novas cartas e relíquias entram nas próximas runs.",
+  "@careerUnlocked": {"description": "Explica o que a patente nova liberou."},
+  "commendationFirstActName": "Primeira Missão",
+  "@commendationFirstActName": {"description": "Comenda: concluir o Ato 1. Libera o deck Projétil."},
+  "commendationFirstActTask": "conclua o Ato 1",
+  "commendationEliteHunterName": "Caçadora de Elites",
+  "commendationEliteHunterTask": "derrote {count} elites numa run",
+  "@commendationEliteHunterTask": {"placeholders": {"count": {"type": "int"}}},
+  "commendationCloseQuartersName": "Mão Pesada",
+  "commendationCloseQuartersTask": "vença uma batalha usando só cartas Corpo-a-corpo",
+  "commendationHighVoltageName": "Alta Voltagem",
+  "commendationHighVoltageTask": "use {count} cartas de Energia (somando as runs)",
+  "@commendationHighVoltageTask": {"placeholders": {"count": {"type": "int"}}},
+  "deckSelectLocked": "BLOQUEADO · Comenda {name}: {task} ({done}/{goal})",
+  "@deckSelectLocked": {
+    "description": "No lugar da descrição de um deck bloqueado: a comenda que o libera e o progresso.",
+    "placeholders": {
+      "name": {"type": "String"},
+      "task": {"type": "String"},
+      "done": {"type": "int"},
+      "goal": {"type": "int"}
+    }
+  },
+  "careerNewCommendation": "NOVA COMENDA",
+  "@careerNewCommendation": {"description": "Título da janela do fim de run quando só comendas foram ganhas, em maiúsculas."},
+  "careerDeckUnlocked": "Comenda {name}: deck {deck} liberado!",
+  "@careerDeckUnlocked": {
+    "description": "Uma comenda ganha na run e o deck que ela liberou.",
+    "placeholders": {"name": {"type": "String"}, "deck": {"type": "String"}}
+  },
+  "compendiumLockedRank": "Patente {rank}",
+  "@compendiumLockedRank": {
+    "description": "Sobre uma carta ou relíquia bloqueada no Compêndio: a patente que a libera.",
+    "placeholders": {"rank": {"type": "String"}}
+  },
+  "threatMod1": "inimigos com +10% de HP",
+  "@threatMod1": {"description": "Nível de Ameaça 1."},
+  "threatMod2": "começa com 10 de HP máximo a menos",
+  "threatMod3": "batalhas dão 25% menos Créditos",
+  "threatMod4": "você sofre 15% mais dano",
+  "threatMod5": "chefes com +20% de HP",
+  "threatMod6": "novo ato cura só 40% do HP perdido",
+  "deckSelectThreatLabel": "AMEAÇA {level}",
+  "@deckSelectThreatLabel": {
+    "description": "Seletor do Nível de Ameaça na seleção de deck.",
+    "placeholders": {"level": {"type": "int"}}
+  },
+  "deckSelectThreat": "Ameaça {level}: {modifier}.",
+  "@deckSelectThreat": {
+    "description": "O que o Nível de Ameaça 1 adiciona.",
+    "placeholders": {"level": {"type": "int"}, "modifier": {"type": "String"}}
+  },
+  "deckSelectThreatAndBelow": "Ameaça {level}: {modifier}, e tudo dos níveis abaixo.",
+  "@deckSelectThreatAndBelow": {
+    "description": "O que um Nível de Ameaça acima de 1 adiciona, somado aos anteriores.",
+    "placeholders": {"level": {"type": "int"}, "modifier": {"type": "String"}}
+  },
+  "careerNewThreatTitle": "NOVA AMEAÇA",
+  "@careerNewThreatTitle": {"description": "Título da janela do fim de run quando só um Nível de Ameaça foi liberado."},
+  "careerThreatUnlocked": "Ameaça {level} liberada!",
+  "@careerThreatUnlocked": {
+    "description": "Vencer a run liberou um Nível de Ameaça.",
+    "placeholders": {"level": {"type": "int"}}
+  },
+  "compendiumLockedShort": "Patente\n{level}",
+  "@compendiumLockedShort": {
+    "description": "Sobre uma carta bloqueada no Compêndio: o número da patente que a libera (1 a 12).",
+    "placeholders": {"level": {"type": "int"}}
+  },
+  "compendiumLockedHint": "Liberada na patente {rank} ({xp} XP de carreira)",
+  "@compendiumLockedHint": {
+    "description": "Faixa ao tocar numa carta bloqueada no Compêndio.",
+    "placeholders": {"rank": {"type": "String"}, "xp": {"type": "int"}}
+  }
+}

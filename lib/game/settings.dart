@@ -1,16 +1,28 @@
+import 'dart:ui';
+
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Languages the game can be shown in. Only stored for now: the texts are
-/// still hard-coded in Portuguese until the game is translated.
+import '../l10n/l10n.dart';
+
+/// Languages the game can be shown in, one per ARB file in lib/l10n.
 enum GameLanguage {
   pt('Português'),
-  en('English');
+  en('English'),
+  es('Español');
 
   const GameLanguage(this.label);
 
   /// The language's name in itself.
   final String label;
+
+  Locale get locale => Locale(name);
+
+  /// The device's language when the game has it, English otherwise.
+  static GameLanguage fromDevice() {
+    final code = PlatformDispatcher.instance.locale.languageCode;
+    return values.firstWhere((l) => l.name == code, orElse: () => en);
+  }
 }
 
 /// Player settings other than sound (see GameAudio), saved with
@@ -22,23 +34,34 @@ class GameSettings {
 
   SharedPreferences? _prefs;
 
+  /// The game's language; [tr] follows it. Until the player picks one, the
+  /// device's.
   final ValueNotifier<GameLanguage> language = ValueNotifier(GameLanguage.pt);
 
   Future<void> init() async {
+    var value = GameLanguage.fromDevice();
     try {
       final prefs = _prefs = await SharedPreferences.getInstance();
       final code = prefs.getString('language');
-      language.value = GameLanguage.values.firstWhere(
+      value = GameLanguage.values.firstWhere(
         (l) => l.name == code,
-        orElse: () => language.value,
+        orElse: () => value,
       );
     } catch (e) {
       debugPrint('Settings not loaded: $e');
     }
+    _apply(value);
   }
 
   void setLanguage(GameLanguage value) {
-    language.value = value;
+    _apply(value);
     _prefs?.setString('language', value.name);
+  }
+
+  void _apply(GameLanguage value) {
+    // [tr] first, so whoever listens to [language] already reads the new
+    // texts.
+    L10n.load(value.locale);
+    language.value = value;
   }
 }

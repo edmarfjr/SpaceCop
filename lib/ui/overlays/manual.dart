@@ -12,20 +12,22 @@ import '../../domain/run/events.dart';
 import '../../domain/run/relics.dart';
 import '../../game/sprites.dart';
 import '../../game/star_cop_game.dart';
+import '../../l10n/l10n.dart';
 import '../feedback.dart';
 import '../theme.dart';
 import '../widgets/chip_card_view.dart';
 import '../widgets/sheet_sprite.dart';
 
-/// One page of the manual, drawn from the game's sprites.
-typedef _PageBuilder = Widget Function(GameSprites sprites);
+/// One page of the manual, drawn from the game's sprites, in the language
+/// of [l].
+typedef _PageBuilder = Widget Function(GameSprites sprites, AppLocalizations l);
 
 /// A chapter of the manual: its title (shown over each of its pages and in
-/// the index) and its pages.
+/// the index, in the language given) and its pages.
 class _Chapter {
   const _Chapter(this.title, this.pages);
 
-  final String title;
+  final String Function(AppLocalizations l) title;
   final List<_PageBuilder> pages;
 }
 
@@ -102,6 +104,7 @@ class _ManualOverlayState extends State<ManualOverlay> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final (chapter, page) = _pages[_page];
     return Focus(
       canRequestFocus: false,
@@ -115,7 +118,7 @@ class _ManualOverlayState extends State<ManualOverlay> {
               Row(
                 children: [
                   Text(
-                    chapter.title,
+                    chapter.title(l),
                     style: GbText.title.copyWith(color: Pico.yellow),
                   ),
                   const Spacer(),
@@ -127,7 +130,7 @@ class _ManualOverlayState extends State<ManualOverlay> {
                   TextButton(
                     focusNode: _back,
                     onPressed: withTap(game.closeManual),
-                    child: const Text('Voltar'),
+                    child: Text(l.commonBack),
                   ),
                 ],
               ),
@@ -140,27 +143,27 @@ class _ManualOverlayState extends State<ManualOverlay> {
                     final v = d.primaryVelocity ?? 0;
                     if (v.abs() > 100) _turn(v < 0 ? 1 : -1);
                   },
-                  child: _page == 0 ? _index() : page(game.sprites),
+                  child: _page == 0 ? _index(l) : page(game.sprites, l),
                 ),
               ),
               Row(
                 children: [
                   TextButton(
                     onPressed: _page == 0 ? null : () => _turn(-1),
-                    child: const Text('< Anterior'),
+                    child: Text(l.manualPrev),
                   ),
                   const Spacer(),
                   if (_page != 0)
                     TextButton(
                       onPressed: withTap(() => setState(() => _page = 0)),
-                      child: const Text('Índice'),
+                      child: Text(l.manualIndex),
                     ),
                   const Spacer(),
                   TextButton(
                     onPressed: _page == _pages.length - 1
                         ? null
                         : () => _turn(1),
-                    child: const Text('Próxima >'),
+                    child: Text(l.manualNext),
                   ),
                 ],
               ),
@@ -171,7 +174,7 @@ class _ManualOverlayState extends State<ManualOverlay> {
     );
   }
 
-  Widget _index() {
+  Widget _index(AppLocalizations l) {
     final chapters = _chapters.skip(1).toList();
     final half = (chapters.length + 1) ~/ 2;
     Widget column(Iterable<_Chapter> list) => Expanded(
@@ -183,7 +186,7 @@ class _ManualOverlayState extends State<ManualOverlay> {
               onPressed: withTap(() => _open(chapter)),
               child: Text(
                 '${_pages.indexWhere((p) => p.$1 == chapter) + 1}  '
-                '${chapter.title}',
+                '${chapter.title(l)}',
               ),
             ),
         ],
@@ -376,7 +379,12 @@ Widget _cardEntry(GameSprites s, ChipDef def) => Row(
   ],
 );
 
-Widget _relicEntry(GameSprites s, RelicDef relic, {bool boss = false}) => Row(
+Widget _relicEntry(
+  GameSprites s,
+  AppLocalizations l,
+  RelicDef relic, {
+  bool boss = false,
+}) => Row(
   crossAxisAlignment: CrossAxisAlignment.start,
   children: [
     SheetSprite(sprite: s.relic(relic), scale: 1),
@@ -390,7 +398,7 @@ Widget _relicEntry(GameSprites s, RelicDef relic, {bool boss = false}) => Row(
               Flexible(child: Text(relic.name, style: GbText.body)),
               const SizedBox(width: 4),
               boss
-                  ? _tag('Chefe', Pico.red)
+                  ? _tag(l.manualBossTag, Pico.red)
                   : _tag(relic.rarity.label, rarityColor(relic.rarity)),
             ],
           ),
@@ -401,7 +409,11 @@ Widget _relicEntry(GameSprites s, RelicDef relic, {bool boss = false}) => Row(
   ],
 );
 
-Widget _enemyEntry(GameSprites s, (EnemyDef, String) entry) {
+Widget _enemyEntry(
+  GameSprites s,
+  AppLocalizations l,
+  (EnemyDef, String) entry,
+) {
   final (def, text) = entry;
   final sprite = s.enemy(def);
   final scale = (40 / sprite.src.height).clamp(0.0, 1.0);
@@ -421,7 +433,7 @@ Widget _enemyEntry(GameSprites s, (EnemyDef, String) entry) {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(def.name, style: GbText.body),
-            _tag('HP ${def.hp} · ${def.kind.label}', Pico.lightGray),
+            _tag(l.manualEnemyStats(def.hp, def.kind.label), Pico.lightGray),
             const SizedBox(height: 2),
             Text(text, style: GbText.small),
           ],
@@ -452,94 +464,88 @@ Widget _eventEntry(GameSprites s, EventDef event) => Row(
 // ------------------------------------------------------------------ content
 
 /// Each mission's enemies, in groups, with how they fight.
-const _foes = [
+List<(String, List<(EnemyDef, String)>)> _foes(AppLocalizations l) => [
   (
-    'Missão 1 · Comuns',
+    l.manualFoesCommon(1),
     [
-      (Enemies.gruntGun, 'Alinha com você e atira (10).'),
-      (Enemies.gruntDuck, 'No fundo, rajadas de 3 tiros de 5.'),
-      (Enemies.gruntMelee, 'Avança, corta e volta. Racha os painéis.'),
-      (Enemies.gruntGrenade, 'Granada no seu painel, que vira Lava.'),
-      (Enemies.gruntArtillery, 'Mísseis no seu painel. O aviso é longo.'),
-      (Enemies.sentry, 'Sobe do chão, atira na linha e afunda.'),
-      (Enemies.rooster, 'No fundo. Investe (15) se você ficar na linha.'),
+      (Enemies.gruntGun, l.manualFoeGruntGun),
+      (Enemies.gruntDuck, l.manualFoeGruntDuck),
+      (Enemies.gruntMelee, l.manualFoeGruntMelee),
+      (Enemies.gruntGrenade, l.manualFoeGruntGrenade),
+      (Enemies.gruntArtillery, l.manualFoeGruntArtillery),
+      (Enemies.sentry, l.manualFoeSentry),
+      (Enemies.rooster, l.manualFoeRooster),
     ],
   ),
   (
-    'Missão 1 · Elites',
+    l.manualFoesElites(1),
     [
-      (Enemies.brute, 'Escudo frontal. Investe pela sua linha.'),
-      (Enemies.digger, 'Cava, surge e fura seu painel.'),
-      (Enemies.prism, 'Em dupla. Reflete tiros fora de linha.'),
-      (Enemies.lavaGuard, 'Espalha Lava e varre sua linha com fogo.'),
-      (Enemies.twoHead, 'Na linha: rajada de 3. Fora: 2 granadas de Lava.'),
+      (Enemies.brute, l.manualFoeBrute),
+      (Enemies.digger, l.manualFoeDigger),
+      (Enemies.prism, l.manualFoePrism),
+      (Enemies.lavaGuard, l.manualFoeLavaGuard),
+      (Enemies.twoHead, l.manualFoeTwoHead),
     ],
   ),
   (
-    'Missão 1 · Chefes',
+    l.manualFoesBosses(1),
     [
-      (Enemies.tank, '2 painéis. Rajadas, morteiros e investidas.'),
-      (
-        Enemies.colonel,
-        'Com 2 Guarda-costas. Rajada, tiro de precisão e molotov.',
-      ),
-      (
-        Enemies.argos,
-        'A IA da base. Com o núcleo aberto, Energia causa o triplo.',
-      ),
+      (Enemies.tank, l.manualFoeTank),
+      (Enemies.colonel, l.manualFoeColonel),
+      (Enemies.argos, l.manualFoeArgos),
     ],
   ),
   (
-    'Missão 2 · Comuns',
+    l.manualFoesCommon(2),
     [
-      (Enemies.etWarrior, 'Golpe de alcance 2. Foge depois.'),
-      (Enemies.etGunner, 'Atira (10) e foge.'),
-      (Enemies.etTrap, 'Enterrado: só Explosivo o atinge.'),
-      (Enemies.etShaman, 'Deixa Esferas que soltam morteiros.'),
-      (Enemies.etShieldBearer, 'Protege um aliado com o escudo.'),
-      (Enemies.etHealer, 'Cura o aliado mais ferido. Atordoe-o.'),
-      (Enemies.sentinel, 'Varre suas fileiras com laser.'),
-      (Enemies.scarab, 'Em trio. Ao seu lado, pisca e explode em cruz.'),
-      (Enemies.leaper, 'Salta no seu painel (20). Saia dele.'),
+      (Enemies.etWarrior, l.manualFoeEtWarrior),
+      (Enemies.etGunner, l.manualFoeEtGunner),
+      (Enemies.etTrap, l.manualFoeEtTrap),
+      (Enemies.etShaman, l.manualFoeEtShaman),
+      (Enemies.etShieldBearer, l.manualFoeEtShieldBearer),
+      (Enemies.etHealer, l.manualFoeEtHealer),
+      (Enemies.sentinel, l.manualFoeSentinel),
+      (Enemies.scarab, l.manualFoeScarab),
+      (Enemies.leaper, l.manualFoeLeaper),
     ],
   ),
   (
-    'Missão 2 · Elites',
+    l.manualFoesElites(2),
     [
-      (Enemies.etRider, '2 painéis. Só investe pela sua linha.'),
-      (Enemies.ruinGolem, 'Racha sua coluna. Acerte o punho.'),
-      (Enemies.priestess, 'Teleporta e cria cópias frágeis.'),
-      (Enemies.portal, 'Solta guerreiros a cada poucos segundos.'),
+      (Enemies.etRider, l.manualFoeEtRider),
+      (Enemies.ruinGolem, l.manualFoeRuinGolem),
+      (Enemies.priestess, l.manualFoePriestess),
+      (Enemies.portal, l.manualFoePortal),
     ],
   ),
   (
-    'Missão 2 · Chefes',
+    l.manualFoesBosses(2),
     [
-      (Enemies.tribeKing, 'Invulnerável enquanto houver Totens.'),
-      (Enemies.highPriest, 'Runas no seu lado: pise nelas para apagar.'),
-      (Enemies.serpent, 'Mergulha e surge sob você. Quebre os segmentos.'),
+      (Enemies.tribeKing, l.manualFoeTribeKing),
+      (Enemies.highPriest, l.manualFoeHighPriest),
+      (Enemies.serpent, l.manualFoeSerpent),
     ],
   ),
   (
-    'Missão 3 · Comuns',
+    l.manualFoesCommon(3),
     [
-      (Enemies.shadowGun, 'Alinha com você e atira (10).'),
-      (Enemies.shadowFly, 'Teleporta e lança uma bola.'),
-      (Enemies.shadowJumper, 'Sólida só durante o salto.'),
-      (Enemies.shadowNest, 'Choca Carrapatos que explodem.'),
+      (Enemies.shadowGun, l.manualFoeShadowGun),
+      (Enemies.shadowFly, l.manualFoeShadowFly),
+      (Enemies.shadowJumper, l.manualFoeShadowJumper),
+      (Enemies.shadowNest, l.manualFoeShadowNest),
     ],
   ),
   (
-    'Missão 3 · Elites e chefe',
+    l.manualFoesElitesAndBoss(3),
     [
-      (Enemies.predator, 'Some e corta sua coluna inteira.'),
-      (Enemies.stalker, 'Investe pela sua linha, rachando o chão.'),
-      (Enemies.voidEye, 'Ao se partir, solta Hemisférios e fica invulnerável.'),
+      (Enemies.predator, l.manualFoePredator),
+      (Enemies.stalker, l.manualFoeStalker),
+      (Enemies.voidEye, l.manualFoeVoidEye),
     ],
   ),
 ];
 
-const _events = [
+final _events = [
   Events.armory,
   Events.informant,
   Events.securityTerminal,
@@ -551,9 +557,9 @@ const _events = [
 ];
 
 List<_Chapter> _book() => [
-  _Chapter('Índice', [(_) => const SizedBox.shrink()]),
-  _Chapter('A missão', [
-    (s) => _spread(
+  _Chapter((l) => l.manualIndex, [(_, _) => const SizedBox.shrink()]),
+  _Chapter((l) => l.manualMissionTitle, [
+    (s, l) => _spread(
       Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -561,23 +567,17 @@ List<_Chapter> _book() => [
           SheetSprite(sprite: s.playerAttack),
         ],
       ),
-      [
-        'Você é uma *policial espacial*. Sem parceiro e sem reforços, '
-            'vai atender uma ocorrência em um remoto planeta...',
-        'Cada partida tem *3 Atos*. Em cada uma você sobe um mapa até '
-            'o chefe no topo.',
-        'Você luta com um *deck de cartas* que cresce a cada vitória. ',
-      ],
+      [l.manualMissionIntro, l.manualMissionActs, l.manualMissionDeck],
     ),
   ]),
-  _Chapter('Controles', [
-    (s) => _spread(SheetSprite(sprite: s.playerIdle, scale: 3), [
-      '*Deslize o dedo* em qualquer lugar: a policial anda uma casa.',
-      '*Continue arrastando* sem soltar para andar mais.',
-      '*Toque numa carta* para usá-la.',
-      'Dá para segurar uma carta com um dedo e deslizar com outro.',
+  _Chapter((l) => l.manualControlsTitle, [
+    (s, l) => _spread(SheetSprite(sprite: s.playerIdle, scale: 3), [
+      l.manualControlsSwipe,
+      l.manualControlsDrag,
+      l.manualControlsTap,
+      l.manualControlsTwoFingers,
     ]),
-    (s) => _spread(
+    (s, l) => _spread(
       Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -586,123 +586,99 @@ List<_Chapter> _book() => [
           SheetSprite(sprite: s.pauseIcon),
         ],
       ),
-      [
-        'Teclado: *setas* ou *WASD* movem. *X* ou *K* usa a carta. '
-            '*Z* ou *J* passa para a próxima.',
-        'Os ícones no topo mostram o *deck* e *pausam*. '
-            'Toque em qualquer lugar para fechar.',
-        'A cada mão nova a batalha *congela* até você agir: planeje.',
-      ],
+      [l.manualControlsKeyboard, l.manualControlsIcons, l.manualControlsFreeze],
     ),
   ]),
-  _Chapter('A batalha', [
-    (s) => _spread(_MiniField(s), artWidth: 130, [
-      'Grade de *6×3*. As 3 colunas da esquerda (moldura vermelha) '
-          'são suas; você só anda por elas.',
-      'A policial atira e golpeia sempre para a direita.',
-      'Painéis em vermelho e o *sinal* piscando sobre o inimigo avisam '
-          'onde e quando o ataque vai cair.',
+  _Chapter((l) => l.manualBattleTitle, [
+    (s, l) => _spread(_MiniField(s), artWidth: 130, [
+      l.manualBattleGrid,
+      l.manualBattleFacing,
+      l.manualBattleWarning,
     ]),
-    (s) => _spread(
+    (s, l) => _spread(
       ChipCardView(def: Chips.vShot, sprites: s, width: 56, focusable: false),
-      [
-        'A cada *10 s* o medidor de turno enche: a mão vai para o descarte e você '
-            'compra *5 cartas*.',
-        'Cada mão traz *3 de Energia*. A carta custa o número azul; o '
-            'vermelho é o dano. A Energia que sobra *não acumula*.',
-        'Cartas de *uso único* saem do deck até o fim da luta.',
-      ],
+      [l.manualBattleTurn, l.manualBattleEnergy, l.manualBattleSingleUse],
     ),
   ]),
-  _Chapter('Correntes', [
-    (s) => Column(
+  _Chapter((l) => l.manualChainsTitle, [
+    (s, l) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _lines([
-          'Cartas da *mesma família* com até *2 s* entre elas formam uma '
-              'corrente: a 2ª causa *×1,25*, a 3ª *×1,5* e um status.',
-        ]),
+        _lines([l.manualChainsRule]),
         for (final (family, status, name) in [
-          (ChipFamily.projectile, Status.marked, 'Marcado'),
-          (ChipFamily.explosive, Status.burning, 'Queimando'),
-          (ChipFamily.energy, Status.stunned, 'Atordoado'),
-          (ChipFamily.melee, Status.rooted, 'Enraizado'),
+          (ChipFamily.projectile, Status.marked, l.manualStatusNameMarked),
+          (ChipFamily.explosive, Status.burning, l.manualStatusNameBurning),
+          (ChipFamily.energy, Status.stunned, l.manualStatusNameStunned),
+          (ChipFamily.melee, Status.rooted, l.manualStatusNameRooted),
         ])
           _item(
             SheetSprite(sprite: s.status(status)),
-            '${family.label}: a 3ª deixa o alvo *$name*.',
+            l.manualChainsStatus(family.label, name),
           ),
-        _text(
-          'Equipamento, Consumível e Tático não quebram a corrente.',
-          style: GbText.small,
-        ),
+        _text(l.manualChainsNeutral, style: GbText.small),
       ],
     ),
   ]),
-  _Chapter('Inimigos e status', [
-    (s) => _spread(SheetSprite(sprite: s.enemy(Enemies.tank)), [
-      '*Máquina*: Projétil causa metade; Energia, o dobro.',
-      '*Orgânico*: Projétil causa ×1,5; Energia, metade.',
-      '*Etéreo*: Projétil e Corpo-a-corpo o atravessam e Explosivo causa '
-          'metade, menos quando ele ataca ou por 2 s depois de um Explosivo.',
-      'Escudos frontais só param *tiros retos* de frente: Corpo-a-corpo e '
-          'Explosivo passam. O Pulso EMP os derruba.',
+  _Chapter((l) => l.manualFoesTitle, [
+    (s, l) => _spread(SheetSprite(sprite: s.enemy(Enemies.tank)), [
+      l.manualFoesMachine,
+      l.manualFoesOrganic,
+      l.manualFoesEthereal,
+      l.manualFoesShields,
     ]),
-    (s) => Column(
+    (s, l) => Column(
       children: [
         for (final (status, text) in [
-          (Status.burning, '*Queimando*: 3 de dano por segundo.'),
-          (Status.wet, '*Molhado*: age na metade da velocidade.'),
-          (Status.stunned, '*Atordoado*: não anda, não ataca.'),
-          (Status.rooted, '*Enraizado*: não anda, mas ataca.'),
-          (Status.marked, '*Marcado*: +5 de dano em cada acerto.'),
-          (Status.regen, '*Regenerando*: recupera 1 de vida por segundo.'),
+          (Status.burning, l.manualStatusBurning),
+          (Status.wet, l.manualStatusWet),
+          (Status.stunned, l.manualStatusStunned),
+          (Status.rooted, l.manualStatusRooted),
+          (Status.marked, l.manualStatusMarked),
+          (Status.regen, l.manualStatusRegen),
         ])
           _item(SheetSprite(sprite: s.status(status)), text),
       ],
     ),
   ]),
-  _Chapter('Terreno', [
-    (s) => _grid([
+  _Chapter((l) => l.manualTerrainTitle, [
+    (s, l) => _grid([
       for (final (state, text) in [
-        (PanelState.cracked, '*Rachado*: quem sai dele abre um Buraco.'),
-        (PanelState.hole, '*Buraco*: ninguém pisa. Tiros passam.'),
-        (PanelState.ice, '*Gelo*: quem pisa desliza.'),
-        (PanelState.grass, '*Grama*: cura 1 HP por segundo.'),
-        (PanelState.lava, '*Lava*: 5 de dano por segundo.'),
-        (PanelState.normal, 'Os painéis voltam ao normal com o tempo.'),
+        (PanelState.cracked, l.manualTerrainCracked),
+        (PanelState.hole, l.manualTerrainHole),
+        (PanelState.ice, l.manualTerrainIce),
+        (PanelState.grass, l.manualTerrainGrass),
+        (PanelState.lava, l.manualTerrainLava),
+        (PanelState.normal, l.manualTerrainNormal),
       ])
         _item(_panel(s, state), text, iconWidth: 20),
     ]),
-    (s) => _spread(SheetSprite(sprite: s.obstacle(ObstacleKind.rock)), [
-      'Bater em alguém ou na borda: *10* de dano e 0,5 s atordoado.',
-      'Bater numa pedra: *30* de dano.',
-      'Empurrado para um buraco: *20* de dano e 1 s atordoado.',
-      'A *Barricada* bloqueia tiros inimigos, mas todos andam por ela.',
+    (s, l) => _spread(SheetSprite(sprite: s.obstacle(ObstacleKind.rock)), [
+      l.manualTerrainBump,
+      l.manualTerrainRock,
+      l.manualTerrainPit,
+      l.manualTerrainBarricade,
     ]),
   ]),
-  _Chapter('O mapa', [
-    (s) => _grid([
+  _Chapter((l) => l.manualMapTitle, [
+    (s, l) => _grid([
       for (final (type, text) in [
-        (NodeType.battle, '*Combate*: 20 Créditos e uma carta.'),
-        (NodeType.elite, '*Elite*: 40 Créditos e uma relíquia.'),
-        (NodeType.event, '*Evento*: escolhas. Pode ter luta.'),
-        (NodeType.rest, '*Fogueira*: descanse ou melhore.'),
-        (NodeType.shop, '*Loja*: compre ou remova cartas.'),
-        (NodeType.boss, '*Chefe*: escolha 1 entre 3 relíquias.'),
+        (NodeType.battle, l.manualMapBattle),
+        (NodeType.elite, l.manualMapElite),
+        (NodeType.event, l.manualMapEvent),
+        (NodeType.rest, l.manualMapRest),
+        (NodeType.shop, l.manualMapShop),
+        (NodeType.boss, l.manualMapBoss),
       ])
         _item(SheetSprite(sprite: s.node(type)), text, iconWidth: 32),
     ]),
-    (s) => _spread(SheetSprite(sprite: s.node(NodeType.boss), scale: 3), [
-      '16 andares. O primeiro é sempre combate; o último, uma fogueira '
-          'antes do chefe. Arraste o mapa para ver tudo.',
-      'Após cada vitória, escolha *1 entre 3 cartas* (ou nenhuma). '
-          'Elites dão cartas melhores; o chefe, só raras.',
-      'Vencido o chefe, você recupera *75%* do HP que faltava.',
+    (s, l) => _spread(SheetSprite(sprite: s.node(NodeType.boss), scale: 3), [
+      l.manualMapFloors,
+      l.manualMapRewards,
+      l.manualMapBossHeal,
     ]),
   ]),
-  _Chapter('Fogueira e loja', [
-    (s) => _spread(
+  _Chapter((l) => l.manualRestShopTitle, [
+    (s, l) => _spread(
       Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -721,50 +697,52 @@ List<_Chapter> _book() => [
           ),
         ],
       ),
-      [
-        'Fogueira: *descanse* (30% do HP máximo) ou *melhore* uma carta, '
-            'que ganha a versão "+".',
-        'Loja: cartas por *40/65/100 C*, relíquias por *110/150/200 C* '
-            '(comum/incomum/rara). Remover uma carta: *75 C*, '
-            '*+25 C* a cada remoção feita na run.',
-      ],
+      [l.manualRestShopRest, l.manualRestShopShop],
     ),
   ]),
-  _Chapter('Eventos', [
+  _Chapter((l) => l.manualEventsTitle, [
     for (final page in _chunks(_events, 4))
-      (s) => _grid([for (final e in page) _eventEntry(s, e)]),
+      (s, l) => _grid([for (final e in page) _eventEntry(s, e)]),
   ]),
-  /*  _Chapter('Cartas', [
+  /*  _Chapter((l) => l.manualCardsTitle, [
     for (final page in _chunks(Chips.all, 4))
-      (s) => _grid([for (final def in page) _cardEntry(s, def)]),
+      (s, l) => _grid([for (final def in page) _cardEntry(s, def)]),
   ]),
-  _Chapter('Relíquias', [
+  _Chapter((l) => l.manualRelicsTitle, [
     for (final page in _chunks([...Relics.all, ...Relics.events], 6))
-      (s) => _grid([for (final relic in page) _relicEntry(s, relic)]),
-    (s) => _grid([
-      for (final relic in Relics.boss) _relicEntry(s, relic, boss: true),
+      (s, l) => _grid([for (final relic in page) _relicEntry(s, l, relic)]),
+    (s, l) => _grid([
+      for (final relic in Relics.boss) _relicEntry(s, l, relic, boss: true),
     ]),
   ]),
-  _Chapter('Inimigos', [
-    for (final (group, foes) in _foes)
-      for (final page in _chunks(foes, 4))
-        (s) => Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(group, style: GbText.body.copyWith(color: Pico.orange)),
-            const SizedBox(height: 3),
-            _grid([for (final foe in page) _enemyEntry(s, foe)]),
-          ],
-        ),
+  // The pages are cut once, from the current language's list; each page
+  // then reads its group in the language it is drawn in.
+  _Chapter((l) => l.manualEnemiesTitle, [
+    for (final (i, (_, foes)) in _foes(tr).indexed)
+      for (var at = 0; at < foes.length; at += 4)
+        (s, l) {
+          final (group, foes) = _foes(l)[i];
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(group, style: GbText.body.copyWith(color: Pico.orange)),
+              const SizedBox(height: 3),
+              _grid([
+                for (final foe in foes.skip(at).take(4))
+                  _enemyEntry(s, l, foe),
+              ]),
+            ],
+          );
+        },
   ]),
   */
-  _Chapter('Dicas', [
-    (s) => _spread(SheetSprite(sprite: s.playerAttack, scale: 3), [
-      '*Saia da linha* quando o sinal piscar.',
-      '*Gaste a Energia*: ela não passa para a próxima mão.',
-      'Energia contra Máquinas, Projétil contra Orgânicos.',
-      '*Monte correntes*: 3 da mesma família deixam um status.',
-      'Deck enxuto bate forte: remova cartas fracas na loja.',
+  _Chapter((l) => l.manualTipsTitle, [
+    (s, l) => _spread(SheetSprite(sprite: s.playerAttack, scale: 3), [
+      l.manualTipsDodge,
+      l.manualTipsEnergy,
+      l.manualTipsKinds,
+      l.manualTipsChains,
+      l.manualTipsLeanDeck,
     ]),
   ]),
 ];

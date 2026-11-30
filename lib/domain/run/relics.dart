@@ -1,3 +1,4 @@
+import '../../l10n/l10n.dart';
 import '../battle/battle_state.dart';
 import '../battle/enemies.dart';
 import '../chips/battle_chip.dart';
@@ -18,8 +19,6 @@ enum RelicKind {
 class RelicDef {
   const RelicDef({
     required this.id,
-    required this.name,
-    required this.description,
     required this.kind,
     this.rarity = Rarity.common,
     this.onBattleStart,
@@ -35,8 +34,8 @@ class RelicDef {
   });
 
   final String id;
-  final String name;
-  final String description;
+  String get name => relicName(id);
+  String get description => relicDescription(id);
   final RelicKind kind;
 
   /// How often it is offered and its shop price.
@@ -168,7 +167,7 @@ void _jumpPack(RunState run) => run.jumps += Relics.jumpCount;
 
 void _cloner(RunState run) => run.pending.add(
   DeckPickStep(
-    'Clonador Quântico: escolha uma carta para duplicar',
+    tr.relicClonerPickTitle,
     (run, card) => run.deck.add(ChipCard(card.def)),
   ),
 );
@@ -176,16 +175,13 @@ void _cloner(RunState run) => run.pending.add(
 void _dataBank(RunState run) => run.pending.addAll([
   for (var i = 1; i <= Relics.dataBankRewards; i++)
     CardRewardStep(
-      'Banco de Dados Tático ($i/${Relics.dataBankRewards})',
+      tr.relicDataBankRewardTitle(i, Relics.dataBankRewards),
       run.rollRewards(3),
     ),
 ]);
 
 void _dataForge(RunState run) => run.pending.add(
-  DeckMultiPickStep('Forja de Dados: escolha 3 cartas para transformar', 3, (
-    run,
-    cards,
-  ) {
+  DeckMultiPickStep(tr.relicDataForgePickTitle, 3, (run, cards) {
     for (final card in cards) {
       final def = run.transformed(card.def);
       run.replace(card, Chips.upgradeOf(def) ?? def);
@@ -196,7 +192,7 @@ void _dataForge(RunState run) => run.pending.add(
 void _incinerator(RunState run) => run.pending.addAll([
   for (var i = 1; i <= 2; i++)
     DeckPickStep(
-      'Incinerador: escolha uma carta para remover ($i/2)',
+      tr.relicIncineratorPickTitle(i, 2),
       (run, card) => run.deck.remove(card),
     ),
 ]);
@@ -207,7 +203,7 @@ void _supplyCrate(RunState run) {
   if (upgradeable.isNotEmpty) {
     run.upgrade(upgradeable[run.random.nextInt(upgradeable.length)]);
   }
-  run.pending.add(CardRewardStep('Caixa de Suprimentos', run.rollRewards(3)));
+  run.pending.add(CardRewardStep(Relics.supplyCrate.name, run.rollRewards(3)));
 }
 
 void _printer(BattleState battle) {
@@ -224,8 +220,6 @@ void _humidifier(BattleState battle) {
 abstract final class Relics {
   static const extraBattery = RelicDef(
     id: 'extra_battery',
-    name: 'Bateria Extra',
-    description: '+1 de Energia base.',
     kind: RelicKind.global,
     rarity: Rarity.rare,
     onBattleStart: _extraEnergy,
@@ -233,9 +227,6 @@ abstract final class Relics {
 
   static const sortedFolder = RelicDef(
     id: 'sorted_folder',
-    name: 'Pasta Ordenada',
-    description:
-        'Na recarga, mostra as 2 próximas cartas; mande 1 para o fundo do deck.',
     kind: RelicKind.global,
     rarity: Rarity.uncommon,
     onHandRefill: _peekTop,
@@ -243,59 +234,39 @@ abstract final class Relics {
 
   static const memberCard = RelicDef(
     id: 'member_card',
-    name: 'Cartão de Sócio',
-    description: 'Loja 25% mais barata; remover carta é grátis.',
     kind: RelicKind.global,
     rarity: Rarity.uncommon,
   );
 
   static const frontLine = RelicDef(
     id: 'front_line',
-    name: 'Linha de Frente',
-    description:
-        'Cartas usadas na coluna mais à frente do seu lado causam +20% de dano.',
     kind: RelicKind.combat,
     modifyDamage: _frontLine,
   );
 
   static const collisionCore = RelicDef(
     id: 'collision_core',
-    name: 'Núcleo de Colisão',
-    description: 'Colisões que você causa: +20 de dano e +1 s atordoado.',
     kind: RelicKind.combat,
     onCollision: _hardCrash,
   );
 
   static const chainTrigger = RelicDef(
     id: 'chain_trigger',
-    name: 'Gatilho de Corrente',
-    description:
-        'Corrente de 3 completa: a próxima recarga é 50% mais rápida.',
     kind: RelicKind.combat,
     rarity: Rarity.uncommon,
     onChainComplete: _fastGauge,
   );
 
-  static const iceBoots = RelicDef(
-    id: 'ice_boots',
-    name: 'Botas de Gelo',
-    description:
-        'Você não desliza no Gelo e não abre Buracos.',
-    kind: RelicKind.combat,
-  );
+  static const iceBoots = RelicDef(id: 'ice_boots', kind: RelicKind.combat);
 
   static const piercingAmmo = RelicDef(
     id: 'piercing_ammo',
-    name: 'Munição Perfurante',
-    description: 'Cartas de Projétil causam +3 de dano.',
     kind: RelicKind.combat,
     modifyDamage: _piercingAmmo,
   );
 
   static const extendedMag = RelicDef(
     id: 'extended_mag',
-    name: 'Carregador Estendido',
-    description: 'A 1ª carta de Projétil de cada turno devolve a Energia gasta.',
     kind: RelicKind.combat,
     rarity: Rarity.rare,
     onChipUsed: _refundProjectile,
@@ -303,8 +274,6 @@ abstract final class Relics {
 
   static const doubleCharge = RelicDef(
     id: 'double_charge',
-    name: 'Carga Dupla',
-    description: 'Cartas de Explosivo causam +5 de dano.',
     kind: RelicKind.combat,
     modifyDamage: _doubleCharge,
   );
@@ -312,16 +281,12 @@ abstract final class Relics {
   /// Read by the battle where an Explosivo lands.
   static const shortFuse = RelicDef(
     id: 'short_fuse',
-    name: 'Pavio Curto',
-    description: 'Explosivos racham o painel onde explodem.',
     kind: RelicKind.combat,
     rarity: Rarity.uncommon,
   );
 
   static const superconductor = RelicDef(
     id: 'superconductor',
-    name: 'Bobina Supercondutora',
-    description: 'Energia em alvo Molhado atordoa por 1 segundo.',
     kind: RelicKind.combat,
     rarity: Rarity.uncommon,
     onHit: _superconduct,
@@ -330,9 +295,6 @@ abstract final class Relics {
   /// Read by the battle on each refill.
   static const capacitor = RelicDef(
     id: 'capacitor',
-    name: 'Capacitor',
-    description:
-        'Na recarga, até 2 de Energia restantes passam para o próximo turno.',
     kind: RelicKind.combat,
     rarity: Rarity.rare,
   );
@@ -340,16 +302,12 @@ abstract final class Relics {
   /// Read by the battle on each melee hit.
   static const servoArm = RelicDef(
     id: 'servo_arm',
-    name: 'Servo-braço',
-    description: 'Cartas Corpo-a-corpo empurram o alvo.',
     kind: RelicKind.combat,
     rarity: Rarity.uncommon,
   );
 
   static const monoBlade = RelicDef(
     id: 'mono_blade',
-    name: 'Lâmina Monomolecular',
-    description: 'Cartas Corpo-a-corpo causa +50% de dano em alvo atordoado.',
     kind: RelicKind.combat,
     rarity: Rarity.uncommon,
     modifyHit: _monoBlade,
@@ -358,16 +316,12 @@ abstract final class Relics {
   /// Read by the battle when it places gear.
   static const engineeringKit = RelicDef(
     id: 'engineering_kit',
-    name: 'Kit de Engenharia',
-    description: 'Seus equipamentos duram 50% mais.',
     kind: RelicKind.combat,
     rarity: Rarity.uncommon,
   );
 
   static const armorPlate = RelicDef(
     id: 'armor_plate',
-    name: 'Placa Blindada',
-    description: 'Começa cada luta com uma Barricada à sua frente.',
     kind: RelicKind.combat,
     onBattleStart: _armorPlate,
   );
@@ -375,8 +329,6 @@ abstract final class Relics {
   /// Read by the battle when the player is hit.
   static const armor = RelicDef(
     id: 'armor',
-    name: 'Armadura',
-    description: 'Anula o primeiro dano que você sofre em cada luta.',
     kind: RelicKind.combat,
     rarity: Rarity.rare,
   );
@@ -384,26 +336,18 @@ abstract final class Relics {
   /// Read by the battle when a single-use card is used.
   static const tacticalPack = RelicDef(
     id: 'tactical_pack',
-    name: 'Mochila Tática',
-    description:
-        'A 1ª carta de uso único de cada luta vai para o descarte em vez de '
-        'exaurir.',
     kind: RelicKind.combat,
     rarity: Rarity.rare,
   );
 
   static const symbiote = RelicDef(
     id: 'symbiote',
-    name: 'Simbionte',
-    description: 'Cada carta Consumível usada cura 5.',
     kind: RelicKind.combat,
     onChipUsed: _symbiote,
   );
 
   static const phaseTuner = RelicDef(
     id: 'phase_tuner',
-    name: 'Sintonizador de Fase',
-    description: 'Projéteis acertam Inimigos Etéreos em fase com 50% do dano.',
     kind: RelicKind.combat,
     rarity: Rarity.uncommon,
     modifyHit: _phaseTuner,
@@ -411,8 +355,6 @@ abstract final class Relics {
 
   static const decoder = RelicDef(
     id: 'decoder',
-    name: 'Decodificador',
-    description: '+25% de dano contra Máquinas.',
     kind: RelicKind.combat,
     rarity: Rarity.uncommon,
     modifyHit: _decoder,
@@ -421,8 +363,6 @@ abstract final class Relics {
   /// Read by the run when it rolls rewards.
   static const luckyChip = RelicDef(
     id: 'lucky_chip',
-    name: 'Chip da Sorte',
-    description: 'Cartas raras aparecem com o dobro da chance.',
     kind: RelicKind.global,
     rarity: Rarity.rare,
   );
@@ -431,24 +371,18 @@ abstract final class Relics {
 
   static const fieldRation = RelicDef(
     id: 'field_ration',
-    name: 'Ração de Campanha',
-    description: '+5 de HP máximo.',
     kind: RelicKind.global,
     maxHp: 5,
   );
 
   static const kevlarVest = RelicDef(
     id: 'kevlar_vest',
-    name: 'Colete de Kevlar',
-    description: '+8 de HP máximo.',
     kind: RelicKind.global,
     maxHp: 8,
   );
 
   static const bionicHeart = RelicDef(
     id: 'bionic_heart',
-    name: 'Coração Biônico',
-    description: '+12 de HP máximo.',
     kind: RelicKind.global,
     rarity: Rarity.uncommon,
     maxHp: 12,
@@ -456,8 +390,6 @@ abstract final class Relics {
 
   static const syntheticMarrow = RelicDef(
     id: 'synthetic_marrow',
-    name: 'Medula Sintética',
-    description: '+16 de HP máximo.',
     kind: RelicKind.global,
     rarity: Rarity.rare,
     maxHp: 16,
@@ -468,9 +400,6 @@ abstract final class Relics {
   /// Read by the map through [RunState.jumps].
   static const jumpPack = RelicDef(
     id: 'jump_pack',
-    name: 'Propulsor de Salto',
-    description:
-        'Ignore caminhos das proximas salas por 3 vezes.',
     kind: RelicKind.global,
     rarity: Rarity.rare,
     onPickup: _jumpPack,
@@ -480,8 +409,6 @@ abstract final class Relics {
 
   static const quantumCloner = RelicDef(
     id: 'quantum_cloner',
-    name: 'Clonador Quântico',
-    description: 'Ao pegar, escolha uma carta do deck para duplicar.',
     kind: RelicKind.global,
     rarity: Rarity.uncommon,
     onPickup: _cloner,
@@ -489,8 +416,6 @@ abstract final class Relics {
 
   static const dataBank = RelicDef(
     id: 'data_bank',
-    name: 'Banco de Dados Tático',
-    description: 'Ao pegar, ganhe 5 recompensas de carta.',
     kind: RelicKind.global,
     rarity: Rarity.rare,
     onPickup: _dataBank,
@@ -500,9 +425,6 @@ abstract final class Relics {
 
   static const dataForge = RelicDef(
     id: 'data_forge',
-    name: 'Forja de Dados',
-    description:
-        'Ao pegar, transforme 3 cartas do deck em cartas melhoradas aleatórias.',
     kind: RelicKind.global,
     rarity: Rarity.rare,
     onPickup: _dataForge,
@@ -510,8 +432,6 @@ abstract final class Relics {
 
   static const incinerator = RelicDef(
     id: 'incinerator',
-    name: 'Incinerador',
-    description: 'Ao pegar, remova 2 cartas do deck.',
     kind: RelicKind.global,
     rarity: Rarity.uncommon,
     onPickup: _incinerator,
@@ -519,10 +439,6 @@ abstract final class Relics {
 
   static const supplyCrate = RelicDef(
     id: 'supply_crate',
-    name: 'Caixa de Suprimentos',
-    description:
-        'Ao pegar: +50 Créditos, +5 de HP máximo, uma recompensa de carta e '
-        'uma carta aleatória melhorada.',
     kind: RelicKind.global,
     maxHp: 5,
     onPickup: _supplyCrate,
@@ -532,10 +448,6 @@ abstract final class Relics {
 
   static const printer3d = RelicDef(
     id: 'printer_3d',
-    name: 'Impressora 3D',
-    description:
-        'No início de cada luta, ganhe uma carta aleatória temporária; '
-        'ela se exaure ao ser usada.',
     kind: RelicKind.combat,
     rarity: Rarity.uncommon,
     onBattleStart: _printer,
@@ -547,8 +459,6 @@ abstract final class Relics {
   /// Read by the campfire.
   static const unstableReactor = RelicDef(
     id: 'unstable_reactor',
-    name: 'Reator Instável',
-    description: '+1 de Energia base. Não pode descansar na fogueira.',
     kind: RelicKind.global,
     onBattleStart: _extraEnergy,
   );
@@ -556,10 +466,6 @@ abstract final class Relics {
   /// Read by the run when it rolls a battle's spoils.
   static const etCrown = RelicDef(
     id: 'et_crown',
-    name: 'Coroa do Rei ET',
-    description:
-        '+1 de Energia base. Recompensas de batalha oferecem 2 cartas em vez '
-        'de 3.',
     kind: RelicKind.global,
     onBattleStart: _extraEnergy,
   );
@@ -567,8 +473,6 @@ abstract final class Relics {
   /// Read by the battle when the player moves.
   static const heavyExoskeleton = RelicDef(
     id: 'heavy_exoskeleton',
-    name: 'Exoesqueleto Pesado',
-    description: '+1 de Energia base. Cada passo seu leva 60% mais tempo.',
     kind: RelicKind.combat,
     onBattleStart: _extraEnergy,
   );
@@ -576,16 +480,12 @@ abstract final class Relics {
   /// Read by the battle when it draws a hand and fills the gauge.
   static const neuralImplant = RelicDef(
     id: 'neural_implant',
-    name: 'Implante Neural',
-    description: 'Mão de 6 cartas. O medidor enche 25% mais devagar.',
     kind: RelicKind.combat,
   );
 
   /// Read by the run when it gains Créditos.
   static const armoredVault = RelicDef(
     id: 'armored_vault',
-    name: 'Cofre Blindado',
-    description: '+1 de Energia base. Você não ganha mais Créditos.',
     kind: RelicKind.global,
     onBattleStart: _extraEnergy,
   );
@@ -593,10 +493,6 @@ abstract final class Relics {
   /// Read by the battle screen, which draws the bars.
   static const combatVisor = RelicDef(
     id: 'combat_visor',
-    name: 'Visor de Combate',
-    description:
-        'Mostra ao lado dos inimigos quanto falta para o próximo ataque. '
-        '−15 de HP máximo.',
     kind: RelicKind.combat,
     maxHp: -15,
   );
@@ -613,26 +509,14 @@ abstract final class Relics {
   // Comum.
 
   /// Read by the run when a battle is won.
-  static const medKit = RelicDef(
-    id: 'med_kit',
-    name: 'Kit Médico',
-    description: 'Cura 6 HP ao fim de cada luta.',
-    kind: RelicKind.global,
-  );
+  static const medKit = RelicDef(id: 'med_kit', kind: RelicKind.global);
 
   /// Read by the battle when the player is hit.
-  static const helmet = RelicDef(
-    id: 'helmet',
-    name: 'Capacete Tático',
-    description: 'Reduz em 1 todo dano que você sofre.',
-    kind: RelicKind.combat,
-  );
+  static const helmet = RelicDef(id: 'helmet', kind: RelicKind.combat);
 
   /// Read by the battle when it prices a card.
   static const quickHolster = RelicDef(
     id: 'quick_holster',
-    name: 'Coldre Rápido',
-    description: 'A 1ª carta de cada luta custa 0.',
     kind: RelicKind.combat,
   );
 
@@ -640,8 +524,6 @@ abstract final class Relics {
 
   static const humidifier = RelicDef(
     id: 'humidifier',
-    name: 'Umidificador',
-    description: 'Os inimigos começam as lutas Molhados.',
     kind: RelicKind.combat,
     rarity: Rarity.uncommon,
     onBattleStart: _humidifier,
@@ -650,8 +532,6 @@ abstract final class Relics {
   /// Read by the battle when it sets up the enemies.
   static const extraFuel = RelicDef(
     id: 'extra_fuel',
-    name: 'Combustível Extra',
-    description: 'Queimando dura o dobro nos inimigos.',
     kind: RelicKind.combat,
     rarity: Rarity.uncommon,
   );
@@ -659,8 +539,6 @@ abstract final class Relics {
   /// Read by the battle when the player is hit.
   static const reactiveSpikes = RelicDef(
     id: 'reactive_spikes',
-    name: 'Espinhos Reativos',
-    description: 'Quando você sofre dano, inimigos adjacentes a você levam 5 de dano.',
     kind: RelicKind.combat,
     rarity: Rarity.uncommon,
   );
@@ -668,8 +546,6 @@ abstract final class Relics {
   /// Read by the map when a "?" node is entered.
   static const routeRadar = RelicDef(
     id: 'route_radar',
-    name: 'Radar de Rota',
-    description: 'Salas "?" não escondem mais combates.',
     kind: RelicKind.global,
     rarity: Rarity.uncommon,
   );
@@ -677,8 +553,6 @@ abstract final class Relics {
   /// Read by the run when it rolls a battle's spoils.
   static const rewardChip = RelicDef(
     id: 'reward_chip',
-    name: 'Chip de Recompensa',
-    description: '+10 Créditos por batalha vencida.',
     kind: RelicKind.global,
     rarity: Rarity.uncommon,
   );
@@ -688,8 +562,6 @@ abstract final class Relics {
   /// Elo do Abismo, from the Câmara do Sono Eterno.
   static const abyssLink = RelicDef(
     id: 'abyss_link',
-    name: 'Elo do Abismo',
-    description: 'Cartas de ataque de uso único causam +10 de dano.',
     kind: RelicKind.combat,
     rarity: Rarity.rare,
     modifyDamage: _abyssLink,
@@ -699,8 +571,6 @@ abstract final class Relics {
   /// Núcleo Fênix.
   static const lastBlessing = RelicDef(
     id: 'last_blessing',
-    name: 'Bênção do Último',
-    description: 'Uma vez por partida, ao morrer, fica com 1 HP. Depois se apaga.',
     kind: RelicKind.combat,
     rarity: Rarity.uncommon,
   );
@@ -708,9 +578,6 @@ abstract final class Relics {
   /// Read by the battle when the player falls; spent once used.
   static const phoenixCore = RelicDef(
     id: 'phoenix_core',
-    name: 'Núcleo Fênix',
-    description:
-        'Uma vez por partida, ao morrer, revive com 30% do HP. Depois se apaga.',
     kind: RelicKind.combat,
     rarity: Rarity.rare,
   );
@@ -718,8 +585,6 @@ abstract final class Relics {
   /// Read by the battle every tick.
   static const escortDrone = RelicDef(
     id: 'escort_drone',
-    name: 'Drone de Escolta',
-    description: 'A cada 5 segundos, cause 5 de dano no primeiro inimigo da linha.',
     kind: RelicKind.combat,
     rarity: Rarity.rare,
   );
@@ -727,8 +592,6 @@ abstract final class Relics {
   /// Read by the battle when a card is used.
   static const doubleTrigger = RelicDef(
     id: 'double_trigger',
-    name: 'Gatilho Duplo',
-    description: 'A cada 8 cartas usadas, a próxima é usada duas vezes.',
     kind: RelicKind.combat,
     rarity: Rarity.rare,
   );
@@ -736,9 +599,6 @@ abstract final class Relics {
   /// Read by the battle when it sets up the enemies.
   static const elementalAmp = RelicDef(
     id: 'elemental_amp',
-    name: 'Amplificador Elemental',
-    description:
-        'Status causados aos inimigos duram o dobro.',
     kind: RelicKind.combat,
     rarity: Rarity.rare,
   );
@@ -746,8 +606,6 @@ abstract final class Relics {
   /// Read by the battle when the player is hit.
   static const absorbPlate = RelicDef(
     id: 'absorb_plate',
-    name: 'Placa de Absorção',
-    description: 'Ao sofrer dano, ganha 1 de Energia (uma vez por turno).',
     kind: RelicKind.combat,
     rarity: Rarity.rare,
   );
@@ -755,8 +613,6 @@ abstract final class Relics {
   /// Read by the battle on lava panels.
   static const thermalInsulator = RelicDef(
     id: 'thermal_insulator',
-    name: 'Isolante Térmico',
-    description: 'Painéis de lava não causam dano a você.',
     kind: RelicKind.combat,
     rarity: Rarity.rare,
   );
@@ -817,3 +673,125 @@ abstract final class Relics {
     printer3d,
   ];
 }
+
+/// The name of the relic saved as [id], in the current language.
+String relicName(String id) => switch (id) {
+  'extra_battery' => tr.relicExtraBatteryName,
+  'sorted_folder' => tr.relicSortedFolderName,
+  'member_card' => tr.relicMemberCardName,
+  'front_line' => tr.relicFrontLineName,
+  'collision_core' => tr.relicCollisionCoreName,
+  'chain_trigger' => tr.relicChainTriggerName,
+  'ice_boots' => tr.relicIceBootsName,
+  'piercing_ammo' => tr.relicPiercingAmmoName,
+  'extended_mag' => tr.relicExtendedMagName,
+  'double_charge' => tr.relicDoubleChargeName,
+  'short_fuse' => tr.relicShortFuseName,
+  'superconductor' => tr.relicSuperconductorName,
+  'capacitor' => tr.relicCapacitorName,
+  'servo_arm' => tr.relicServoArmName,
+  'mono_blade' => tr.relicMonoBladeName,
+  'engineering_kit' => tr.relicEngineeringKitName,
+  'armor_plate' => tr.relicArmorPlateName,
+  'armor' => tr.relicArmorName,
+  'tactical_pack' => tr.relicTacticalPackName,
+  'symbiote' => tr.relicSymbioteName,
+  'phase_tuner' => tr.relicPhaseTunerName,
+  'decoder' => tr.relicDecoderName,
+  'lucky_chip' => tr.relicLuckyChipName,
+  'field_ration' => tr.relicFieldRationName,
+  'kevlar_vest' => tr.relicKevlarVestName,
+  'bionic_heart' => tr.relicBionicHeartName,
+  'synthetic_marrow' => tr.relicSyntheticMarrowName,
+  'jump_pack' => tr.relicJumpPackName,
+  'quantum_cloner' => tr.relicQuantumClonerName,
+  'data_bank' => tr.relicDataBankName,
+  'data_forge' => tr.relicDataForgeName,
+  'incinerator' => tr.relicIncineratorName,
+  'supply_crate' => tr.relicSupplyCrateName,
+  'printer_3d' => tr.relicPrinter3dName,
+  'unstable_reactor' => tr.relicUnstableReactorName,
+  'et_crown' => tr.relicEtCrownName,
+  'heavy_exoskeleton' => tr.relicHeavyExoskeletonName,
+  'neural_implant' => tr.relicNeuralImplantName,
+  'armored_vault' => tr.relicArmoredVaultName,
+  'combat_visor' => tr.relicCombatVisorName,
+  'med_kit' => tr.relicMedKitName,
+  'helmet' => tr.relicHelmetName,
+  'quick_holster' => tr.relicQuickHolsterName,
+  'humidifier' => tr.relicHumidifierName,
+  'extra_fuel' => tr.relicExtraFuelName,
+  'reactive_spikes' => tr.relicReactiveSpikesName,
+  'route_radar' => tr.relicRouteRadarName,
+  'reward_chip' => tr.relicRewardChipName,
+  'abyss_link' => tr.relicAbyssLinkName,
+  'last_blessing' => tr.relicLastBlessingName,
+  'phoenix_core' => tr.relicPhoenixCoreName,
+  'escort_drone' => tr.relicEscortDroneName,
+  'double_trigger' => tr.relicDoubleTriggerName,
+  'elemental_amp' => tr.relicElementalAmpName,
+  'absorb_plate' => tr.relicAbsorbPlateName,
+  'thermal_insulator' => tr.relicThermalInsulatorName,
+  _ => id,
+};
+
+/// What the relic saved as [id] does, in the current language.
+String relicDescription(String id) => switch (id) {
+  'extra_battery' => tr.relicExtraBatteryDesc,
+  'sorted_folder' => tr.relicSortedFolderDesc,
+  'member_card' => tr.relicMemberCardDesc,
+  'front_line' => tr.relicFrontLineDesc,
+  'collision_core' => tr.relicCollisionCoreDesc,
+  'chain_trigger' => tr.relicChainTriggerDesc,
+  'ice_boots' => tr.relicIceBootsDesc,
+  'piercing_ammo' => tr.relicPiercingAmmoDesc,
+  'extended_mag' => tr.relicExtendedMagDesc,
+  'double_charge' => tr.relicDoubleChargeDesc,
+  'short_fuse' => tr.relicShortFuseDesc,
+  'superconductor' => tr.relicSuperconductorDesc,
+  'capacitor' => tr.relicCapacitorDesc,
+  'servo_arm' => tr.relicServoArmDesc,
+  'mono_blade' => tr.relicMonoBladeDesc,
+  'engineering_kit' => tr.relicEngineeringKitDesc,
+  'armor_plate' => tr.relicArmorPlateDesc,
+  'armor' => tr.relicArmorDesc,
+  'tactical_pack' => tr.relicTacticalPackDesc,
+  'symbiote' => tr.relicSymbioteDesc,
+  'phase_tuner' => tr.relicPhaseTunerDesc,
+  'decoder' => tr.relicDecoderDesc,
+  'lucky_chip' => tr.relicLuckyChipDesc,
+  'field_ration' => tr.relicFieldRationDesc,
+  'kevlar_vest' => tr.relicKevlarVestDesc,
+  'bionic_heart' => tr.relicBionicHeartDesc,
+  'synthetic_marrow' => tr.relicSyntheticMarrowDesc,
+  'jump_pack' => tr.relicJumpPackDesc,
+  'quantum_cloner' => tr.relicQuantumClonerDesc,
+  'data_bank' => tr.relicDataBankDesc,
+  'data_forge' => tr.relicDataForgeDesc,
+  'incinerator' => tr.relicIncineratorDesc,
+  'supply_crate' => tr.relicSupplyCrateDesc,
+  'printer_3d' => tr.relicPrinter3dDesc,
+  'unstable_reactor' => tr.relicUnstableReactorDesc,
+  'et_crown' => tr.relicEtCrownDesc,
+  'heavy_exoskeleton' => tr.relicHeavyExoskeletonDesc,
+  'neural_implant' => tr.relicNeuralImplantDesc,
+  'armored_vault' => tr.relicArmoredVaultDesc,
+  'combat_visor' => tr.relicCombatVisorDesc,
+  'med_kit' => tr.relicMedKitDesc,
+  'helmet' => tr.relicHelmetDesc,
+  'quick_holster' => tr.relicQuickHolsterDesc,
+  'humidifier' => tr.relicHumidifierDesc,
+  'extra_fuel' => tr.relicExtraFuelDesc,
+  'reactive_spikes' => tr.relicReactiveSpikesDesc,
+  'route_radar' => tr.relicRouteRadarDesc,
+  'reward_chip' => tr.relicRewardChipDesc,
+  'abyss_link' => tr.relicAbyssLinkDesc,
+  'last_blessing' => tr.relicLastBlessingDesc,
+  'phoenix_core' => tr.relicPhoenixCoreDesc,
+  'escort_drone' => tr.relicEscortDroneDesc,
+  'double_trigger' => tr.relicDoubleTriggerDesc,
+  'elemental_amp' => tr.relicElementalAmpDesc,
+  'absorb_plate' => tr.relicAbsorbPlateDesc,
+  'thermal_insulator' => tr.relicThermalInsulatorDesc,
+  _ => '',
+};

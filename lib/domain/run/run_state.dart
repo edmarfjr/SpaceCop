@@ -4,6 +4,7 @@ import '../battle/enemies.dart';
 import '../chips/battle_chip.dart';
 import '../chips/chip_library.dart';
 import '../map/run_map.dart';
+import '../meta/threat.dart';
 import '../rarity.dart';
 import 'events.dart';
 import 'relics.dart';
@@ -30,9 +31,22 @@ const double actHeal = 0.75;
 /// Everything that persists between nodes of one run: HP, deck, map
 /// position. Battles copy from here and write HP back when they end.
 class RunState {
-  factory RunState({required List<ChipCard> deck, Random? random}) {
+  /// [lockedCards] and [lockedRelics] are the ids the career hasn't
+  /// unlocked yet: kept out of this run's pools. [threat] is its Nível de
+  /// Ameaça.
+  factory RunState({
+    required List<ChipCard> deck,
+    Random? random,
+    Set<String> lockedCards = const {},
+    Set<String> lockedRelics = const {},
+    int threat = 0,
+  }) {
     random ??= Random();
     return RunState._(random, MapGenerator(random: random).generate(), deck)
+      ..lockedCards.addAll(lockedCards)
+      ..lockedRelics.addAll(lockedRelics)
+      ..threat = threat
+      .._cutStartMaxHp()
       .._rollBoss();
   }
 
@@ -78,6 +92,13 @@ class RunState {
       ..seenRelics.addAll(_strings(json['seenRelics']))
       ..seenEvents.addAll(_strings(json['seenEvents']))
       ..battlesWon = json['battlesWon'] as int? ?? 0
+      ..floorsReached = json['floorsReached'] as int? ?? 0
+      ..elitesDefeated = json['elitesDefeated'] as int? ?? 0
+      ..bossesDefeated = json['bossesDefeated'] as int? ?? 0
+      ..meleeOnlyWins = json['meleeOnlyWins'] as int? ?? 0
+      ..threat = json['threat'] as int? ?? 0
+      ..lockedCards.addAll(_strings(json['lockedCards']))
+      ..lockedRelics.addAll(_strings(json['lockedRelics']))
       ..enemiesDefeated = json['enemiesDefeated'] as int? ?? 0
       ..creditsEarned = json['creditsEarned'] as int? ?? 0
       ..playSeconds = (json['playSeconds'] as num? ?? 0).toDouble()
@@ -128,6 +149,13 @@ class RunState {
     'seenRelics': seenRelics.toList(),
     'seenEvents': seenEvents.toList(),
     'battlesWon': battlesWon,
+    'floorsReached': floorsReached,
+    'elitesDefeated': elitesDefeated,
+    'bossesDefeated': bossesDefeated,
+    'meleeOnlyWins': meleeOnlyWins,
+    'threat': threat,
+    'lockedCards': lockedCards.toList(),
+    'lockedRelics': lockedRelics.toList(),
     'enemiesDefeated': enemiesDefeated,
     'creditsEarned': creditsEarned,
     'playSeconds': playSeconds,
@@ -217,12 +245,42 @@ class RunState {
   /// Ids of the relics already offered, taken or not: never offered again.
   final Set<String> seenRelics = {};
 
-  /// Titles of the events already visited: none repeats in a run. The
+  /// Ids of the events already visited: none repeats in a run. The
   /// third act draws from the first act's, so it gets the ones left.
   final Set<String> seenEvents = {};
 
-  // The run's report, shown when it ends.
+  /// Cards and relics the career hadn't unlocked when the run started: out
+  /// of its pools until it ends, even if a rank is reached meanwhile.
+  final Set<String> lockedCards = {};
+  final Set<String> lockedRelics = {};
+
+  /// Cards rewards, shops, events and transforms draw from.
+  Iterable<ChipDef> get cardPool =>
+      Chips.all.where((c) => !lockedCards.contains(c.id));
+
+  /// The unlocked cards that pass [test]; every card of [Chips.all] that
+  /// passes it if none is unlocked, so a narrow pool is never empty.
+  List<ChipDef> cardsWhere(bool Function(ChipDef def) test) {
+    final open = cardPool.where(test).toList();
+    return open.isNotEmpty ? open : Chips.all.where(test).toList();
+  }
+
+  /// Relics drops, shops and events draw from (boss and event relics have
+  /// pools of their own).
+  Iterable<RelicDef> get relicPool =>
+      Relics.all.where((r) => !lockedRelics.contains(r.id));
+
+  // The run's report, shown when it ends; it also makes the career XP.
   int battlesWon = 0;
+  int floorsReached = 0;
+  int elitesDefeated = 0;
+  int bossesDefeated = 0;
+
+  /// Battles won using only Corpo-a-corpo cards (at least one).
+  int meleeOnlyWins = 0;
+
+  /// Nível de Ameaça the run is played at, 0 to [maxThreat].
+  int threat = 0;
   int enemiesDefeated = 0;
   int creditsEarned = 0;
 
@@ -238,13 +296,15 @@ class RunState {
     return h > 0 ? '$h:${m.toString().padLeft(2, '0')}:$s' : '$m:$s';
   }
 
-  /// Times each card (by name) was used in battle.
+  /// Times each card (by [ChipDef.usageKey]) was used in battle.
   final Map<String, int> cardUses = {};
 
-  /// The card used the most, if any was.
+  /// The name of the card used the most, if any was.
   String? get favoriteCard => cardUses.isEmpty
       ? null
-      : cardUses.entries.reduce((a, b) => b.value > a.value ? b : a).key;
+      : ChipDef.nameOfUsageKey(
+          cardUses.entries.reduce((a, b) => b.value > a.value ? b : a).key,
+        );
 
   bool hasRelic(RelicDef relic) => relics.contains(relic);
 
@@ -269,6 +329,7 @@ class RunState {
     }
     node.visited = true;
     current = node;
+    floorsReached++;
   }
 
   /// The act's boss fell: on to the next act, with a new map and
@@ -281,9 +342,15 @@ class RunState {
     drawnElites.clear();
     _rollBoss();
     current = null;
-    hp += ((maxHp - hp) * actHeal).round();
+    hp += ((maxHp - hp) * Threat.actHeal(threat, actHeal)).round();
     bossHpCut = 0;
     bossBarrier = false;
+  }
+
+  /// Ameaça 2: the run starts with less max HP, at full HP.
+  void _cutStartMaxHp() {
+    maxHp -= Threat.startMaxHpCut(threat);
+    hp = maxHp;
   }
 
   void _rollBoss() =>
@@ -328,11 +395,11 @@ class RunState {
   EventDef? drawEvent() {
     final left = [
       for (final event in Events.of(act))
-        if (!seenEvents.contains(event.title)) event,
+        if (!seenEvents.contains(event.id)) event,
     ];
     if (left.isEmpty) return null;
     final event = left[random.nextInt(left.length)];
-    seenEvents.add(event.title);
+    seenEvents.add(event.id);
     return event;
   }
 
@@ -344,12 +411,27 @@ class RunState {
   void endBattle(
     int hp, {
     required bool won,
+    bool elite = false,
+    bool boss = false,
     bool phoenixUsed = false,
     int enemiesDefeated = 0,
     Map<String, int> cardUses = const {},
   }) {
     this.hp = hp;
-    if (won) battlesWon++;
+    if (won) {
+      battlesWon++;
+      if (boss) {
+        bossesDefeated++;
+      } else if (elite) {
+        elitesDefeated++;
+      }
+      if (cardUses.isNotEmpty &&
+          cardUses.keys.every(
+            (key) => Chips.byUsageKey(key)?.family == ChipFamily.melee,
+          )) {
+        meleeOnlyWins++;
+      }
+    }
     this.enemiesDefeated += enemiesDefeated;
     for (final MapEntry(:key, :value) in cardUses.entries) {
       this.cardUses.update(key, (n) => n + value, ifAbsent: () => value);
@@ -385,10 +467,7 @@ class RunState {
 
   /// A random card of the pool other than [def], for transforms.
   ChipDef transformed(ChipDef def) {
-    final pool = [
-      for (final c in Chips.all)
-        if (c.id != def.id) c,
-    ];
+    final pool = cardsWhere((c) => c.id != def.id);
     return pool[random.nextInt(pool.length)];
   }
 
@@ -424,7 +503,9 @@ class RunState {
     return [
       if (!hasRelic(Relics.armoredVault))
         CreditsSpoil(
-          (elite || boss ? eliteCredits : battleCredits) +
+          ((elite || boss ? eliteCredits : battleCredits) *
+                      Threat.creditsScale(threat))
+                  .round() +
               (hasRelic(Relics.rewardChip) ? rewardChipCredits : 0),
         ),
       if (relic != null) RelicSpoil(relic),
@@ -481,7 +562,7 @@ class RunState {
   List<RelicDef> rollRelics(int count, {RelicKind? kind}) => _offerRelics(
     pickByRarity(
       [
-        for (final r in Relics.all)
+        for (final r in relicPool)
           if (_relicLeft(r) && (kind == null || r.kind == kind)) r,
       ],
       (r) => r.rarity,
@@ -498,10 +579,7 @@ class RunState {
     bool elite = false,
     bool boss = false,
   }) {
-    final pool = [
-      for (final chip in Chips.all)
-        if (!boss || chip.rarity == Rarity.rare) chip,
-    ];
+    final pool = cardsWhere((c) => !boss || c.rarity == Rarity.rare);
     for (final rarity in Rarity.values) {
       final ofRarity = [
         for (final chip in pool)

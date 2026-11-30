@@ -17,6 +17,11 @@ Nos textos do jogo:
 
 Não existe parceiro: a policial luta sozinha.
 
+O jogo está em português, inglês e espanhol: nenhum texto fica escrito
+no código, todos saem dos ARB em `lib/l10n` (veja `lib/l10n/README.md`).
+Em inglês: carta → card, Energia → Energy, Créditos → Credits. Em
+espanhol: deck → mazo, run → partida, relíquia → reliquia.
+
 Os tokens ficam em `lib/ui/theme.dart` (`Pico`, `GbText`). Não escreva cores
 ou tamanhos direto nos widgets: crie um token.
 
@@ -49,15 +54,33 @@ ou tamanhos direto nos widgets: crie um token.
   feita na run.
 - Seleção de deck: nome do deck na barra `Pico.royal`, a lista de cartas
   numa janela PET ("> DECK · N CARTAS") e os botões de deck no estilo PET,
-  com moldura `Pico.yellow` no deck mostrado.
+  com moldura `Pico.yellow` no deck mostrado. Um deck bloqueado aparece
+  com o botão a 35% de opacidade; mostrado, ele exibe as cartas, mas a
+  linha da descrição dá a comenda que o libera e o progresso, em
+  `Pico.coral`, e "Começar" fica desabilitado. O deck de teste só
+  aparece em build de debug. Depois da primeira missão cumprida, ao lado
+  de "Começar" fica o seletor "- AMEAÇA N +" (`Pico.orange` acima de 0),
+  que abre no nível mais alto liberado; a linha abaixo da descrição diz o
+  que o nível escolhido acrescenta.
 - Espólios: o título conta os restantes ("Espólios · 2 restantes"); o que
   já foi pego fica na lista, riscado e apagado, com "PEGO". "Pular
   restantes" com espólios sobrando pede confirmação, listando o que se
   perde, com o foco em "Voltar".
+- Configurações (do menu ou da pausa), tudo numa tela só: título na
+  barra `Pico.royal` e duas janelas PET lado a lado. "> SOM": Música e
+  Efeitos com `-`, uma barra de 10 células (`Pico.blue`; tocar numa célula
+  põe o volume nela) e `+`, e Áudio Ligado/Mudo (mudo: barras em
+  `Pico.darkGray`). "> IDIOMA": um botão por idioma. A opção atual de cada
+  escolha tem moldura e texto `Pico.yellow`. "Voltar" embaixo, à direita.
 - Fim de run: faixa com o resultado (MISSÃO CUMPRIDA `Pico.green`, FALHOU
   `Pico.red`, ABANDONADA `Pico.orange`), o relatório (ato e andar,
   batalhas vencidas, inimigos derrotados, Créditos ganhos, relíquias,
   carta mais usada) e o deck final, em janelas PET; Nova run e Menu.
+  Abaixo da faixa, a carreira: patente, uma barra `Pico.blue` que enche
+  do XP de antes até o de agora (sem animação com "reduzir movimento"),
+  o XP ganho em `Pico.yellow` e quanto falta para a próxima patente. Se
+  a run alcançou uma patente, uma terceira janela "NOVA PATENTE: X"
+  mostra as cartas e relíquias liberadas, com moldura `Pico.yellow`.
 - Os overlays usam `VirtualScreen`, que os escala com `FittedBox`.
 - Dentro da tela, os tamanhos são px virtuais, não dp.
 - A escala de fonte do sistema é ignorada dentro da tela
@@ -219,3 +242,66 @@ Tamanhos em px virtuais, dentro da tela:
   - a jogadora toma dano: `hurtFeedback` (`heavyImpact`).
 - Quem toma dano pisca em branco: 3 ticks branco, 3 normal, duas vezes
   (`hurtFlashTicks`).
+
+## Carreira (metaprogressão)
+
+Toda run, vencida, perdida ou abandonada, soma XP à carreira da policial
+(`CareerProgress`, salvo no `shared_preferences`). As patentes ficam em
+`lib/domain/meta/career.dart`: cada uma, ao ser alcançada, coloca um
+pacote temático de cartas e relíquias nos pools das próximas runs.
+
+- XP da run: 5 por andar, 3 por batalha vencida, +12 por elite, +40 por
+  chefe e +60 por cumprir a missão.
+- Liberar só alarga o pool, nunca deixa nada mais forte.
+- Carta ou relíquia fora de qualquer pacote já começa liberada; uma
+  carta nova entra liberada até ser posta num pacote.
+- O save guarda só o XP total, nunca a lista do que foi liberado: dá
+  para reorganizar os pacotes sem quebrar o progresso de ninguém.
+- A run guarda o que estava bloqueado quando começou; uma patente
+  alcançada no meio só vale para a próxima run.
+- As cartas do deck inicial escolhido nunca ficam bloqueadas na run.
+- Relíquias de chefe e de evento não entram nos pacotes por enquanto.
+- A patente atual aparece embaixo dos botões do menu principal.
+
+### Comendas
+
+Os decks iniciais são liberados por comendas
+(`lib/domain/meta/commendations.dart`), avaliadas no fim de cada run.
+O save guarda só os números brutos (`CareerRecord`), nunca quais comendas
+foram ganhas.
+
+| Deck | Comenda |
+| --- | --- |
+| Padrão | liberado desde o início |
+| Projétil | Primeira Missão: concluir o Ato 1 |
+| Explosivo | Caçadora de Elites: 3 elites numa run |
+| Corpo-a-corpo | Mão Pesada: vencer uma batalha só com cartas Corpo-a-corpo |
+| Energia | Alta Voltagem: 100 cartas de Energia, somando as runs |
+
+No fim de run, uma comenda ganha aparece na mesma janela da patente nova
+(ou numa "NOVA COMENDA" só dela), em `Pico.green`, com o deck liberado.
+
+### Compêndio
+
+Cartas e relíquias de uma patente ainda não alcançada aparecem como
+silhueta `Pico.darkGray`, com "Patente X" por cima (cartas) ou no painel
+de detalhe (relíquias). Uma carta bloqueada não abre a visão ampliada.
+
+### Nível de Ameaça
+
+Depois da primeira missão cumprida, cada run pode ser jogada num Nível de
+Ameaça (`lib/domain/meta/threat.dart`). O nível N soma os modificadores
+de 1 a N; vencer uma run no nível N libera o N+1. Cada nível dá +10% de
+XP na run. O save guarda só o nível mais alto vencido.
+
+| Nível | Acrescenta |
+| --- | --- |
+| 1 | inimigos com +10% de HP |
+| 2 | começa com 10 de HP máximo a menos |
+| 3 | batalhas dão 25% menos Créditos |
+| 4 | você sofre 15% mais dano |
+| 5 | chefes com +20% de HP (sobre o +10%) |
+| 6 | novo ato cura só 40% do HP perdido (em vez de 75%) |
+
+No fim de run, um nível liberado aparece em `Pico.orange` na janela de
+desbloqueios ("NOVA AMEAÇA" quando é a única novidade).

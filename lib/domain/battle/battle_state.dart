@@ -450,12 +450,13 @@ class PlayerFighter extends Fighter {
 enum EnemyState { idle, moving, attacking }
 
 class EnemyFighter extends Fighter {
-  EnemyFighter(this.def, GridPos pos)
+  /// [hpScale] raises its HP (Nível de Ameaça).
+  EnemyFighter(this.def, GridPos pos, {double hpScale = 1})
     : super(
         team: Team.enemy,
         pos: pos,
-        hp: def.hp,
-        maxHp: def.hp,
+        hp: (def.hp * hpScale).round(),
+        maxHp: (def.hp * hpScale).round(),
         element: def.element,
       );
 
@@ -477,6 +478,9 @@ class EnemyFighter extends Fighter {
   /// the attack pose once the last one lands.
   int pendingAttacks = 0;
   int attackPose = 0;
+
+  /// Ticks left of the muzzle flash at its gun, after a shot.
+  int muzzleTicks = 0;
 
   /// Winding up or executing an attack: it can't move meanwhile, and is
   /// drawn with its attack frame.
@@ -598,9 +602,14 @@ class Projectile {
     this.status,
     this.fx = ChipFx.none,
     this.halfSplash = false,
+    this.shooter,
   }) : stepTimer = stepTicks;
 
   final Team team;
+
+  /// Who fired it, so it is drawn leaving their gun; null for shots
+  /// that just appear (the escort drone's, thrown payloads).
+  final Fighter? shooter;
   GridPos pos;
 
   /// +1 travels toward the enemy side, -1 toward the player side.
@@ -754,15 +763,49 @@ const int energyGlowLength = 12;
 /// How long a row strike's beam shows.
 const int rowBeamTicks = 10;
 
+/// How long an enemy's muzzle flash shows after a shot.
+const int enemyMuzzleTicks = 4;
+
+/// How high above its panel a [HitFlash] is drawn.
+enum FlashHeight {
+  /// On the panel itself: grenades, mortar shells, mines, explosives.
+  ground,
+
+  /// Level with the body of whoever stands there: blows and charges.
+  body,
+
+  /// Level with the [HitFlash.shot] that made it, where it was flying.
+  shot,
+}
+
 /// A cell that was just hit. Purely visual.
 class HitFlash {
-  HitFlash(this.pos, [this.kind = FlashKind.explosion, this.element]);
+  HitFlash(this.pos, [this.kind = FlashKind.explosion, this.element])
+    : height = FlashHeight.body,
+      shot = null;
+
+  /// On the panel itself (see [FlashHeight.ground]).
+  HitFlash.ground(this.pos, [this.kind = FlashKind.explosion, this.element])
+    : height = FlashHeight.ground,
+      shot = null;
+
+  /// Where [shot] flew (see [FlashHeight.shot]).
+  HitFlash.atShot(
+    Projectile this.shot,
+    this.pos, [
+    this.kind = FlashKind.explosion,
+    this.element,
+  ]) : height = FlashHeight.shot;
 
   /// Long enough for the 4-frame explosion.
   static int lifetime = 8;
 
   final GridPos pos;
   final FlashKind kind;
+  final FlashHeight height;
+
+  /// The shot it is level with, for [FlashHeight.shot].
+  final Projectile? shot;
 
   /// Tints it in this element's color; null keeps the art's.
   final Element? element;
@@ -785,6 +828,8 @@ class BattleState {
     int openingStunTicks = 0,
     double bossHpCut = 0,
     bool openingBarrier = false,
+    double enemyHpScale = 1,
+    this.incomingDamageScale = 1,
     this.pauseOnNewHand = false,
   }) : energyMax = baseEnergy + energyBaseBonus,
        player = PlayerFighter(
@@ -795,7 +840,9 @@ class BattleState {
        random = random ?? Random(),
        deck = Deck(deckCards, random: random) {
     for (final spawn in encounter.spawns) {
-      final enemy = _boostStatuses(EnemyFighter(spawn.def, spawn.pos));
+      final enemy = _boostStatuses(
+        EnemyFighter(spawn.def, spawn.pos, hpScale: enemyHpScale),
+      );
       spawn.def.behavior.onBattleStart(enemy);
       if (openingStunTicks > 0) {
         enemy.applyStatus(Status.stunned, openingStunTicks);
@@ -821,6 +868,9 @@ class BattleState {
       relic.onBattleStart?.call(this);
     }
   }
+
+  /// Multiplies the damage the player takes (Nível de Ameaça).
+  final double incomingDamageScale;
 
   /// The run's relics; their hooks are called throughout the battle.
   final List<RelicDef> relics;
@@ -1590,7 +1640,7 @@ class BattleState {
 
   void _useChip(ChipCard card) {
     final def = card.def;
-    cardUses.update(def.name, (n) => n + 1, ifAbsent: () => 1);
+    cardUses.update(def.usageKey, (n) => n + 1, ifAbsent: () => 1);
     final twice = overclocked;
     overclocked = false;
     _activate(def);
@@ -2014,7 +2064,9 @@ class BattleState {
             continue;
           }
           enemy.statuses.remove(Status.burning);
-          flashes.add(HitFlash(enemy.pos, FlashKind.explosion, Element.fire));
+          flashes.add(
+            HitFlash.ground(enemy.pos, FlashKind.explosion, Element.fire),
+          );
           this.damage(enemy, damage, element: def.tint, family: def.family);
         }
       case ParryEffect(:final ticks):
@@ -2176,6 +2228,7 @@ class BattleState {
         onHit: onHit,
         status: status,
         fx: def.fx,
+        shooter: player,
       ),
     );
   }
@@ -2515,7 +2568,7 @@ class BattleState {
       if (!panel.mine) continue;
       final amount = panel.mineDamage;
       panel.mineDamage = 0;
-      flashes.add(HitFlash(cell));
+      flashes.add(HitFlash.ground(cell));
       damage(unit, amount, pointBlank: true);
     }
   }
@@ -2719,8 +2772,9 @@ class BattleState {
   }) {
     if (!cell.inBounds) return;
     final target = _targetAt(cell, opponent);
-    if (flash && (explosion || target != null)) {
-      flashes.add(HitFlash(cell));
+    // An enemy attack shows on every panel it covers, like its warning.
+    if (flash && (explosion || target != null || opponent == Team.player)) {
+      flashes.add(explosion ? HitFlash.ground(cell) : HitFlash(cell));
     }
     if (target != null && (struck?.add(target) ?? true)) {
       final through = _passesThrough(target, family);
@@ -2798,6 +2852,7 @@ class BattleState {
               damage: shot.damage,
               pattern: const [GridPos(0, 0)],
               element: shot.element,
+              shooter: target,
             ),
           );
         }
@@ -2864,6 +2919,7 @@ class BattleState {
       return;
     }
     if (target is PlayerFighter && total > 0) {
+      total = (total * incomingDamageScale).round();
       if (hasRelic(Relics.helmet)) total = max(0, total - 1);
       _playerHurt();
     }
@@ -2936,7 +2992,7 @@ class BattleState {
   void _reflect(Obstacle reflector, Projectile shot) {
     shot.spent = true;
     events.add(BattleEvent(BattleEventKind.blocked, unit: reflector));
-    flashes.add(HitFlash(reflector.pos));
+    flashes.add(HitFlash.atShot(shot, reflector.pos));
     projectiles.add(
       Projectile(
         team: Team.player,
@@ -2947,6 +3003,7 @@ class BattleState {
         pattern: const [GridPos(0, 0)],
         element: shot.element,
         family: shot.family,
+        shooter: reflector,
       ),
     );
   }
@@ -2972,6 +3029,7 @@ class BattleState {
       if (enemy.materialTicks > 0) enemy.materialTicks--;
       if (enemy.exposedTicks > 0) enemy.exposedTicks--;
       if (enemy.attackPose > 0) enemy.attackPose--;
+      if (enemy.muzzleTicks > 0) enemy.muzzleTicks--;
       if (enemy.isDead) continue;
       if (enemy.has(Status.stunned)) {
         _interrupt(enemy);
@@ -3002,6 +3060,7 @@ class BattleState {
     if (inSmoke(enemy)) return;
     events.add(BattleEvent(BattleEventKind.enemyShot, unit: enemy));
     enemy.attackPose = attackPoseTicks;
+    enemy.muzzleTicks = enemyMuzzleTicks;
     final shotElement = element ?? enemy.element;
     projectiles.add(
       Projectile(
@@ -3012,6 +3071,7 @@ class BattleState {
         damage: boosted(enemy, damage ?? enemy.def.shotDamage),
         pattern: const [GridPos(0, 0)],
         element: shotElement,
+        shooter: enemy,
       ),
     );
   }
@@ -3063,6 +3123,7 @@ class BattleState {
           pattern: const [GridPos(0, 0)],
           element: obstacle.element,
           status: obstacle.element == Element.fire ? Status.burning : null,
+          shooter: obstacle,
         ),
       );
     }
@@ -3096,7 +3157,7 @@ class BattleState {
       if (shot.team == Team.enemy) {
         if (barricadeAt(shot.pos) case final barricade?) {
           shot.spent = true;
-          flashes.add(HitFlash(shot.pos));
+          flashes.add(HitFlash.atShot(shot, shot.pos));
           damage(barricade, shot.damage, element: shot.element);
           events.add(BattleEvent(BattleEventKind.blocked, unit: barricade));
           continue;
@@ -3157,6 +3218,15 @@ class BattleState {
       setPanel(shot.pos, PanelState.cracked);
     }
     final struck = <Fighter>{};
+    // A shot that flew down the row bursts where it flew; one thrown or
+    // planted (grenades, Dinamite, C4) and the Explosivos burst on the
+    // panel.
+    final flown =
+        projectiles.contains(shot) && shot.family != ChipFamily.explosive;
+    HitFlash flashAt(GridPos cell, [FlashKind kind = FlashKind.explosion,
+        Element? element]) => flown
+        ? HitFlash.atShot(shot, cell, kind, element)
+        : HitFlash.ground(cell, kind, element);
     for (final offset in shot.pattern) {
       final cell = shot.pos + GridPos(offset.x * shot.dir, offset.y);
       if (!cell.inBounds) continue;
@@ -3170,9 +3240,9 @@ class BattleState {
       // On whoever it hits; an explosion on every panel it covers.
       if (target != null || shot.explodes) {
         flashes.add(switch (shot.fx) {
-          ChipFx.blast => HitFlash(cell, FlashKind.explosion, shot.element),
-          ChipFx.pulse => HitFlash(cell, FlashKind.pulse),
-          _ => HitFlash(cell),
+          ChipFx.blast => flashAt(cell, FlashKind.explosion, shot.element),
+          ChipFx.pulse => flashAt(cell, FlashKind.pulse),
+          _ => flashAt(cell),
         });
       }
       if (target != null && struck.add(target)) {

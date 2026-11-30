@@ -1,3 +1,5 @@
+import '../l10n/l10n.dart';
+
 /// Enemy attribute (Fire units shrug off lava, enemy Fire burns grass...).
 /// Cards have none: [ChipDef.tint] only picks their color and sound.
 ///
@@ -11,10 +13,10 @@ enum Element {
 
   /// Name shown in game.
   String get label => switch (this) {
-    Element.neutral => 'Neutro',
-    Element.fire => 'Fogo',
-    Element.aqua => 'Aqua',
-    Element.elec => 'Elétrico',
-    Element.wood => 'Madeira',
+    Element.neutral => tr.elementNeutral,
+    Element.fire => tr.elementFire,
+    Element.aqua => tr.elementAqua,
+    Element.elec => tr.elementElec,
+    Element.wood => tr.elementWood,
   };
 }

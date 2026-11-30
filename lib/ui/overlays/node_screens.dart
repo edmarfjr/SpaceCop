@@ -7,12 +7,17 @@ import 'package:flutter/material.dart';
 import '../../domain/chips/battle_chip.dart';
 import '../../domain/chips/chip_library.dart';
 import '../../domain/map/run_map.dart';
+import '../../domain/meta/career.dart';
+import '../../domain/meta/commendations.dart';
+import '../../domain/meta/threat.dart';
 import '../../domain/run/events.dart';
 import '../../domain/run/relics.dart';
 import '../../domain/run/run_state.dart';
 import '../../domain/run/shop.dart' show removalPriceStep;
 import '../../game/audio.dart';
+import '../../game/career_progress.dart';
 import '../../game/star_cop_game.dart';
+import '../../l10n/l10n.dart';
 import '../feedback.dart';
 import '../theme.dart';
 import '../widgets/card_showcase.dart';
@@ -137,13 +142,14 @@ class _RewardOverlayState extends State<RewardOverlay> {
   StarCopGame get game => widget.game;
 
   void _take(Spoil spoil, {ChipDef? card, RelicDef? relic}) => setState(() {
-    final (icon, text) = _describe(spoil);
+    final l10n = context.l10n;
+    final (icon, text) = _describe(spoil, l10n);
     _taken.add((
       icon,
       card != null
-          ? 'Carta: ${card.name}'
+          ? l10n.rewardTakenCard(card.name)
           : relic != null
-          ? 'Relíquia: ${relic.name}'
+          ? l10n.rewardTakenRelic(relic.name)
           : text,
     ));
     game.takeSpoil(spoil, card: card, relic: relic);
@@ -162,14 +168,14 @@ class _RewardOverlayState extends State<RewardOverlay> {
   @override
   Widget build(BuildContext context) => switch (_open) {
     final CardSpoil spoil => CardReward(
-      title: 'Escolha uma carta',
+      title: context.l10n.rewardChooseCard,
       cards: spoil.cards,
       game: game,
       onPick: (card) => _take(spoil, card: card),
       onSkip: _back,
     ),
     final BossRelicSpoil spoil => RelicChoice(
-      title: 'Escolha uma relíquia de chefe',
+      title: context.l10n.rewardChooseBossRelic,
       relics: spoil.relics,
       game: game,
       onPick: (relic) => _take(spoil, relic: relic),
@@ -187,6 +193,7 @@ class _RewardOverlayState extends State<RewardOverlay> {
   };
 
   Widget _list() {
+    final l10n = context.l10n;
     final spoils = game.spoils;
     // Title pinned to the top, buttons to the bottom; the box stays centered
     // between them and scrolls if the spoils outgrow the space.
@@ -198,9 +205,8 @@ class _RewardOverlayState extends State<RewardOverlay> {
             Text('', style: GbText.small, textAlign: TextAlign.center),
             Text(
               spoils.isEmpty
-                  ? 'Espólios'
-                  : 'Espólios · ${spoils.length} '
-                        '${spoils.length == 1 ? 'restante' : 'restantes'}',
+                  ? l10n.rewardTitle
+                  : l10n.rewardTitleRemaining(spoils.length),
               style: GbText.title,
               textAlign: TextAlign.center,
             ),
@@ -222,18 +228,18 @@ class _RewardOverlayState extends State<RewardOverlay> {
                         for (final (icon, text) in _taken)
                           Padding(
                             padding: const EdgeInsets.only(bottom: 3),
-                            child: _takenRow(icon, text),
+                            child: _takenRow(icon, text, l10n),
                           ),
                         if (spoils.isEmpty && _taken.isEmpty)
                           Text(
-                            'Nada mais a ser pego.',
+                            l10n.rewardNothingLeft,
                             textAlign: TextAlign.center,
                             style: GbText.small.copyWith(color: Pico.darkGray),
                           ),
                         for (final (i, spoil) in spoils.indexed)
                           Padding(
                             padding: EdgeInsets.only(top: i == 0 ? 0 : 3),
-                            child: _spoilButton(spoil, autofocus: i == 0),
+                            child: _spoilButton(spoil, l10n, autofocus: i == 0),
                           ),
                       ],
                     ),
@@ -246,13 +252,17 @@ class _RewardOverlayState extends State<RewardOverlay> {
               children: [
                 TextButton(
                   onPressed: withTap(game.showDeck),
-                  child: const Text('Ver deck'),
+                  child: Text(l10n.pauseViewDeck),
                 ),
                 const SizedBox(width: 8),
                 TextButton(
                   autofocus: spoils.isEmpty,
                   onPressed: withTap(_skip),
-                  child: Text(spoils.isEmpty ? 'Continuar' : 'Pular restantes'),
+                  child: Text(
+                    spoils.isEmpty
+                        ? l10n.commonContinue
+                        : l10n.rewardSkipRemaining,
+                  ),
                 ),
               ],
             ),
@@ -262,21 +272,24 @@ class _RewardOverlayState extends State<RewardOverlay> {
     );
   }
 
-  (Sprite, String) _describe(Spoil spoil) {
+  (Sprite, String) _describe(Spoil spoil, AppLocalizations l10n) {
     final sprites = game.sprites;
     return switch (spoil) {
-      CreditsSpoil(:final amount) => (sprites.credits, '$amount Créditos'),
+      CreditsSpoil(:final amount) => (
+        sprites.credits,
+        l10n.rewardCredits(amount),
+      ),
       RelicSpoil(:final relic) => (sprites.relic(relic), relic.name),
-      CardSpoil() => (sprites.deckIcon, 'Adicione uma carta ao seu deck'),
+      CardSpoil() => (sprites.deckIcon, l10n.rewardAddCard),
       BossRelicSpoil() => (
         sprites.node(NodeType.boss),
-        'Escolha uma relíquia de chefe',
+        l10n.rewardChooseBossRelic,
       ),
     };
   }
 
   /// A taken spoil: dimmed, struck out, "PEGO" on the right.
-  Widget _takenRow(Sprite icon, String text) => Opacity(
+  Widget _takenRow(Sprite icon, String text, AppLocalizations l10n) => Opacity(
     opacity: 0.45,
     child: Container(
       padding: buttonPadding,
@@ -298,7 +311,10 @@ class _RewardOverlayState extends State<RewardOverlay> {
               ),
             ),
           ),
-          Text('PEGO', style: GbText.small.copyWith(color: Pico.green)),
+          Text(
+            l10n.rewardTaken,
+            style: GbText.small.copyWith(color: Pico.green),
+          ),
         ],
       ),
     ),
@@ -306,7 +322,8 @@ class _RewardOverlayState extends State<RewardOverlay> {
 
   /// Over the list: what skipping loses, focus on "Voltar".
   Widget _skipDialog() {
-    final left = [for (final spoil in game.spoils) _describe(spoil).$2];
+    final l10n = context.l10n;
+    final left = [for (final spoil in game.spoils) _describe(spoil, l10n).$2];
     return ColoredBox(
       color: Pico.black.withValues(alpha: 0.7),
       child: Center(
@@ -331,14 +348,14 @@ class _RewardOverlayState extends State<RewardOverlay> {
                 color: Pico.orange,
                 padding: const EdgeInsets.fromLTRB(4, 2, 4, 1),
                 child: Text(
-                  'PULAR ESPÓLIOS?',
+                  l10n.rewardSkipTitle,
                   style: GbText.body.copyWith(color: Pico.midnight),
                 ),
               ),
               Padding(
                 padding: const EdgeInsets.all(4),
                 child: Text(
-                  'Estes serão perdidos:\n${left.join('\n')}',
+                  '${l10n.rewardSkipBody}\n${left.join('\n')}',
                   style: GbText.small,
                 ),
               ),
@@ -352,13 +369,13 @@ class _RewardOverlayState extends State<RewardOverlay> {
                       onPressed: withTap(
                         () => setState(() => _confirmSkip = false),
                       ),
-                      child: const Text('Voltar'),
+                      child: Text(l10n.commonBack),
                     ),
                     const SizedBox(width: 6),
                     TextButton(
                       onPressed: withTap(game.finishNode),
                       child: Text(
-                        'Pular mesmo assim',
+                        l10n.rewardSkipConfirm,
                         style: GbText.body.copyWith(color: Pico.coral),
                       ),
                     ),
@@ -372,8 +389,12 @@ class _RewardOverlayState extends State<RewardOverlay> {
     );
   }
 
-  Widget _spoilButton(Spoil spoil, {required bool autofocus}) {
-    final (icon, text) = _describe(spoil);
+  Widget _spoilButton(
+    Spoil spoil,
+    AppLocalizations l10n, {
+    required bool autofocus,
+  }) {
+    final (icon, text) = _describe(spoil, l10n);
     return OutlinedButton(
       autofocus: autofocus,
       style: OutlinedButton.styleFrom(
@@ -442,10 +463,10 @@ class CardReward extends StatelessWidget {
         children: [
           TextButton(
             onPressed: withTap(game.showDeck),
-            child: const Text('Ver deck'),
+            child: Text(context.l10n.pauseViewDeck),
           ),
           const SizedBox(width: 8),
-          TextButton(onPressed: onSkip, child: const Text('Pular')),
+          TextButton(onPressed: onSkip, child: Text(context.l10n.rewardSkip)),
         ],
       ),
     ],
@@ -460,26 +481,29 @@ class UpgradePicker extends StatelessWidget {
     required this.game,
     required this.cards,
     required this.onPick,
-    this.title = 'Escolha a carta a melhorar',
+    this.title,
     this.onCancel,
   });
 
   final StarCopGame game;
   final List<ChipCard> cards;
   final ValueChanged<ChipCard> onPick;
-  final String title;
+
+  /// The picker's title; null asks for a card to upgrade.
+  final String? title;
   final VoidCallback? onCancel;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final previews = [
       for (final card in cards) ChipCard(Chips.upgradeOf(card.def)!),
     ];
     return _Panel(
-      title: 'Melhorar carta',
+      title: l10n.restUpgradeTitle,
       children: [
         ChipPicker(
-          title: title,
+          title: title ?? l10n.restUpgradePick,
           cards: previews,
           sprites: game.sprites,
           grouped: true,
@@ -508,6 +532,7 @@ class _RestOverlayState extends State<RestOverlay> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final upgradeable = game.run.upgradeable;
     if (_upgrading) {
       return UpgradePicker(
@@ -518,16 +543,14 @@ class _RestOverlayState extends State<RestOverlay> {
       );
     }
     return _Panel(
-      title: 'Descanso',
+      title: l10n.restTitle,
       children: [
         Text('HP ${game.run.hp}/${game.run.maxHp}'),
         const SizedBox(height: 6),
         FilledButton(
           autofocus: true,
           onPressed: withTap(game.run.canRest ? game.restHere : null),
-          child: Text(
-            game.run.canRest ? 'Descansar (+30%)' : 'Descansar (Reator)',
-          ),
+          child: Text(game.run.canRest ? l10n.restRest : l10n.restRestBlocked),
         ),
         const SizedBox(height: 4),
         FilledButton(
@@ -536,7 +559,7 @@ class _RestOverlayState extends State<RestOverlay> {
                 ? null
                 : () => setState(() => _upgrading = true),
           ),
-          child: const Text('Melhorar uma carta'),
+          child: Text(l10n.restUpgrade),
         ),
         // Nothing to do here: let the player move on.
         if (!game.run.canRest && upgradeable.isEmpty) ...[
@@ -544,7 +567,7 @@ class _RestOverlayState extends State<RestOverlay> {
           TextButton(
             autofocus: true,
             onPressed: withTap(game.finishNode),
-            child: const Text('Seguir'),
+            child: Text(l10n.restMoveOn),
           ),
         ],
       ],
@@ -612,13 +635,14 @@ class _ShopOverlayState extends State<ShopOverlay> {
   Widget build(BuildContext context) {
     final shop = game.shop;
     if (shop == null) return const SizedBox.shrink();
+    final l10n = context.l10n;
     final run = game.run;
     if (_removing) {
       return _Panel(
-        title: 'Remover carta (${shop.removalCost} C)',
+        title: l10n.shopScreenRemoveTitle(shop.removalCost),
         children: [
           ChipPicker(
-            title: 'Escolha a carta a remover',
+            title: l10n.shopScreenRemovePick,
             cards: run.deck,
             sprites: game.sprites,
             grouped: true,
@@ -645,7 +669,7 @@ class _ShopOverlayState extends State<ShopOverlay> {
           children: [
             Row(
               children: [
-                const _TitleBar('Loja'),
+                _TitleBar(l10n.shopScreenTitle),
                 const Spacer(),
                 // The wallet, in a small PET window.
                 Container(
@@ -704,7 +728,7 @@ class _ShopOverlayState extends State<ShopOverlay> {
                 children: [
                   FilledButton(
                     onPressed: withTap(game.finishNode),
-                    child: const Text('Sair'),
+                    child: Text(l10n.shopScreenLeave),
                   ),
                   const SizedBox(width: 8),
                   for (final relic in shop.relics) ...[
@@ -747,7 +771,9 @@ class _ShopOverlayState extends State<ShopOverlay> {
                   FilledButton(
                     onPressed: withTap(_confirm),
                     child: Text(
-                      _selected == _removalService ? 'Remover' : 'Comprar',
+                      _selected == _removalService
+                          ? l10n.shopScreenRemove
+                          : l10n.shopScreenBuy,
                     ),
                   ),
                 ],
@@ -807,14 +833,16 @@ class _RemovalService extends StatelessWidget {
           width: _shopCardWidth + 8,
           height: _shopCardWidth * 1.5,
           child: _PetWindow(
-            title: '> SERVIÇO',
+            title: '> ${context.l10n.shopScreenService}',
             expand: true,
             decoration: selected
                 ? petWindowFramed(Pico.yellow, width: focusBorder)
                 : petWindow,
             child: Center(
               child: Text(
-                available ? 'Remover\numa carta\ndo deck' : 'Serviço\nusado',
+                available
+                    ? context.l10n.shopScreenServiceText
+                    : context.l10n.shopScreenServiceUsed,
                 textAlign: TextAlign.center,
                 style: GbText.small.copyWith(
                   color: available ? Pico.white : Pico.darkGray,
@@ -839,6 +867,7 @@ class _ShopInfo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final (name, rarity, text) = switch (item) {
       ChipDef(:final name, :final rarity, :final description) => (
         name,
@@ -851,16 +880,17 @@ class _ShopInfo extends StatelessWidget {
         description,
       ),
       _removalService => (
-        'Remover carta',
+        l10n.shopScreenRemoveName,
         null,
-        'Tira uma carta do deck. Fica $removalPriceStep C mais cara a cada '
-            'remoção.',
+        l10n.shopScreenRemoveText(removalPriceStep),
       ),
-      _ => ('', null, 'Toque num item para ver o que é.'),
+      _ => ('', null, l10n.shopScreenHint),
     };
     // The item's name goes on the window's title bar.
     return _PetWindow(
-      title: name.isEmpty ? '> INFO' : '> ${name.toUpperCase()}',
+      title: name.isEmpty
+          ? '> ${l10n.shopScreenInfo}'
+          : '> ${name.toUpperCase()}',
       expand: true,
       child: Text.rich(
         TextSpan(
@@ -873,7 +903,7 @@ class _ShopInfo extends StatelessWidget {
             TextSpan(text: text),
             if (missing case final missing?)
               TextSpan(
-                text: '\nFaltam $missing C',
+                text: '\n${l10n.shopScreenMissing(missing)}',
                 style: const TextStyle(color: Pico.coral),
               ),
           ],
@@ -983,7 +1013,7 @@ class _EventPicture extends StatelessWidget {
         ),
       ),
       null => Text(
-        'imagem',
+        context.l10n.eventScreenNoPicture,
         style: GbText.small.copyWith(color: Pico.darkGray),
       ),
     },
@@ -1136,7 +1166,7 @@ class _EventOverlayState extends State<EventOverlay> {
         title: picking.label,
         children: [
           ChipPicker(
-            title: 'Escolha uma carta do deck',
+            title: context.l10n.eventScreenPickCard,
             cards: picking.pickableCards(game.run),
             sprites: game.sprites,
             grouped: true,
@@ -1265,12 +1295,15 @@ class _RelicChoiceState extends State<RelicChoice> {
                       color: Pico.burgundy,
                       border: Border.all(color: Pico.yellow, width: 2),
                     ),
-                    child: const Text('ESCOLHER', style: GbText.body),
+                    child: Text(context.l10n.rewardPick, style: GbText.body),
                   ),
                 ),
                 if (widget.onSkip case final skip?) ...[
                   const SizedBox(width: 8),
-                  TextButton(onPressed: skip, child: const Text('Pular')),
+                  TextButton(
+                    onPressed: skip,
+                    child: Text(context.l10n.rewardSkip),
+                  ),
                 ],
               ],
             ),
@@ -1291,10 +1324,10 @@ class LoadingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _Panel(
-    title: "STARCOP'S RAID",
+    title: context.l10n.appTitle,
     children: [
       const SizedBox(height: 10),
-      const Text('Carregando...', style: GbText.body),
+      Text(context.l10n.menuLoading, style: GbText.body),
       const SizedBox(height: 6),
       Container(
         width: 120,
@@ -1323,12 +1356,13 @@ class MenuOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final buttons = [
-      if (game.savedRun != null) ('Continuar', game.continueRun),
-      ('Novo jogo', game.startNewRun),
-      ('Compêndio', game.openCompendium),
-      ('Manual', game.openManual),
-      ('Configurações', game.openSettings),
+      if (game.savedRun != null) (l10n.commonContinue, game.continueRun),
+      (l10n.menuNewGame, game.startNewRun),
+      (l10n.menuCompendium, game.openCompendium),
+      (l10n.commonManual, game.openManual),
+      (l10n.commonSettings, game.openSettings),
     ];
     return Stack(
       children: [
@@ -1347,7 +1381,10 @@ class MenuOverlay extends StatelessWidget {
                   Container(
                     color: petTitleBar,
                     padding: const EdgeInsets.fromLTRB(4, 1, 4, 0),
-                    child: const Text('> MENU', style: GbText.small),
+                    child: Text(
+                      '> ${l10n.menuWindowTitle}',
+                      style: GbText.small,
+                    ),
                   ),
                   Padding(
                     padding: const EdgeInsets.all(4),
@@ -1362,6 +1399,12 @@ class MenuOverlay extends StatelessWidget {
                             child: Text(label),
                           ),
                         ],
+                        const SizedBox(height: 4),
+                        Text(
+                          l10n.careerRank(CareerProgress.instance.rank.name),
+                          textAlign: TextAlign.center,
+                          style: GbText.small.copyWith(color: Pico.yellow),
+                        ),
                       ],
                     ),
                   ),
@@ -1412,7 +1455,22 @@ class _DeckSelectOverlayState extends State<DeckSelectOverlay> {
   });
 
   /// Tapping a deck focuses it too, so the focus frame marks the deck shown.
-  final _focus = [for (final _ in Chips.starterDecks) FocusNode()];
+  final _focus = [
+    for (final _ in CareerProgress.instance.shownDecks) FocusNode(),
+  ];
+
+  /// The decks offered; locked ones are shown but can't start a run.
+  final _decks = CareerProgress.instance.shownDecks;
+
+  /// The Nível de Ameaça picked; starts at the highest one open.
+  int _threat = CareerProgress.instance.threatUnlockedUpTo;
+
+  void _changeThreat(int by) => setState(
+    () => _threat = (_threat + by).clamp(
+      0,
+      CareerProgress.instance.threatUnlockedUpTo,
+    ),
+  );
 
   StarCopGame get game => widget.game;
 
@@ -1434,8 +1492,13 @@ class _DeckSelectOverlayState extends State<DeckSelectOverlay> {
 
   @override
   Widget build(BuildContext context) {
-    final deck = Chips.starterDecks[_index];
+    final l10n = context.l10n;
+    final career = CareerProgress.instance;
+    final deck = _decks[_index];
+    final locked = !career.deckUnlocked(deck);
+    final commendation = Commendations.forDeck(deck.id);
     final shown = _card ?? deck.cards.first.$1;
+    final cardCount = deck.cards.fold(0, (n, c) => n + c.$2);
     return Scanlines(
       child: Padding(
         padding: const EdgeInsets.all(4),
@@ -1451,7 +1514,68 @@ class _DeckSelectOverlayState extends State<DeckSelectOverlay> {
                       children: [
                         _TitleBar(deck.name, expand: true),
                         const SizedBox(height: 3),
-                        Text(deck.tagline, style: GbText.small),
+                        if (locked && commendation != null)
+                          // What unlocks it, with the progress so far.
+                          Text(
+                            l10n.deckSelectLocked(
+                              commendation.name,
+                              commendation.task,
+                              min(
+                                commendation.progress(career.record),
+                                commendation.goal,
+                              ),
+                              commendation.goal,
+                            ),
+                            style: GbText.small.copyWith(color: Pico.coral),
+                          )
+                        else
+                          Text(deck.tagline, style: GbText.small),
+                        // The Nível de Ameaça, once a mission was won, and
+                        // what the one picked adds.
+                        if (career.threatUnlockedUpTo > 0) ...[
+                          const SizedBox(height: 3),
+                          Row(
+                            children: [
+                              TextButton(
+                                onPressed: _threat > 0
+                                    ? withTap(() => _changeThreat(-1))
+                                    : null,
+                                child: const Text('-'),
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                l10n.deckSelectThreatLabel(_threat),
+                                style: GbText.small.copyWith(
+                                  color: _threat > 0
+                                      ? Pico.orange
+                                      : Pico.white,
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              TextButton(
+                                onPressed: _threat < career.threatUnlockedUpTo
+                                    ? withTap(() => _changeThreat(1))
+                                    : null,
+                                child: const Text('+'),
+                              ),
+                            ],
+                          ),
+                        ],
+                        if (_threat > 0) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            _threat > 1
+                                ? l10n.deckSelectThreatAndBelow(
+                                    _threat,
+                                    Threat.modifier(_threat),
+                                  )
+                                : l10n.deckSelectThreat(
+                                    _threat,
+                                    Threat.modifier(_threat),
+                                  ),
+                            style: GbText.small.copyWith(color: Pico.orange),
+                          ),
+                        ],
                         const SizedBox(height: 5),
                         Expanded(
                           child: Center(
@@ -1468,9 +1592,7 @@ class _DeckSelectOverlayState extends State<DeckSelectOverlay> {
                   SizedBox(
                     width: _boxWidth,
                     child: _PetWindow(
-                      title:
-                          '> DECK · ${deck.cards.fold(0, (n, c) => n + c.$2)}'
-                          ' CARTAS',
+                      title: '> ${l10n.deckSelectCardCount(cardCount)}',
                       expand: true,
                       child: SingleChildScrollView(
                         // A new deck starts its list from the top.
@@ -1538,11 +1660,11 @@ class _DeckSelectOverlayState extends State<DeckSelectOverlay> {
                     alignment: Alignment.centerLeft,
                     child: TextButton(
                       onPressed: withTap(game.backToMenu),
-                      child: const Text('Voltar'),
+                      child: Text(l10n.commonBack),
                     ),
                   ),
                 ),
-                for (final (i, option) in Chips.starterDecks.indexed) ...[
+                for (final (i, option) in _decks.indexed) ...[
                   if (i > 0) const SizedBox(width: 4),
                   Tooltip(
                     message: option.name,
@@ -1573,9 +1695,13 @@ class _DeckSelectOverlayState extends State<DeckSelectOverlay> {
                         _focus[i].requestFocus();
                         _showDeck(i);
                       }),
-                      child: SheetSprite(
-                        sprite: game.sprites.chip(option.cards.first.$1),
-                        scale: 1,
+                      // A locked deck's button is dimmed.
+                      child: Opacity(
+                        opacity: career.deckUnlocked(option) ? 1 : 0.35,
+                        child: SheetSprite(
+                          sprite: game.sprites.chip(option.cards.first.$1),
+                          scale: 1,
+                        ),
                       ),
                     ),
                   ),
@@ -1584,8 +1710,12 @@ class _DeckSelectOverlayState extends State<DeckSelectOverlay> {
                   child: Align(
                     alignment: Alignment.centerRight,
                     child: FilledButton(
-                      onPressed: withTap(() => game.startRunWith(deck)),
-                      child: const Text('Começar'),
+                      onPressed: locked
+                          ? null
+                          : withTap(
+                              () => game.startRunWith(deck, threat: _threat),
+                            ),
+                      child: Text(l10n.deckSelectStart),
                     ),
                   ),
                 ),
@@ -1679,7 +1809,7 @@ class _MultiPickState extends State<_MultiPick> {
     final run = widget.game.run;
     final needed = widget.step.needed(run);
     return _Panel(
-      title: 'Relíquia',
+      title: context.l10n.pickupTitle,
       children: [
         ChipPicker(
           title: '${widget.step.title} (${_picked.length}/$needed)',
@@ -1697,7 +1827,7 @@ class _MultiPickState extends State<_MultiPick> {
           onPressed: _picked.length == needed
               ? withTap(() => widget.onDone(_picked.toList()))
               : null,
-          child: const Text('Confirmar'),
+          child: Text(context.l10n.pickupConfirm),
         ),
       ],
     );
@@ -1711,23 +1841,28 @@ class GameOverOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final run = game.run;
     final won = game.phase.value == GamePhase.victory;
     final (banner, color) = won
-        ? ('MISSÃO CUMPRIDA', Pico.green)
+        ? (l10n.gameOverWon, Pico.green)
         : game.abandoned
-        ? ('MISSÃO ABANDONADA', Pico.orange)
-        : ('MISSÃO FALHOU', Pico.red);
+        ? (l10n.gameOverAbandoned, Pico.orange)
+        : (l10n.gameOverFailed, Pico.red);
     final floor = (run.current?.floor ?? -1) + 1;
     final stats = [
-      ('Ato · andar', '${run.act} · $floor'),
-      ('Tempo', run.playTime),
-      ('Batalhas vencidas', '${run.battlesWon}'),
-      ('Inimigos derrotados', '${run.enemiesDefeated}'),
-      ('Créditos ganhos', '${run.creditsEarned}'),
-      ('Relíquias', '${run.relics.length}'),
-      ('Carta mais usada', run.favoriteCard ?? '-'),
+      (l10n.gameOverActFloor, '${run.act} · $floor'),
+      (l10n.gameOverTime, run.playTime),
+      (l10n.gameOverBattlesWon, '${run.battlesWon}'),
+      (l10n.gameOverEnemiesDefeated, '${run.enemiesDefeated}'),
+      (l10n.gameOverCreditsEarned, '${run.creditsEarned}'),
+      (l10n.gameOverRelics, '${run.relics.length}'),
+      (l10n.gameOverFavoriteCard, run.favoriteCard ?? '-'),
     ];
+    final gain = game.careerGain;
+    final newRanks = gain?.newRanks ?? const <RankDef>[];
+    final newCommendations =
+        gain?.newCommendations ?? const <CommendationDef>[];
     Widget window(String title, Widget child) => Container(
       decoration: petWindow,
       clipBehavior: Clip.hardEdge,
@@ -1760,16 +1895,17 @@ class GameOverOverlay extends StatelessWidget {
               style: GbText.title.copyWith(color: Pico.midnight),
             ),
           ),
+          if (gain != null) _CareerStrip(gain: gain),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
+              padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Expanded(
                     flex: 5,
                     child: window(
-                      'RELATÓRIO',
+                      l10n.gameOverReport,
                       Column(
                         children: [
                           for (final (label, value) in stats)
@@ -1805,7 +1941,7 @@ class GameOverOverlay extends StatelessWidget {
                   Expanded(
                     flex: 4,
                     child: window(
-                      'DECK FINAL · ${run.deck.length}',
+                      l10n.gameOverFinalDeck(run.deck.length),
                       SingleChildScrollView(
                         child: Wrap(
                           spacing: 3,
@@ -1839,6 +1975,73 @@ class GameOverOverlay extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (gain != null && gain.unlockedAny) ...[
+                    const SizedBox(width: 8),
+                    Expanded(
+                      flex: 4,
+                      child: window(
+                        newRanks.isNotEmpty
+                            ? l10n.careerNewRank(
+                                newRanks.last.name.toUpperCase(),
+                              )
+                            : newCommendations.isNotEmpty
+                            ? l10n.careerNewCommendation
+                            : l10n.careerNewThreatTitle,
+                        SingleChildScrollView(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              if (gain.newThreat case final threat?)
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 3),
+                                  child: Text(
+                                    l10n.careerThreatUnlocked(threat),
+                                    style: GbText.small.copyWith(
+                                      color: Pico.orange,
+                                    ),
+                                  ),
+                                ),
+                              for (final c in newCommendations)
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 3),
+                                  child: Text(
+                                    l10n.careerDeckUnlocked(
+                                      c.name,
+                                      Chips.starterDecks
+                                          .firstWhere((d) => d.id == c.deckId)
+                                          .name,
+                                    ),
+                                    style: GbText.small.copyWith(
+                                      color: Pico.green,
+                                    ),
+                                  ),
+                                ),
+                              if (newRanks.isNotEmpty)
+                                Text(
+                                  l10n.careerUnlocked,
+                                  style: GbText.small.copyWith(
+                                    color: Pico.yellow,
+                                  ),
+                                ),
+                              const SizedBox(height: 3),
+                              Wrap(
+                                spacing: 3,
+                                runSpacing: 3,
+                                children: [
+                                  for (final rank in newRanks) ...[
+                                    for (final def in rank.cards)
+                                      _UnlockIcon(game.sprites.chip(def)),
+                                    for (final relic in rank.relics)
+                                      _UnlockIcon(game.sprites.relic(relic)),
+                                  ],
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -1851,12 +2054,12 @@ class GameOverOverlay extends StatelessWidget {
                 FilledButton(
                   autofocus: true,
                   onPressed: withTap(game.startNewRun),
-                  child: const Text('Nova run'),
+                  child: Text(l10n.gameOverNewRun),
                 ),
                 const SizedBox(width: 8),
                 FilledButton(
                   onPressed: withTap(game.backToMenu),
-                  child: const Text('Menu'),
+                  child: Text(l10n.gameOverMenu),
                 ),
               ],
             ),
@@ -1865,6 +2068,95 @@ class GameOverOverlay extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Under the end-of-run banner: the rank, the run's XP and a bar that
+/// fills from where the career was to where it is now.
+class _CareerStrip extends StatelessWidget {
+  const _CareerStrip({required this.gain});
+
+  final CareerGain gain;
+
+  /// How far [xp] is between its rank and the next one, 0 to 1.
+  static double _progress(int xp) {
+    final rank = Career.rankOf(xp);
+    final next = Career.nextRank(xp);
+    if (next == null) return 1;
+    return (xp - rank.xp) / (next.xp - rank.xp);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final rank = Career.rankOf(gain.after);
+    final next = Career.nextRank(gain.after);
+    // A rank reached this run fills the bar from its start.
+    final from = gain.newRanks.isEmpty ? _progress(gain.before) : 0.0;
+    final to = _progress(gain.after);
+    final animate = !MediaQuery.disableAnimationsOf(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
+      child: Row(
+        children: [
+          Text(l10n.careerRank(rank.name), style: GbText.small),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Container(
+              height: 5,
+              decoration: BoxDecoration(
+                color: Pico.black,
+                border: Border.all(color: petTitleBar, width: 0.5),
+              ),
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: animate ? from : to, end: to),
+                duration: const Duration(milliseconds: 900),
+                curve: Curves.easeOut,
+                builder: (context, value, _) => FractionallySizedBox(
+                  alignment: Alignment.centerLeft,
+                  widthFactor: value.clamp(0, 1),
+                  child: const ColoredBox(color: Pico.blue),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            l10n.careerXpGain(gain.xp.total),
+            style: GbText.small.copyWith(color: Pico.yellow),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            next == null
+                ? l10n.careerMaxRank
+                : l10n.careerToNext(next.xp - gain.after, next.name),
+            style: GbText.small.copyWith(color: Pico.lightGray),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A card or relic a new rank unlocked, in the end-of-run window.
+class _UnlockIcon extends StatelessWidget {
+  const _UnlockIcon(this.sprite);
+
+  final Sprite sprite;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 20,
+    height: 20,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      color: Pico.black,
+      border: Border.all(color: Pico.yellow),
+    ),
+    child: SizedBox.square(
+      dimension: 16,
+      child: FittedBox(child: SheetSprite(sprite: sprite, scale: 1)),
+    ),
+  );
 }
 
 /// Over any screen: the choices a relic just taken asks for, one at a time
@@ -1888,7 +2180,7 @@ class _PickupOverlayState extends State<PickupOverlay> {
     return switch (step) {
       null => const SizedBox.shrink(),
       final DeckPickStep step => _Panel(
-        title: 'Relíquia',
+        title: context.l10n.pickupTitle,
         children: [
           ChipPicker(
             title: step.title,

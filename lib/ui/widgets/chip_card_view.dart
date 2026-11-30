@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../domain/chips/battle_chip.dart';
 import '../../game/sprites.dart';
+import '../../l10n/l10n.dart';
 import '../feedback.dart';
 import '../theme.dart';
 import 'sheet_sprite.dart';
@@ -70,6 +71,8 @@ class _ChipCardViewState extends State<ChipCardView> {
 
   @override
   Widget build(BuildContext context) {
+    // The card's texts come from [tr]: rebuild when the language changes.
+    final _ = context.l10n;
     final def = widget.def;
     final art = widget.sprites.chip(def);
     final onTap = widget.onTap;

@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import '../l10n/l10n.dart';
+
 /// How often a card or relic is offered, and how much it costs in the shop.
 enum Rarity {
   common,
@@ -8,9 +10,9 @@ enum Rarity {
 
   /// Name shown in game.
   String get label => switch (this) {
-    Rarity.common => 'Comum',
-    Rarity.uncommon => 'Incomum',
-    Rarity.rare => 'Raro',
+    Rarity.common => tr.rarityCommon,
+    Rarity.uncommon => tr.rarityUncommon,
+    Rarity.rare => tr.rarityRare,
   };
 
   /// Chance, in percent, of this rarity on a roll. Elite rewards roll

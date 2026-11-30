@@ -3,6 +3,7 @@ import 'dart:math';
 import '../battle/battle_state.dart' show ticksPerSecond;
 import '../battle/enemies.dart';
 import '../grid.dart';
+import '../../l10n/l10n.dart';
 import '../chips/battle_chip.dart';
 import '../chips/chip_library.dart';
 import 'relics.dart';
@@ -88,18 +89,26 @@ class PickCard extends EventFollowUp {
 
 class EventOption {
   const EventOption({
-    required this.label,
+    required String Function() label,
     required this.apply,
-    this.cost = '',
-    this.reward = '',
+    String Function()? cost,
+    String Function()? reward,
     this.pick = EventPick.none,
     this.pickable,
     this.price = 0,
-  });
+  }) : _label = label,
+       _cost = cost,
+       _reward = reward;
 
-  final String label;
-  final String cost;
-  final String reward;
+  // Texts are read when shown, in the current language.
+  final String Function() _label;
+  final String Function()? _cost;
+  final String Function()? _reward;
+
+  String get label => _label();
+  String get cost => _cost?.call() ?? '';
+  String get reward => _reward?.call() ?? '';
+
   final EventPick pick;
 
   /// With a deck pick, which cards may be picked (all if null).
@@ -125,14 +134,21 @@ class EventOption {
 
 class EventDef {
   const EventDef({
-    required this.title,
-    required this.text,
+    required this.id,
+    required String Function() title,
+    required String Function() text,
     required this.options,
-  });
+  }) : _title = title,
+       _text = text;
 
-  final String title;
-  final String text;
+  /// Stable name of the event, for saves and art; [title] is translated.
+  final String id;
+  final String Function() _title;
+  final String Function() _text;
   final List<EventOption> options;
+
+  String get title => _title();
+  String get text => _text();
 }
 
 /// What a "?" node turns out to be once entered.
@@ -158,7 +174,7 @@ EventFollowUp? _disconnect(RunState run, ChipCard? _) => null;
 OfferChoice? relicChoice(RunState run) {
   final pool = run.rollRelics(2);
   if (pool.isEmpty) return null;
-  return OfferChoice('Escolha uma relíquia', [
+  return OfferChoice(tr.eventChooseRelic, [
     for (final relic in pool)
       EventOffer(
         relic.name,
@@ -171,7 +187,10 @@ OfferChoice? relicChoice(RunState run) {
 
 /// A message with a single button, to show what an option did.
 OfferChoice _notice(String text) =>
-    OfferChoice(text, [EventOffer('Continuar', (_) {})]);
+    OfferChoice(text, [EventOffer(tr.commonContinue, (_) {})]);
+
+/// [names] as a list: "A e B e C".
+String _and(List<String> names) => names.reduce(tr.eventAnd);
 
 bool _upgradeable(ChipDef def) => Chips.upgradeOf(def) != null;
 
@@ -180,7 +199,7 @@ bool _upgradeableAttack(ChipDef def) =>
 
 /// A random card of [cost] for the deck; returns it.
 ChipDef _addRandom(RunState run, int cost) {
-  final pool = Chips.all.where((c) => c.cost == cost).toList();
+  final pool = run.cardsWhere((c) => c.cost == cost).toList();
   final def = pool[run.random.nextInt(pool.length)];
   run.deck.add(ChipCard(def));
   return def;
@@ -190,9 +209,9 @@ ChipDef _addRandom(RunState run, int cost) {
 
 EventFollowUp? _loot(RunState run, ChipCard? _) {
   _payHp(run, 10);
-  final pool = Chips.all.where((c) => c.type == ChipType.attack).toList()
+  final pool = run.cardsWhere((c) => c.type == ChipType.attack).toList()
     ..shuffle(run.random);
-  return CardChoice('Escolha uma arma', pool.take(3).toList());
+  return CardChoice(tr.eventArmoryChooseWeapon, pool.take(3).toList());
 }
 
 EventFollowUp? _dismantle(RunState run, ChipCard? picked) {
@@ -216,7 +235,7 @@ EventFollowUp? _upgradePicked(RunState run, ChipCard? picked) {
 EventFollowUp? _hack(RunState run, ChipCard? _) {
   if (run.random.nextBool()) return const StartFight(elite: true);
   run.gainCredits(75);
-  return _notice('Acesso liberado: +75 Créditos');
+  return _notice(tr.eventTerminalHacked);
 }
 
 EventFollowUp? _copyFiles(RunState run, ChipCard? _) {
@@ -224,7 +243,7 @@ EventFollowUp? _copyFiles(RunState run, ChipCard? _) {
   final relic = run.randomRelic(kind: RelicKind.combat);
   if (relic == null) return null;
   run.addRelic(relic);
-  return _notice('Você encontrou: ${relic.name}');
+  return _notice(tr.eventNoticeFound(relic.name));
 }
 
 // Cofre da Organização.
@@ -255,7 +274,7 @@ EventFollowUp? _hardPractice(RunState run, ChipCard? picked) {
   _upgradePicked(run, picked);
   if (!run.deck.any((c) => _upgradeableAttack(c.def))) return null;
   return PickCard(
-    'Escolha a segunda carta',
+    tr.eventChooseSecondCard,
     _upgradeSecond,
     upgrade: true,
     pickable: _upgradeableAttack,
@@ -275,7 +294,7 @@ EventFollowUp? _cover(RunState run, ChipCard? picked) {
 }
 
 EventFollowUp? _sendAway(RunState run, ChipCard? _) {
-  final pool = Chips.all.where((c) => c.rarity == Rarity.rare).toList();
+  final pool = run.cardsWhere((c) => c.rarity == Rarity.rare).toList();
   run.deck.add(ChipCard(pool[run.random.nextInt(pool.length)]));
   return null;
 }
@@ -316,10 +335,10 @@ EventFollowUp? _mysteryBox(RunState run, ChipCard? _) {
   final relic = run.random.nextBool() ? run.randomRelic() : null;
   if (relic == null) {
     run.deck.add(ChipCard(Chips.bug));
-    return _notice('A caixa só tinha sucata: você recebe Bug');
+    return _notice(tr.eventHangarBoxJunk(Chips.bug.name));
   }
   run.addRelic(relic);
-  return _notice('Dentro da caixa: ${relic.name}');
+  return _notice(tr.eventHangarBoxRelic(relic.name));
 }
 
 bool _tradeable(ChipDef def) => def.rarity != Rarity.rare;
@@ -327,12 +346,11 @@ bool _tradeable(ChipDef def) => def.rarity != Rarity.rare;
 /// The picked card becomes a random card of a higher rarity.
 EventFollowUp? _trade(RunState run, ChipCard? picked) {
   if (picked == null) return null;
-  final pool = Chips.all
-      .where((c) => c.rarity.index > picked.def.rarity.index)
+  final pool = run.cardsWhere((c) => c.rarity.index > picked.def.rarity.index)
       .toList();
   final def = pool[run.random.nextInt(pool.length)];
   run.deck[run.deck.indexOf(picked)] = ChipCard(def);
-  return _notice('${picked.def.name} virou ${def.name}');
+  return _notice(tr.eventNoticeBecame(picked.def.name, def.name));
 }
 
 // Triturador de Evidências.
@@ -342,7 +360,7 @@ const int _shredHp = 8;
 EventFollowUp? _shred(RunState run, ChipCard? picked) {
   _shredOne(run, picked);
   if (run.deck.isEmpty) return null;
-  return const PickCard('Destruir mais 1 carta? (−8 HP)', _shredSecond);
+  return PickCard(tr.eventShredderMore(_shredHp), _shredSecond);
 }
 
 EventFollowUp? _shredSecond(RunState run, ChipCard picked) {
@@ -358,7 +376,7 @@ void _shredOne(RunState run, ChipCard? picked) {
 
 EventFollowUp? _recoverDocument(RunState run, ChipCard? _) {
   final def = _addRandom(run, 2);
-  return _notice('Você recuperou: ${def.name}');
+  return _notice(tr.eventShredderRecovered(def.name));
 }
 
 // Refeitório dos Capangas.
@@ -386,9 +404,9 @@ OfferChoice? ambushWon(RunState run) {
 // Mural dos Ancestrais.
 
 EventFollowUp? _decipher(RunState run, ChipCard? _) {
-  final pool = Chips.all.where((c) => c.family == ChipFamily.energy).toList()
+  final pool = run.cardsWhere((c) => c.family == ChipFamily.energy).toList()
     ..shuffle(run.random);
-  return CardChoice('Escolha uma carta de Energia', pool.take(3).toList());
+  return CardChoice(tr.eventMuralChooseEnergy, pool.take(3).toList());
 }
 
 const int _symbolsCredits = 60;
@@ -396,10 +414,10 @@ const int _symbolsCredits = 60;
 EventFollowUp? _copySymbols(RunState run, ChipCard? _) {
   if (run.hasRelic(Relics.decoder)) {
     run.gainCredits(_symbolsCredits);
-    return _notice('Você já entende os símbolos: +$_symbolsCredits Créditos');
+    return _notice(tr.eventMuralKnown(_symbolsCredits));
   }
   run.addRelic(Relics.decoder);
-  return _notice('Você encontrou: ${Relics.decoder.name}');
+  return _notice(tr.eventNoticeFound(Relics.decoder.name));
 }
 
 // Altar da Oferenda.
@@ -411,7 +429,7 @@ EventFollowUp? _offerBlood(RunState run, ChipCard? _) {
     ..maxHp -= _bloodMaxHp
     ..hp = min(run.hp, run.maxHp);
   final pool = [
-    for (final r in Relics.all)
+    for (final r in run.relicPool)
       if (r.rarity == Rarity.rare && !run.hasRelic(r)) r,
   ];
   final relic = pool.isEmpty
@@ -419,14 +437,14 @@ EventFollowUp? _offerBlood(RunState run, ChipCard? _) {
       : pool[run.random.nextInt(pool.length)];
   if (relic == null) return null;
   run.addRelic(relic);
-  return _notice('O altar lhe concede: ${relic.name}');
+  return _notice(tr.eventNoticeAltarGrants(relic.name));
 }
 
 EventFollowUp? _offerCard(RunState run, ChipCard? picked) {
   run.deck.remove(picked);
   if (!run.deck.any((c) => _upgradeable(c.def))) return null;
-  return const PickCard(
-    'Escolha a carta a melhorar',
+  return PickCard(
+    tr.eventChooseUpgrade,
     _upgradeSecond,
     upgrade: true,
     pickable: _upgradeable,
@@ -443,14 +461,13 @@ EventFollowUp? _drink(RunState run, ChipCard? _) {
 }
 
 EventFollowUp? _fillFlask(RunState run, ChipCard? _) {
-  final pool = Chips.all
-      .where(
+  final pool = run.cardsWhere(
         (c) => c.family == ChipFamily.consumable && c.rarity == Rarity.rare,
       )
       .toList();
   final def = pool[run.random.nextInt(pool.length)];
   run.deck.add(ChipCard(def));
-  return _notice('Você leva: ${def.name}');
+  return _notice(tr.eventNoticeTake(def.name));
 }
 
 // Ninho do Escaravelho.
@@ -470,17 +487,17 @@ EventFollowUp? _disarmNest(RunState run, ChipCard? _) =>
 /// Ninho do Escaravelho's swarm was beaten: [_nestCredits] Créditos.
 OfferChoice? nestWon(RunState run) {
   run.gainCredits(_nestCredits);
-  return _notice('Peças valiosas no ninho: +$_nestCredits Créditos');
+  return _notice(tr.eventNestWon(_nestCredits));
 }
 
 EventFollowUp? _grabPart(RunState run, ChipCard? _) {
   _payHp(run, _grabPartHp);
   if (run.hasRelic(Relics.superconductor)) {
     run.gainCredits(_symbolsCredits);
-    return _notice('Uma bobina repetida: +$_symbolsCredits Créditos');
+    return _notice(tr.eventNestSpareCoil(_symbolsCredits));
   }
   run.addRelic(Relics.superconductor);
-  return _notice('Você arrancou: ${Relics.superconductor.name}');
+  return _notice(tr.eventNestRipped(Relics.superconductor.name));
 }
 
 // Prisioneiro da Tribo.
@@ -514,10 +531,10 @@ EventFollowUp? _hackStasis(RunState run, ChipCard? _) {
   final relic = run.random.nextBool() ? run.randomRelic() : null;
   if (relic == null) {
     _payHp(run, _stasisShockHp);
-    return _notice('A cápsula dá um choque: −$_stasisShockHp HP');
+    return _notice(tr.eventStasisShock(_stasisShockHp));
   }
   run.addRelic(relic);
-  return _notice('A cápsula se abre: ${relic.name}');
+  return _notice(tr.eventStasisOpen(relic.name));
 }
 
 // Festa da Colheita.
@@ -529,9 +546,9 @@ const int danceEnergy = 1;
 
 EventFollowUp? _lootFeast(RunState run, ChipCard? _) {
   run.gainCredits(_feastCredits);
-  final pool = Chips.all.where((c) => c.rarity == Rarity.common).toList()
+  final pool = run.cardsWhere((c) => c.rarity == Rarity.common).toList()
     ..shuffle(run.random);
-  return CardChoice('Escolha uma carta', pool.take(3).toList());
+  return CardChoice(tr.eventChooseCard, pool.take(3).toList());
 }
 
 EventFollowUp? _dance(RunState run, ChipCard? _) {
@@ -549,8 +566,8 @@ EventFollowUp? _forge(RunState run, ChipCard? picked) {
   _payHp(run, _forgeHp);
   _upgradePicked(run, picked);
   if (!run.deck.any((c) => _upgradeable(c.def))) return null;
-  return const PickCard(
-    'Escolha a segunda carta',
+  return PickCard(
+    tr.eventChooseSecondCard,
     _upgradeSecond,
     upgrade: true,
     pickable: _upgradeable,
@@ -562,8 +579,8 @@ bool _projectile(ChipDef def) => def.family == ChipFamily.projectile;
 EventFollowUp? _smelt(RunState run, ChipCard? picked) {
   run.deck.remove(picked);
   if (run.deck.any((c) => _projectile(c.def))) {
-    return const PickCard(
-      'Escolha o segundo Projétil',
+    return PickCard(
+      tr.eventForgeChooseSecond,
       _smeltSecond,
       pickable: _projectile,
     );
@@ -578,9 +595,9 @@ EventFollowUp? _smeltSecond(RunState run, ChipCard picked) {
 
 /// 3 of the Corpo-a-corpo cards above Comum (Forja Ancestral).
 CardChoice meleeChoice(RunState run) => CardChoice(
-  'Escolha uma arma forjada',
+  tr.eventForgeChooseWeapon,
   ([
-    for (final def in Chips.all)
+    for (final def in run.cardPool)
       if (def.family == ChipFamily.melee && def.rarity != Rarity.common) def,
   ]..shuffle(run.random)).take(3).toList(),
 );
@@ -599,7 +616,7 @@ EventFollowUp? _destroyTotem(RunState run, ChipCard? _) =>
     const StartFight(elite: false, encounter: _totemGuards, onWin: relicChoice);
 
 EventFollowUp? _askOracle(RunState run, ChipCard? _) =>
-    CardChoice('Escolha uma carta', run.rollRewards(3));
+    CardChoice(tr.eventChooseCard, run.rollRewards(3));
 
 EventFollowUp? _kneel(RunState run, ChipCard? _) {
   run
@@ -616,17 +633,17 @@ const int _jumpCredits = 50;
 EventFollowUp? _jump(RunState run, ChipCard? _) {
   if (run.random.nextInt(10) < 3) {
     _payHp(run, _fallHp);
-    return _notice('Você escorrega e cai: −$_fallHp HP');
+    return _notice(tr.eventBridgeFell(_fallHp));
   }
   run.gainCredits(_jumpCredits);
   final def = _addRandom(run, 1 + run.random.nextInt(2));
-  return _notice('Do outro lado: +$_jumpCredits Créditos e ${def.name}');
+  return _notice(tr.eventBridgeCrossed(_jumpCredits, def.name));
 }
 
 EventFollowUp? _buildBridge(RunState run, ChipCard? picked) {
   run.deck.remove(picked);
   if (run.deck.isEmpty) return null;
-  return const PickCard('Usar mais 1 carta?', _buildSecond);
+  return PickCard(tr.eventBridgeMore, _buildSecond);
 }
 
 EventFollowUp? _buildSecond(RunState run, ChipCard picked) {
@@ -642,7 +659,7 @@ bool _notCurse(ChipDef def) => !_curse(def);
 
 /// [count] distinct rare cards to pick one from.
 CardChoice _rareChoice(RunState run, String title) {
-  final pool = Chips.all.where((c) => c.rarity == Rarity.rare).toList()
+  final pool = run.cardsWhere((c) => c.rarity == Rarity.rare).toList()
     ..shuffle(run.random);
   return CardChoice(title, pool.take(3).toList());
 }
@@ -650,7 +667,7 @@ CardChoice _rareChoice(RunState run, String title) {
 /// A rare relic the run doesn't own (any relic if none is left).
 RelicDef? _rareRelic(RunState run) {
   final pool = [
-    for (final r in Relics.all)
+    for (final r in run.relicPool)
       if (r.rarity == Rarity.rare && !run.hasRelic(r)) r,
   ];
   return pool.isEmpty
@@ -663,7 +680,7 @@ OfferChoice? rareRelicWon(RunState run) {
   final relic = _rareRelic(run);
   if (relic == null) return null;
   run.addRelic(relic);
-  return _notice('Você encontrou: ${relic.name}');
+  return _notice(tr.eventNoticeFound(relic.name));
 }
 
 /// [count] random shadows of act 3 on the enemy side.
@@ -685,7 +702,7 @@ EventFollowUp? _watchArchive(RunState run, ChipCard? _) {
   run
     ..maxHp -= _archiveMaxHp
     ..hp = min(run.hp, run.maxHp);
-  return _rareChoice(run, 'Escolha uma carta');
+  return _rareChoice(run, tr.eventChooseCard);
 }
 
 EventFollowUp? _copyArchive(RunState run, ChipCard? _) {
@@ -710,7 +727,7 @@ OfferChoice? _bodiesRelic(RunState run) {
   final relic = run.randomRelic();
   if (relic == null) return null;
   run.addRelic(relic);
-  return _notice('Nos corpos: ${relic.name}');
+  return _notice(tr.eventFledOnBodies(relic.name));
 }
 
 /// The Ecos fell: the relic on the bodies, and nothing else.
@@ -718,7 +735,7 @@ OfferChoice? echoesWon(RunState run) => _bodiesRelic(run);
 
 EventFollowUp? _followGaze(RunState run, ChipCard? _) {
   run.deck.add(ChipCard(Chips.whisper));
-  return _rareChoice(run, 'Escolha uma carta');
+  return _rareChoice(run, tr.eventChooseCard);
 }
 
 // Câmara do Sono Eterno.
@@ -732,8 +749,8 @@ EventFollowUp? _reinforceChains(RunState run, ChipCard? picked) {
     ..deck.remove(picked)
     ..bossHpCut += chainsBossCut;
   if (!run.deck.any((c) => _notCurse(c.def))) return null;
-  return const PickCard(
-    'Escolha a segunda carta a remover',
+  return PickCard(
+    tr.eventSleeperChooseSecond,
     _removeSecond,
     pickable: _notCurse,
   );
@@ -747,10 +764,10 @@ EventFollowUp? _removeSecond(RunState run, ChipCard picked) {
 EventFollowUp? _stealLink(RunState run, ChipCard? _) {
   if (run.hasRelic(Relics.abyssLink)) {
     run.gainCredits(_linkCredits);
-    return _notice('Um elo repetido: +$_linkCredits Créditos');
+    return _notice(tr.eventSleeperSpareLink(_linkCredits));
   }
   run.addRelic(Relics.abyssLink);
-  return _notice('Você leva: ${Relics.abyssLink.name}');
+  return _notice(tr.eventNoticeTake(Relics.abyssLink.name));
 }
 
 // Sussurro na Escuridão.
@@ -765,13 +782,13 @@ EventFollowUp? _acceptPact(RunState run, ChipCard? _) {
         family,
   ];
   if (families.isEmpty) return null;
-  return OfferChoice('Escolha uma família', [
+  return OfferChoice(tr.eventWhisperChooseFamily, [
     for (final family in families)
       EventOffer(family.label, (run) {
         for (final card in List.of(run.deck)) {
           if (card.def.family == family) run.upgrade(card);
         }
-      }, description: 'Melhora todas as cartas de ${family.label}'),
+      }, description: tr.eventWhisperFamilyDescription(family.label)),
   ]);
 }
 
@@ -792,7 +809,7 @@ bool _rewritable(ChipDef def) => _notCurse(def);
 EventFollowUp? _readBook(RunState run, ChipCard? picked) {
   if (picked == null) return null;
   final pool = [
-    for (final c in Chips.all)
+    for (final c in run.cardPool)
       if (c.rarity == picked.def.rarity &&
           c.id != picked.def.id &&
           Chips.upgradeOf(c) != null)
@@ -801,7 +818,7 @@ EventFollowUp? _readBook(RunState run, ChipCard? picked) {
   if (pool.isEmpty) return null;
   final def = Chips.upgradeOf(pool[run.random.nextInt(pool.length)])!;
   run.deck[run.deck.indexOf(picked)] = ChipCard(def);
-  return _notice('${picked.def.name} virou ${def.name}');
+  return _notice(tr.eventNoticeBecame(picked.def.name, def.name));
 }
 
 EventFollowUp? _burnLibrary(RunState run, ChipCard? _) {
@@ -815,7 +832,7 @@ EventFollowUp? _burnLibrary(RunState run, ChipCard? _) {
 EventFollowUp? _touchMirror(RunState run, ChipCard? picked) {
   if (picked == null) return null;
   run.deck.add(ChipCard(picked.def));
-  return _notice('Agora você tem duas: ${picked.def.name}');
+  return _notice(tr.eventMirrorTwo(picked.def.name));
 }
 
 EventFollowUp? _breakMirror(RunState run, ChipCard? _) =>
@@ -823,11 +840,11 @@ EventFollowUp? _breakMirror(RunState run, ChipCard? _) =>
 
 /// Your Reflexo fell: 2 random uncommon cards.
 OfferChoice? mirrorWon(RunState run) {
-  final pool = Chips.all.where((c) => c.rarity == Rarity.uncommon).toList()
+  final pool = run.cardsWhere((c) => c.rarity == Rarity.uncommon).toList()
     ..shuffle(run.random);
   final cards = pool.take(2).toList();
   run.deck.addAll([for (final def in cards) ChipCard(def)]);
-  return _notice('Do espelho: ${cards.map((c) => c.name).join(' e ')}');
+  return _notice(tr.eventMirrorWon(_and([for (final c in cards) c.name])));
 }
 
 // Último Sobrevivente.
@@ -845,7 +862,7 @@ EventFollowUp? _hearStory(RunState run, ChipCard? _) {
 EventFollowUp? _mercy(RunState run, ChipCard? _) {
   if (run.hasRelic(Relics.lastBlessing)) return null;
   run.addRelic(Relics.lastBlessing);
-  return _notice('Você recebe: ${Relics.lastBlessing.name}');
+  return _notice(tr.eventNoticeReceive(Relics.lastBlessing.name));
 }
 
 // Altar do Inominável.
@@ -858,7 +875,7 @@ EventFollowUp? _offerMaxHp(RunState run, ChipCard? _) {
     ..hp = min(run.hp, run.maxHp);
   final pool = run.rollBossRelics();
   if (pool.isEmpty) return null;
-  return OfferChoice('Escolha uma relíquia', [
+  return OfferChoice(tr.eventChooseRelic, [
     for (final relic in pool)
       EventOffer(
         relic.name,
@@ -879,7 +896,7 @@ EventFollowUp? _offerBadge(RunState run, ChipCard? _) {
     names.add(relic.name);
   }
   if (names.isEmpty) return null;
-  return _notice('O altar lhe concede: ${names.join(' e ')}');
+  return _notice(tr.eventNoticeAltarGrants(_and(names)));
 }
 
 Encounter _acolytes(RunState run) => _shadows(run, 3);
@@ -892,15 +909,13 @@ EventFollowUp? _desecrate(RunState run, ChipCard? _) =>
 const int _closeRiftHp = 10;
 
 EventFollowUp? _takeHerGear(RunState run, ChipCard? _) {
-  final pool = Chips.all;
+  final pool = run.cardPool.toList();
   final def = pool[run.random.nextInt(pool.length)];
   run.deck.addAll([ChipCard(def), ChipCard(Chips.whisper)]);
   final relic = run.randomRelic();
   if (relic != null) run.addRelic(relic);
   return _notice(
-    relic == null
-        ? 'Você leva: ${def.name}'
-        : 'Você leva: ${def.name} e ${relic.name}',
+    tr.eventNoticeTake(_and([def.name, if (relic != null) relic.name])),
   );
 }
 
@@ -928,225 +943,235 @@ EventFollowUp? _sendAlert(RunState run, ChipCard? _) {
 abstract final class Events {
   // The first mission: the criminal organization's base.
 
-  static const armory = EventDef(
-    title: 'Arsenal Desprotegido',
-    text: 'Um depósito de armas da organização, com o guarda cochilando.',
+  static final armory = EventDef(
+    id: 'armory',
+    title: () => tr.eventArmoryTitle,
+    text: () => tr.eventArmoryBody,
     options: [
       EventOption(
-        label: 'Saquear o arsenal',
-        cost: '−10 HP (o alarme dispara)',
-        reward: '1 carta de ataque entre 3',
+        label: () => tr.eventArmoryOptLoot,
+        cost: () => tr.eventArmoryOptLootCost,
+        reward: () => tr.eventArmoryOptLootReward,
         apply: _loot,
       ),
       EventOption(
-        label: 'Desmontar uma arma',
-        cost: 'Remove 1 carta',
-        reward: '+40 Créditos',
+        label: () => tr.eventArmoryOptDismantle,
+        cost: () => tr.eventRemoveCard,
+        reward: () => tr.eventGainCredits(40),
         pick: EventPick.deckChip,
         apply: _dismantle,
       ),
-      EventOption(label: 'Sair de fininho', apply: _disconnect),
+      EventOption(label: () => tr.eventArmoryOptSneak, apply: _disconnect),
     ],
   );
 
-  static const informant = EventDef(
-    title: 'Cela do Informante',
-    text: 'Um prisioneiro acena da cela: diz que conhece os segredos da base.',
+  static final informant = EventDef(
+    id: 'informant',
+    title: () => tr.eventInformantTitle,
+    text: () => tr.eventInformantBody,
     options: [
       EventOption(
-        label: 'Libertar o informante',
-        cost: 'Luta contra os guardas, sem carta de recompensa',
-        reward: '1 relíquia entre 2',
+        label: () => tr.eventInformantOptFree,
+        cost: () => tr.eventInformantOptFreeCost,
+        reward: () => tr.eventRelicOf2,
         apply: _freeInformant,
       ),
       EventOption(
-        label: 'Interrogar',
-        reward: 'Melhora 1 carta',
+        label: () => tr.eventInformantOptInterrogate,
+        reward: () => tr.eventUpgradeCard,
         pick: EventPick.upgrade,
         pickable: _upgradeable,
         apply: _upgradePicked,
       ),
-      EventOption(label: 'Ignorar', apply: _disconnect),
+      EventOption(label: () => tr.eventInformantOptIgnore, apply: _disconnect),
     ],
   );
 
-  static const securityTerminal = EventDef(
-    title: 'Terminal de Segurança',
-    text: 'Um terminal da segurança, logado e sem ninguém por perto.',
+  static final securityTerminal = EventDef(
+    id: 'securityTerminal',
+    title: () => tr.eventTerminalTitle,
+    text: () => tr.eventTerminalBody,
     options: [
       EventOption(
-        label: 'Hackear',
-        cost: '50%: o alarme chama uma elite',
-        reward: '50%: +75 Créditos',
+        label: () => tr.eventOptHack,
+        cost: () => tr.eventTerminalOptHackCost,
+        reward: () => tr.eventTerminalOptHackReward,
         apply: _hack,
       ),
       EventOption(
-        label: 'Copiar os arquivos',
-        cost: '−1 de Energia base',
-        reward: '1 relíquia de combate',
+        label: () => tr.eventTerminalOptCopy,
+        cost: () => tr.eventTerminalOptCopyCost,
+        reward: () => tr.eventTerminalOptCopyReward,
         apply: _copyFiles,
       ),
-      EventOption(label: 'Desligar o terminal', apply: _disconnect),
+      EventOption(label: () => tr.eventTerminalOptShutDown, apply: _disconnect),
     ],
   );
 
-  static const vault = EventDef(
-    title: 'Cofre da Organização',
-    text: 'O cofre onde a gangue guarda o dinheiro sujo.',
+  static final vault = EventDef(
+    id: 'vault',
+    title: () => tr.eventVaultTitle,
+    text: () => tr.eventVaultBody,
     options: [
       EventOption(
-        label: 'Arrombar na força',
-        cost: '−15 HP',
-        reward: '+100 Créditos',
+        label: () => tr.eventVaultOptForce,
+        cost: () => tr.eventLoseHp(15),
+        reward: () => tr.eventGainCredits(100),
         apply: _forceVault,
       ),
       EventOption(
-        label: 'Usar um explosivo',
-        cost: 'Gasta 1 Míssil ou Mina do deck',
-        reward: '+150 Créditos',
+        label: () => tr.eventVaultOptBlow,
+        cost: () => tr.eventVaultOptBlowCost,
+        reward: () => tr.eventGainCredits(150),
         pick: EventPick.deckChip,
         pickable: _explosive,
         apply: _blowVault,
       ),
-      EventOption(label: 'Deixar o cofre', apply: _disconnect),
+      EventOption(label: () => tr.eventVaultOptLeave, apply: _disconnect),
     ],
   );
 
-  static const shootingRange = EventDef(
-    title: 'Campo de Tiro',
-    text: 'O campo de tiro onde os capangas treinam. Está vazio agora.',
+  static final shootingRange = EventDef(
+    id: 'shootingRange',
+    title: () => tr.eventRangeTitle,
+    text: () => tr.eventRangeBody,
     options: [
       EventOption(
-        label: 'Treinar a pontaria',
-        cost: '−10 HP',
-        reward: 'Melhora 1 carta de ataque',
+        label: () => tr.eventRangeOptPractice,
+        cost: () => tr.eventLoseHp(10),
+        reward: () => tr.eventRangeOptPracticeReward,
         pick: EventPick.upgrade,
         pickable: _upgradeableAttack,
         apply: _practice,
       ),
       EventOption(
-        label: 'Treino intenso',
-        cost: '−20 HP',
-        reward: 'Melhora 2 cartas de ataque',
+        label: () => tr.eventRangeOptHard,
+        cost: () => tr.eventLoseHp(20),
+        reward: () => tr.eventRangeOptHardReward,
         pick: EventPick.upgrade,
         pickable: _upgradeableAttack,
         apply: _hardPractice,
       ),
-      EventOption(label: 'Só observar', apply: _disconnect),
+      EventOption(label: () => tr.eventRangeOptWatch, apply: _disconnect),
     ],
   );
 
-  static const undercoverAgent = EventDef(
-    title: 'Agente Infiltrado',
-    text: 'Um colega da polícia, disfarçada de capanga, puxa você num canto.',
+  static final undercoverAgent = EventDef(
+    id: 'undercoverAgent',
+    title: () => tr.eventAgentTitle,
+    text: () => tr.eventAgentBody,
     options: [
       EventOption(
-        label: 'Pegar o equipamento dele',
-        reward: '1 relíquia entre 2',
+        label: () => tr.eventAgentOptGear,
+        reward: () => tr.eventRelicOf2,
         apply: _takeGear,
       ),
       EventOption(
-        label: 'Pedir cobertura',
-        reward: 'Recupera 30% do HP e melhora 1 carta',
+        label: () => tr.eventAgentOptCover,
+        reward: () => tr.eventAgentOptCoverReward,
         pick: EventPick.upgrade,
         pickable: _upgradeable,
         apply: _cover,
       ),
       EventOption(
-        label: 'Mandar ele sair dali',
-        reward: '1 carta Rara aleatória',
+        label: () => tr.eventAgentOptSendAway,
+        reward: () => tr.eventAgentOptSendAwayReward,
         apply: _sendAway,
       ),
     ],
   );
 
-  static const clinic = EventDef(
-    title: 'Enfermaria Clandestina',
-    text: 'A enfermaria da organização, com uma câmara médica ainda ligada.',
+  static final clinic = EventDef(
+    id: 'clinic',
+    title: () => tr.eventClinicTitle,
+    text: () => tr.eventClinicBody,
     options: [
       EventOption(
-        label: 'Usar a câmara médica',
-        cost: 'Recebe a carta Bug (efeito colateral)',
-        reward: 'Recupera 30 HP',
+        label: () => tr.eventClinicOptChamber,
+        cost: () => tr.eventClinicOptChamberCost(Chips.bug.name),
+        reward: () => tr.eventHealHp(_clinicHeal),
         apply: _medChamber,
       ),
       EventOption(
-        label: 'Roubar suprimentos',
-        reward: '2 Primeiros Socorros',
+        label: () => tr.eventClinicOptSupplies,
+        reward: () => tr.eventClinicOptSuppliesReward(Chips.recover.name),
         apply: _stealSupplies,
       ),
       EventOption(
-        label: 'Instalar um implante',
-        cost: '−10 de HP máximo',
-        reward: '+1 de Energia base',
+        label: () => tr.eventClinicOptImplant,
+        cost: () => tr.eventLoseMaxHp(_implantMaxHp),
+        reward: () => tr.eventClinicOptImplantReward,
         apply: _implant,
       ),
     ],
   );
 
-  static const hangar = EventDef(
-    title: 'Hangar de Contrabando',
-    text: 'Caixas de contrabando empilhadas ao lado de uma nave de carga.',
+  static final hangar = EventDef(
+    id: 'hangar',
+    title: () => tr.eventHangarTitle,
+    text: () => tr.eventHangarBody,
     options: [
       EventOption(
-        label: 'Abrir uma caixa misteriosa',
-        cost: '60 Créditos',
-        reward: '50%: 1 relíquia; 50%: a carta Bug',
+        label: () => tr.eventHangarOptBox,
+        cost: () => tr.eventCredits(_boxPrice),
+        reward: () => tr.eventHangarOptBoxReward(Chips.bug.name),
         price: _boxPrice,
         apply: _mysteryBox,
       ),
       EventOption(
-        label: 'Trocar mercadoria',
-        cost: '1 carta Comum ou Incomum',
-        reward: '1 carta aleatória de raridade maior',
+        label: () => tr.eventHangarOptTrade,
+        cost: () => tr.eventHangarOptTradeCost,
+        reward: () => tr.eventHangarOptTradeReward,
         pick: EventPick.deckChip,
         pickable: _tradeable,
         apply: _trade,
       ),
-      EventOption(label: 'Sair', apply: _disconnect),
+      EventOption(label: () => tr.eventLeave, apply: _disconnect),
     ],
   );
 
-  static const shredder = EventDef(
-    title: 'Triturador de Evidências',
-    text: 'A gangue tritura aqui tudo o que poderia incriminá-la.',
+  static final shredder = EventDef(
+    id: 'shredder',
+    title: () => tr.eventShredderTitle,
+    text: () => tr.eventShredderBody,
     options: [
       EventOption(
-        label: 'Destruir arquivos',
-        cost: '−8 HP por carta',
-        reward: 'Remove até 2 cartas',
+        label: () => tr.eventShredderOptShred,
+        cost: () => tr.eventShredderOptShredCost(_shredHp),
+        reward: () => tr.eventRemoveUpTo2,
         pick: EventPick.deckChip,
         apply: _shred,
       ),
       EventOption(
-        label: 'Recuperar um documento',
-        reward: '1 carta aleatória de custo 2',
+        label: () => tr.eventShredderOptRecover,
+        reward: () => tr.eventShredderOptRecoverReward,
         apply: _recoverDocument,
       ),
-      EventOption(label: 'Sair', apply: _disconnect),
+      EventOption(label: () => tr.eventLeave, apply: _disconnect),
     ],
   );
 
-  static const messHall = EventDef(
-    title: 'Refeitório dos Capangas',
-    text: 'Os capangas comem distraídos, de costas para a porta.',
+  static final messHall = EventDef(
+    id: 'messHall',
+    title: () => tr.eventMessHallTitle,
+    text: () => tr.eventMessHallBody,
     options: [
       EventOption(
-        label: 'Sabotar a comida',
-        reward: 'Na próxima luta, os inimigos começam atordoados por 2 s',
+        label: () => tr.eventMessHallOptSabotage,
+        reward: () => tr.eventStunNextFight,
         apply: _sabotage,
       ),
       EventOption(
-        label: 'Atacar de surpresa',
-        cost: 'Luta contra uma elite, sem carta de recompensa',
-        reward: '1 relíquia entre 2 + 50 Créditos',
+        label: () => tr.eventMessHallOptAmbush,
+        cost: () => tr.eventMessHallOptAmbushCost,
+        reward: () => tr.eventMessHallOptAmbushReward,
         apply: _ambush,
       ),
-      EventOption(label: 'Sair', apply: _disconnect),
+      EventOption(label: () => tr.eventLeave, apply: _disconnect),
     ],
   );
 
-  static const all = [
+  static final all = [
     armory,
     informant,
     securityTerminal,
@@ -1161,205 +1186,221 @@ abstract final class Events {
 
   // The second mission: the ruins.
 
-  static const mural = EventDef(
-    title: 'Mural dos Ancestrais',
-    text: 'Uma parede inteira gravada com a história da civilização antiga.',
+  static final mural = EventDef(
+    id: 'mural',
+    title: () => tr.eventMuralTitle,
+    text: () => tr.eventMuralBody,
     options: [
       EventOption(
-        label: 'Decifrar',
-        reward: '1 carta de Energia entre 3',
+        label: () => tr.eventMuralOptDecipher,
+        reward: () => tr.eventMuralOptDecipherReward,
         apply: _decipher,
       ),
       EventOption(
-        label: 'Copiar os símbolos',
-        reward: 'Decodificador (ou +60 Créditos)',
+        label: () => tr.eventMuralOptCopy,
+        reward: () =>
+            tr.eventRelicOrCredits(Relics.decoder.name, _symbolsCredits),
         apply: _copySymbols,
       ),
-      EventOption(label: 'Sair', apply: _disconnect),
+      EventOption(label: () => tr.eventLeave, apply: _disconnect),
     ],
   );
 
-  static const altar = EventDef(
-    title: 'Altar da Oferenda',
-    text: 'Um pedestal com a marca de uma mão. A inscrição pede um tributo.',
+  static final altar = EventDef(
+    id: 'altar',
+    title: () => tr.eventAltarTitle,
+    text: () => tr.eventAltarBody,
     options: [
       EventOption(
-        label: 'Oferecer sangue',
-        cost: '−10 de HP máximo',
-        reward: '1 relíquia Rara',
+        label: () => tr.eventAltarOptBlood,
+        cost: () => tr.eventLoseMaxHp(_bloodMaxHp),
+        reward: () => tr.eventRareRelic,
         apply: _offerBlood,
       ),
       EventOption(
-        label: 'Oferecer uma carta',
-        cost: 'Remove 1 carta',
-        reward: 'Melhora outra carta',
+        label: () => tr.eventAltarOptCard,
+        cost: () => tr.eventRemoveCard,
+        reward: () => tr.eventAltarOptCardReward,
         pick: EventPick.deckChip,
         apply: _offerCard,
       ),
-      EventOption(label: 'Sair', apply: _disconnect),
+      EventOption(label: () => tr.eventLeave, apply: _disconnect),
     ],
   );
 
-  static const fountain = EventDef(
-    title: 'Fonte Luminosa',
-    text: 'Um líquido brilhante que os ETs bebem em seus rituais.',
+  static final fountain = EventDef(
+    id: 'fountain',
+    title: () => tr.eventFountainTitle,
+    text: () => tr.eventFountainBody,
     options: [
       EventOption(
-        label: 'Beber',
-        cost: 'Recebe a carta Bug (alucinação)',
-        reward: 'Recupera todo o HP',
+        label: () => tr.eventFountainOptDrink,
+        cost: () => tr.eventFountainOptDrinkCost(Chips.bug.name),
+        reward: () => tr.eventFountainOptDrinkReward,
         apply: _drink,
       ),
       EventOption(
-        label: 'Encher um frasco',
-        reward: '1 carta Consumível Rara',
+        label: () => tr.eventFountainOptFlask,
+        reward: () => tr.eventFountainOptFlaskReward,
         apply: _fillFlask,
       ),
-      EventOption(label: 'Sair', apply: _disconnect),
+      EventOption(label: () => tr.eventLeave, apply: _disconnect),
     ],
   );
 
-  static const scarabNest = EventDef(
-    title: 'Ninho do Escaravelho',
-    text: 'Mecanismos antigos zumbem numa câmara cheia de casulos de metal.',
+  static final scarabNest = EventDef(
+    id: 'scarabNest',
+    title: () => tr.eventNestTitle,
+    text: () => tr.eventNestBody,
     options: [
       EventOption(
-        label: 'Desativar o ninho',
-        cost: 'Luta contra 3 Escaravelhos, sem carta de recompensa',
-        reward: '+100 Créditos',
+        label: () => tr.eventNestOptDisarm,
+        cost: () => tr.eventNestOptDisarmCost,
+        reward: () => tr.eventGainCredits(_nestCredits),
         apply: _disarmNest,
       ),
       EventOption(
-        label: 'Arrancar uma peça',
-        cost: '−15 HP',
-        reward: 'Bobina Supercondutora (ou +60 Créditos)',
+        label: () => tr.eventNestOptGrab,
+        cost: () => tr.eventLoseHp(_grabPartHp),
+        reward: () =>
+            tr.eventRelicOrCredits(Relics.superconductor.name, _symbolsCredits),
         apply: _grabPart,
       ),
-      EventOption(label: 'Sair', apply: _disconnect),
+      EventOption(label: () => tr.eventLeave, apply: _disconnect),
     ],
   );
 
-  static const prisoner = EventDef(
-    title: 'Prisioneiro da Tribo',
-    text: 'Um ET de outra tribo, preso numa jaula de energia, pede ajuda.',
+  static final prisoner = EventDef(
+    id: 'prisoner',
+    title: () => tr.eventPrisonerTitle,
+    text: () => tr.eventPrisonerBody,
     options: [
       EventOption(
-        label: 'Libertar',
-        cost: '−10 HP (a jaula dá choque)',
-        reward: '1 relíquia entre 2',
+        label: () => tr.eventPrisonerOptFree,
+        cost: () => tr.eventPrisonerOptFreeCost(_cageShockHp),
+        reward: () => tr.eventRelicOf2,
         apply: _freePrisoner,
       ),
       EventOption(
-        label: 'Trocar informação',
-        reward: '+60 Créditos',
+        label: () => tr.eventPrisonerOptTrade,
+        reward: () => tr.eventGainCredits(_intelCredits),
         apply: _tradeIntel,
       ),
-      EventOption(label: 'Deixar', apply: _disconnect),
+      EventOption(label: () => tr.eventPrisonerOptLeave, apply: _disconnect),
     ],
   );
 
-  static const stasis = EventDef(
-    title: 'Câmara de Estase',
-    text: 'Uma cápsula antiga, ainda ligada, guarda um equipamento intacto.',
+  static final stasis = EventDef(
+    id: 'stasis',
+    title: () => tr.eventStasisTitle,
+    text: () => tr.eventStasisBody,
     options: [
       EventOption(
-        label: 'Abrir na força',
-        cost: 'Luta contra 2 Sentinelas, sem carta de recompensa',
-        reward: '1 relíquia entre 2',
+        label: () => tr.eventStasisOptForce,
+        cost: () => tr.eventStasisOptForceCost,
+        reward: () => tr.eventRelicOf2,
         apply: _forceStasis,
       ),
       EventOption(
-        label: 'Hackear',
-        cost: '50%: −20 HP',
-        reward: '50%: 1 relíquia',
+        label: () => tr.eventOptHack,
+        cost: () => tr.eventStasisOptHackCost(_stasisShockHp),
+        reward: () => tr.eventStasisOptHackReward,
         apply: _hackStasis,
       ),
-      EventOption(label: 'Sair', apply: _disconnect),
+      EventOption(label: () => tr.eventLeave, apply: _disconnect),
     ],
   );
 
-  static const harvestFeast = EventDef(
-    title: 'Festa da Colheita',
-    text: 'A tribo dança em volta de uma fogueira, distraída com o ritual.',
+  static final harvestFeast = EventDef(
+    id: 'harvestFeast',
+    title: () => tr.eventFeastTitle,
+    text: () => tr.eventFeastBody,
     options: [
       EventOption(
-        label: 'Saquear',
-        reward: '+40 Créditos e 1 carta Comum entre 3',
+        label: () => tr.eventFeastOptLoot,
+        reward: () => tr.eventFeastOptLootReward(_feastCredits),
         apply: _lootFeast,
       ),
       EventOption(
-        label: 'Juntar-se à dança',
-        reward: 'Recupera 30% do HP; +1 de Energia na próxima luta',
+        label: () => tr.eventFeastOptDance,
+        reward: () => tr.eventFeastOptDanceReward(danceEnergy),
         apply: _dance,
       ),
       EventOption(
-        label: 'Sabotar',
-        reward: 'Na próxima luta, os inimigos começam atordoados por 2 s',
+        label: () => tr.eventFeastOptSabotage,
+        reward: () => tr.eventStunNextFight,
         apply: _sabotage,
       ),
     ],
   );
 
-  static const forge = EventDef(
-    title: 'Forja Ancestral',
-    text: 'Uma bigorna de plasma que ainda funciona depois de milênios.',
+  static final forge = EventDef(
+    id: 'forge',
+    title: () => tr.eventForgeTitle,
+    text: () => tr.eventForgeBody,
     options: [
       EventOption(
-        label: 'Forjar',
-        cost: '−10 HP',
-        reward: 'Melhora 2 cartas',
+        label: () => tr.eventForgeOptForge,
+        cost: () => tr.eventLoseHp(_forgeHp),
+        reward: () => tr.eventForgeOptForgeReward,
         pick: EventPick.upgrade,
         pickable: _upgradeable,
         apply: _forge,
       ),
       EventOption(
-        label: 'Fundir',
-        cost: 'Remove até 2 cartas de Projétil',
-        reward: '1 carta Corpo-a-corpo Incomum',
+        label: () => tr.eventForgeOptSmelt,
+        cost: () => tr.eventForgeOptSmeltCost,
+        reward: () => tr.eventForgeOptSmeltReward,
         pick: EventPick.deckChip,
         pickable: _projectile,
         apply: _smelt,
       ),
-      EventOption(label: 'Sair', apply: _disconnect),
+      EventOption(label: () => tr.eventLeave, apply: _disconnect),
     ],
   );
 
-  static const oracle = EventDef(
-    title: 'Oráculo do Totem',
-    text: 'Um totem fala com voz metálica. Os ETs acham que é um deus.',
+  static final oracle = EventDef(
+    id: 'oracle',
+    title: () => tr.eventOracleTitle,
+    text: () => tr.eventOracleBody,
     options: [
       EventOption(
-        label: 'Perguntar sobre o futuro',
-        reward: '1 carta entre 3',
+        label: () => tr.eventOracleOptAsk,
+        reward: () => tr.eventOracleOptAskReward,
         apply: _askOracle,
       ),
       EventOption(
-        label: 'Destruir o totem',
-        cost: 'Luta contra os guardiões, sem carta de recompensa',
-        reward: '1 relíquia entre 2',
+        label: () => tr.eventOracleOptDestroy,
+        cost: () => tr.eventOracleOptDestroyCost,
+        reward: () => tr.eventRelicOf2,
         apply: _destroyTotem,
       ),
-      EventOption(label: 'Ajoelhar', reward: '+5 de HP máximo', apply: _kneel),
+      EventOption(
+        label: () => tr.eventOracleOptKneel,
+        reward: () => tr.eventGainMaxHp(_kneelMaxHp),
+        apply: _kneel,
+      ),
     ],
   );
 
-  static const brokenBridge = EventDef(
-    title: 'Ponte Quebrada',
-    text: 'Uma passarela sobre o abismo, com painéis soltos e instáveis.',
+  static final brokenBridge = EventDef(
+    id: 'brokenBridge',
+    title: () => tr.eventBridgeTitle,
+    text: () => tr.eventBridgeBody,
     options: [
       EventOption(
-        label: 'Pular',
-        cost: '30%: cai e perde 25 HP',
-        reward: '70%: +50 Créditos e 1 carta',
+        label: () => tr.eventBridgeOptJump,
+        cost: () => tr.eventBridgeOptJumpCost(_fallHp),
+        reward: () => tr.eventBridgeOptJumpReward(_jumpCredits),
         apply: _jump,
       ),
       EventOption(
-        label: 'Construir com cartas',
-        reward: 'Remove até 2 cartas',
+        label: () => tr.eventBridgeOptBuild,
+        reward: () => tr.eventRemoveUpTo2,
         pick: EventPick.deckChip,
         apply: _buildBridge,
       ),
-      EventOption(label: 'Voltar', apply: _disconnect),
+      EventOption(label: () => tr.commonBack, apply: _disconnect),
     ],
   );
 
@@ -1372,233 +1413,233 @@ abstract final class Events {
 
   // The third mission: the abyss.
 
-  static const archive = EventDef(
-    title: 'Arquivo dos Últimos Dias',
-    text:
-        'Telas holográficas tocam a última transmissão da civilização: '
-        'gritos, e uma forma que nenhuma câmera consegue focar.',
+  static final archive = EventDef(
+    id: 'archive',
+    title: () => tr.eventArchiveTitle,
+    text: () => tr.eventArchiveBody,
     options: [
       EventOption(
-        label: 'Assistir até o fim',
-        cost: '−$_archiveMaxHp de HP máximo',
-        reward: '1 carta Rara entre 3',
+        label: () => tr.eventArchiveOptWatch,
+        cost: () => tr.eventLoseMaxHp(_archiveMaxHp),
+        reward: () => tr.eventRareCardOf3,
         apply: _watchArchive,
       ),
       EventOption(
-        label: 'Copiar os dados',
-        cost: 'Recebe a carta Bug',
-        reward: '+$_archiveCredits Créditos',
+        label: () => tr.eventArchiveOptCopy,
+        cost: () => tr.eventGetCard(Chips.bug.name),
+        reward: () => tr.eventGainCredits(_archiveCredits),
         apply: _copyArchive,
       ),
-      EventOption(label: 'Desligar', apply: _disconnect),
+      EventOption(label: () => tr.eventArchiveOptOff, apply: _disconnect),
     ],
   );
 
-  static const fled = EventDef(
-    title: 'Os Que Fugiram',
-    text:
-        'Centenas de ETs petrificados no meio da corrida, todos olhando '
-        'para o mesmo ponto atrás de você.',
+  static final fled = EventDef(
+    id: 'fled',
+    title: () => tr.eventFledTitle,
+    text: () => tr.eventFledBody,
     options: [
       EventOption(
-        label: 'Revistar os corpos',
-        cost: '50%: luta contra os Ecos, sem carta de recompensa',
-        reward: '1 relíquia',
+        label: () => tr.eventFledOptSearch,
+        cost: () => tr.eventFledOptSearchCost,
+        reward: () => tr.eventFledOptSearchReward,
         apply: _searchBodies,
       ),
       EventOption(
-        label: 'Seguir o olhar deles',
-        cost: 'Recebe 1 Sussurro',
-        reward: '1 carta Rara entre 3',
+        label: () => tr.eventFledOptFollow,
+        cost: () => tr.eventGetOneCard(Chips.whisper.name),
+        reward: () => tr.eventRareCardOf3,
         apply: _followGaze,
       ),
-      EventOption(label: 'Sair', apply: _disconnect),
+      EventOption(label: () => tr.eventLeave, apply: _disconnect),
     ],
   );
 
-  static const sleeper = EventDef(
-    title: 'Câmara do Sono Eterno',
-    text:
-        'Algo dorme, preso por correntes do tamanho de prédios. As '
-        'correntes estão rachadas.',
+  static final sleeper = EventDef(
+    id: 'sleeper',
+    title: () => tr.eventSleeperTitle,
+    text: () => tr.eventSleeperBody,
     options: [
       EventOption(
-        label: 'Reforçar as correntes',
-        cost: 'Remove 2 cartas',
-        reward: 'O boss do ato começa com −15% de HP',
+        label: () => tr.eventSleeperOptChains,
+        cost: () => tr.eventSleeperOptChainsCost,
+        reward: () =>
+            tr.eventSleeperOptChainsReward((chainsBossCut * 100).round()),
         pick: EventPick.deckChip,
         pickable: _notCurse,
         apply: _reinforceChains,
       ),
       EventOption(
-        label: 'Roubar um elo',
-        reward: 'Elo do Abismo (ou +$_linkCredits Créditos)',
+        label: () => tr.eventSleeperOptLink,
+        reward: () =>
+            tr.eventRelicOrCredits(Relics.abyssLink.name, _linkCredits),
         apply: _stealLink,
       ),
-      EventOption(label: 'Sair na ponta dos pés', apply: _disconnect),
+      EventOption(label: () => tr.eventSleeperOptTiptoe, apply: _disconnect),
     ],
   );
 
-  static const whisperDark = EventDef(
-    title: 'Sussurro na Escuridão',
-    text:
-        'Uma voz sem boca promete poder. Ela sabe seu nome e o número do '
-        'seu distintivo.',
+  static final whisperDark = EventDef(
+    id: 'whisperDark',
+    title: () => tr.eventWhisperTitle,
+    text: () => tr.eventWhisperBody,
     options: [
       EventOption(
-        label: 'Aceitar o pacto',
-        cost: 'Recebe 2 Sussurros',
-        reward: 'Melhora todas as cartas de uma família',
+        label: () => tr.eventWhisperOptPact,
+        cost: () => tr.eventWhisperOptPactCost,
+        reward: () => tr.eventWhisperOptPactReward,
         apply: _acceptPact,
       ),
       EventOption(
-        label: 'Responder com voz de prisão',
-        cost: 'Luta contra um elite, sem a recompensa de sempre',
-        reward: '1 relíquia Rara',
+        label: () => tr.eventWhisperOptAnswer,
+        cost: () => tr.eventWhisperOptAnswerCost,
+        reward: () => tr.eventRareRelic,
         apply: _answerBack,
       ),
       EventOption(
-        label: 'Tapar os ouvidos',
-        cost: '−$_earsHp HP',
+        label: () => tr.eventWhisperOptEars,
+        cost: () => tr.eventLoseHp(_earsHp),
         apply: _coverEars,
       ),
     ],
   );
 
-  static const library = EventDef(
-    title: 'Biblioteca Viva',
-    text: 'Livros de carne e metal que se reescrevem enquanto você lê.',
+  static final library = EventDef(
+    id: 'library',
+    title: () => tr.eventLibraryTitle,
+    text: () => tr.eventLibraryBody,
     options: [
       EventOption(
-        label: 'Ler um livro',
-        reward: 'Uma carta vira outra da mesma raridade, já melhorada',
+        label: () => tr.eventLibraryOptRead,
+        reward: () => tr.eventLibraryOptReadReward,
         pick: EventPick.deckChip,
         pickable: _rewritable,
         apply: _readBook,
       ),
       EventOption(
-        label: 'Queimar a biblioteca',
-        cost: '−$_burnLibraryHp HP',
-        reward: 'Remove todas as cartas Bug e Sussurro',
+        label: () => tr.eventLibraryOptBurn,
+        cost: () => tr.eventLoseHp(_burnLibraryHp),
+        reward: () =>
+            tr.eventLibraryOptBurnReward(Chips.bug.name, Chips.whisper.name),
         apply: _burnLibrary,
       ),
-      EventOption(label: 'Sair', apply: _disconnect),
+      EventOption(label: () => tr.eventLeave, apply: _disconnect),
     ],
   );
 
-  static const mirror = EventDef(
-    title: 'Espelho Errado',
-    text:
-        'Seu reflexo se move meio segundo atrasado. Depois, meio segundo '
-        'adiantado.',
+  static final mirror = EventDef(
+    id: 'mirror',
+    title: () => tr.eventMirrorTitle,
+    text: () => tr.eventMirrorBody,
     options: [
       EventOption(
-        label: 'Tocar o espelho',
-        reward: 'Duplica 1 carta',
+        label: () => tr.eventMirrorOptTouch,
+        reward: () => tr.eventMirrorOptTouchReward,
         pick: EventPick.deckChip,
         pickable: _notCurse,
         apply: _touchMirror,
       ),
       EventOption(
-        label: 'Quebrar o espelho',
-        cost: 'Luta contra o seu Reflexo, sem a recompensa de sempre',
-        reward: '2 cartas Incomuns',
+        label: () => tr.eventMirrorOptBreak,
+        cost: () => tr.eventMirrorOptBreakCost,
+        reward: () => tr.eventMirrorOptBreakReward,
         apply: _breakMirror,
       ),
-      EventOption(label: 'Virar de costas', apply: _disconnect),
+      EventOption(label: () => tr.eventMirrorOptTurn, apply: _disconnect),
     ],
   );
 
-  static const survivor = EventDef(
-    title: 'Último Sobrevivente',
-    text: 'Um ET velhíssimo, meio fundido à parede, ainda vivo e lúcido.',
+  static final survivor = EventDef(
+    id: 'survivor',
+    title: () => tr.eventSurvivorTitle,
+    text: () => tr.eventSurvivorBody,
     options: [
       EventOption(
-        label: 'Ouvir a história',
-        reward: 'Recupera 50% do HP; +1 de Energia nas próximas 2 lutas',
+        label: () => tr.eventSurvivorOptStory,
+        reward: () => tr.eventSurvivorOptStoryReward(storyBattles),
         apply: _hearStory,
       ),
       EventOption(
-        label: 'Dar um fim misericordioso',
-        reward: 'Bênção do Último',
+        label: () => tr.eventSurvivorOptMercy,
+        reward: () => Relics.lastBlessing.name,
         apply: _mercy,
       ),
-      EventOption(label: 'Sair', apply: _disconnect),
+      EventOption(label: () => tr.eventLeave, apply: _disconnect),
     ],
   );
 
-  static const namelessAltar = EventDef(
-    title: 'Altar do Inominável',
-    text:
-        'Um altar sem inscrição alguma. Todas as outras salas apontam para '
-        'cá.',
+  static final namelessAltar = EventDef(
+    id: 'namelessAltar',
+    title: () => tr.eventNamelessTitle,
+    text: () => tr.eventNamelessBody,
     options: [
       EventOption(
-        label: 'Oferecer HP máximo',
-        cost: '−$_namelessMaxHp de HP máximo',
-        reward: '1 relíquia de boss entre 3',
+        label: () => tr.eventNamelessOptMaxHp,
+        cost: () => tr.eventLoseMaxHp(_namelessMaxHp),
+        reward: () => tr.eventNamelessOptMaxHpReward,
         apply: _offerMaxHp,
       ),
       EventOption(
-        label: 'Oferecer o distintivo',
-        cost: 'Perde todos os Créditos',
-        reward: '2 relíquias Raras',
+        label: () => tr.eventNamelessOptBadge,
+        cost: () => tr.eventNamelessOptBadgeCost,
+        reward: () => tr.eventNamelessOptBadgeReward,
         apply: _offerBadge,
       ),
       EventOption(
-        label: 'Profanar',
-        cost: 'Luta contra os Acólitos, sem carta de recompensa',
-        reward: '1 relíquia Rara',
+        label: () => tr.eventNamelessOptDesecrate,
+        cost: () => tr.eventNamelessOptDesecrateCost,
+        reward: () => tr.eventRareRelic,
         apply: _desecrate,
       ),
     ],
   );
 
-  static const rift = EventDef(
-    title: 'Fenda no Real',
-    text:
-        'Uma rachadura no ar. Do outro lado, a mesma sala, com outra '
-        'versão de você já morta.',
+  static final rift = EventDef(
+    id: 'rift',
+    title: () => tr.eventRiftTitle,
+    text: () => tr.eventRiftBody,
     options: [
       EventOption(
-        label: 'Pegar o equipamento dela',
-        cost: 'Recebe 1 Sussurro',
-        reward: '1 carta e 1 relíquia aleatórias',
+        label: () => tr.eventRiftOptGear,
+        cost: () => tr.eventGetOneCard(Chips.whisper.name),
+        reward: () => tr.eventRiftOptGearReward,
         apply: _takeHerGear,
       ),
       EventOption(
-        label: 'Fechar a fenda',
-        cost: '−$_closeRiftHp HP',
-        reward: 'Melhora 1 carta',
+        label: () => tr.eventRiftOptClose,
+        cost: () => tr.eventLoseHp(_closeRiftHp),
+        reward: () => tr.eventUpgradeCard,
         pick: EventPick.upgrade,
         pickable: _upgradeable,
         apply: _closeRift,
       ),
-      EventOption(label: 'Sair', apply: _disconnect),
+      EventOption(label: () => tr.eventLeave, apply: _disconnect),
     ],
   );
 
-  static const transmission = EventDef(
-    title: 'Transmissão para a Base',
-    text:
-        'Um terminal de comunicação ainda funciona. Dá pra pedir reforço, '
-        'ou avisar a galáxia.',
+  static final transmission = EventDef(
+    id: 'transmission',
+    title: () => tr.eventTransmissionTitle,
+    text: () => tr.eventTransmissionBody,
     options: [
       EventOption(
-        label: 'Pedir suprimento',
-        reward: '+$_supplyCredits Créditos; 1 item de graça na próxima loja',
+        label: () => tr.eventTransmissionOptSupplies,
+        reward: () => tr.eventTransmissionOptSuppliesReward(_supplyCredits),
         apply: _askSupplies,
       ),
       EventOption(
-        label: 'Mandar o alerta',
-        reward: 'Começa a luta contra o boss do ato com Escudo de Energia',
+        label: () => tr.eventTransmissionOptAlert,
+        reward: () => tr.eventTransmissionOptAlertReward,
         apply: _sendAlert,
       ),
-      EventOption(label: 'Não arriscar', apply: _disconnect),
+      EventOption(
+        label: () => tr.eventTransmissionOptNoRisk,
+        apply: _disconnect,
+      ),
     ],
   );
 
-  static const abyss = [
+  static final abyss = [
     archive,
     fled,
     sleeper,
@@ -1611,7 +1652,7 @@ abstract final class Events {
     transmission,
   ];
 
-  static const ruins = [
+  static final ruins = [
     mural,
     altar,
     fountain,

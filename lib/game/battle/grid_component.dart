@@ -3,7 +3,6 @@ import 'dart:ui';
 import 'package:flame/components.dart';
 
 import '../../domain/battle/battle_state.dart';
-import '../../domain/chips/chip_library.dart';
 import '../../domain/grid.dart';
 import '../../ui/theme.dart';
 import '../sprites.dart';

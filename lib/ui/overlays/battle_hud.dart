@@ -3,9 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../domain/battle/battle_state.dart';
+import '../../domain/chips/chip_library.dart';
+import '../../domain/run/relics.dart';
 import '../../game/battle/battle_world.dart';
 import '../../game/star_cop_game.dart';
 import '../../game/sprites.dart';
+import '../../l10n/l10n.dart';
 import '../feedback.dart';
 import '../theme.dart';
 import '../widgets/chip_card_view.dart';
@@ -66,7 +69,7 @@ class BattleHud extends StatelessWidget {
             child: IgnorePointer(
               child: battle.waitingForPlayer
                   ? Text(
-                      'AGUARDANDO · mova ou use uma carta',
+                      context.l10n.hudWaiting,
                       textAlign: TextAlign.center,
                       style: GbText.small.copyWith(color: Pico.yellow),
                     )
@@ -272,27 +275,32 @@ class _PlayerStatusState extends State<_PlayerStatus> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  Text(
-                    'HP ',
-                    style: GbText.small.copyWith(color: Pico.lightGray),
-                  ),
-                  Transform.translate(
-                    // Shakes a pixel every other tick while hurt.
-                    offset: Offset(hurt && player.hurtTicks.isOdd ? 1 : 0, 0),
-                    child: Text(
-                      '${player.hp}',
-                      style: GbText.title.copyWith(color: hpColor),
+              // Scales down when 3-digit HP (e.g. 100/100) doesn't fit.
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Text(
+                      'HP ',
+                      style: GbText.small.copyWith(color: Pico.lightGray),
                     ),
-                  ),
-                  Text(
-                    '/${player.maxHp}',
-                    style: GbText.small.copyWith(color: Pico.lightGray),
-                  ),
-                ],
+                    Transform.translate(
+                      // Shakes a pixel every other tick while hurt.
+                      offset: Offset(hurt && player.hurtTicks.isOdd ? 1 : 0, 0),
+                      child: Text(
+                        '${player.hp}',
+                        style: GbText.title.copyWith(color: hpColor),
+                      ),
+                    ),
+                    Text(
+                      '/${player.maxHp}',
+                      style: GbText.small.copyWith(color: Pico.lightGray),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 1),
               FittedBox(
@@ -304,7 +312,7 @@ class _PlayerStatusState extends State<_PlayerStatus> {
               Row(
                 children: [
                   Text(
-                    'CARGA',
+                    context.l10n.hudGauge,
                     style: GbText.small.copyWith(
                       color: battle.gaugeFull ? Pico.yellow : Pico.lightGray,
                     ),
@@ -364,6 +372,7 @@ class _Piles extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final deck = battle.deck;
     final reshuffles =
         deck.drawPile.length < handSize && deck.discardPile.isNotEmpty;
@@ -385,11 +394,11 @@ class _Piles extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          row('COMPRA', deck.drawPile.length),
-          row('DESCARTE', deck.discardPile.length),
+          row(l10n.deckTabDraw.toUpperCase(), deck.drawPile.length),
+          row(l10n.deckTabDiscard.toUpperCase(), deck.discardPile.length),
           if (reshuffles)
             Text(
-              'Embaralha na próxima mão',
+              l10n.hudReshuffle,
               style: GbText.small.copyWith(color: Pico.yellow),
             ),
         ],
@@ -462,13 +471,15 @@ class _Info extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Text(
       [
         if (battle.damageBonus > 0) '+${battle.damageBonus}',
         if (battle.chainCount > 0)
-          'Corrente ${battle.chainFamily!.label} x${battle.chainCount}',
-        if (battle.chainSurge) 'Sobrecarga',
-        if (battle.overclocked) 'Overclock',
+          l10n.hudChain(battle.chainFamily!.label, battle.chainCount),
+        // Named after the cards that cause them.
+        if (battle.chainSurge) Chips.overcharge.name,
+        if (battle.overclocked) Chips.overclock.name,
       ].join(' · '),
       textAlign: TextAlign.center,
       style: GbText.small.copyWith(color: Pico.lightGray),
@@ -509,7 +520,7 @@ class _Hand extends StatelessWidget {
         padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(border: Border.all(color: Pico.yellow)),
         child: Text(
-          'MÃO VAZIA\nnova mão quando a CARGA encher',
+          context.l10n.hudEmptyHand,
           textAlign: TextAlign.center,
           style: GbText.small.copyWith(color: Pico.yellow),
         ),
@@ -612,11 +623,8 @@ class _PeekPopup extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('Pasta Ordenada', style: GbText.body),
-              const Text(
-                'Toque numa carta para mandá-la ao fundo do deck',
-                style: GbText.small,
-              ),
+              Text(Relics.sortedFolder.name, style: GbText.body),
+              Text(context.l10n.hudPeekHint, style: GbText.small),
               const SizedBox(height: 3),
               Row(
                 mainAxisSize: MainAxisSize.min,
@@ -638,7 +646,7 @@ class _PeekPopup extends StatelessWidget {
               const SizedBox(height: 3),
               TextButton(
                 onPressed: withTap(() => _close(battle.dismissPeek)),
-                child: const Text('Manter ordem'),
+                child: Text(context.l10n.hudKeepOrder),
               ),
             ],
           ),

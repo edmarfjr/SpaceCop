@@ -2,12 +2,14 @@ import 'dart:ui';
 
 import 'package:starcop/ui/theme.dart';
 
+import '../../l10n/l10n.dart';
 import '../battle/battle_state.dart' show ObstacleKind, Status;
 import '../battle/enemies.dart' show EnemyKind;
 import '../battle/panels.dart';
 import '../element.dart';
 import '../grid.dart';
 import '../rarity.dart';
+import 'chip_library.dart' show chipDescription, chipName;
 
 export '../rarity.dart' show Rarity;
 
@@ -28,13 +30,13 @@ enum ChipFamily {
 
   /// Name shown in game.
   String get label => switch (this) {
-    ChipFamily.projectile => 'Projétil',
-    ChipFamily.explosive => 'Explosivo',
-    ChipFamily.energy => 'Energia',
-    ChipFamily.melee => 'Corpo-a-corpo',
-    ChipFamily.equipment => 'Equipamento',
-    ChipFamily.consumable => 'Consumível',
-    ChipFamily.tactical => 'Tático',
+    ChipFamily.projectile => tr.familyProjectile,
+    ChipFamily.explosive => tr.familyExplosive,
+    ChipFamily.energy => tr.familyEnergy,
+    ChipFamily.melee => tr.familyMelee,
+    ChipFamily.equipment => tr.familyEquipment,
+    ChipFamily.consumable => tr.familyConsumable,
+    ChipFamily.tactical => tr.familyTactical,
   };
 
   /// Builds and keeps chains.
@@ -670,8 +672,6 @@ bool isExplosion(ChipFamily? family, ChipFx fx) =>
 class ChipDef {
   const ChipDef({
     required this.id,
-    required this.name,
-    required this.description,
     required this.cost,
     required this.family,
     required this.type,
@@ -687,8 +687,21 @@ class ChipDef {
   });
 
   final String id;
-  final String name;
-  final String description;
+
+  /// Name shown in game, with a "+" when [upgraded].
+  String get name => upgraded ? '${chipName(id)}+' : chipName(id);
+
+  /// Same in every language, for saved stats such as the run's card uses:
+  /// the id, with a "+" when [upgraded]. [nameOfUsageKey] shows it.
+  String get usageKey => upgraded ? '$id+' : id;
+
+  /// The name shown for a [usageKey].
+  static String nameOfUsageKey(String key) => key.endsWith('+')
+      ? '${chipName(key.substring(0, key.length - 1))}+'
+      : chipName(key);
+
+  /// What the card does, as shown in game.
+  String get description => chipDescription(id, upgraded: upgraded);
 
   /// Energy spent to use the chip in battle (0 to 3).
   final int cost;

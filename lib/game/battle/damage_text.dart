@@ -4,6 +4,7 @@ import 'package:flame/components.dart';
 import 'package:flutter/painting.dart';
 
 import '../../domain/chips/battle_chip.dart';
+import '../../l10n/l10n.dart';
 import '../../ui/theme.dart';
 
 /// A short text rising from a unit and fading out: the damage of one hit,
@@ -92,8 +93,8 @@ abstract final class GainText {
 
   /// The Energy a card's [effect] gives, as shown; null if it gives none.
   static String? energyOf(ChipEffect effect) => switch (effect) {
-    EnergyBurstEffect(:final amount) => '+$amount En.',
-    EnergyMaxEffect(:final amount) => '+$amount En. Max',
+    EnergyBurstEffect(:final amount) => tr.fxEnergy(amount),
+    EnergyMaxEffect(:final amount) => tr.fxEnergyMax(amount),
     _ => null,
   };
 }

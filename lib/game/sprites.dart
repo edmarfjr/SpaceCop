@@ -25,6 +25,14 @@ abstract final class SpriteFiles {
 
   static const _fallback = 'actors/inimigos_canhaoMovel.png';
 
+  /// Gun tips set by hand, in the attack frame's art pixels, for art where
+  /// the leftmost pixel is not the gun (see
+  /// `GameSprites._findEnemyGunTip`): the Sentinela's base sticks out
+  /// further than its barrel.
+  static final enemyGunTips = <String, Vector2>{
+    'actors/inimigos_turret.png': Vector2(5, 6),
+  };
+
   /// Frames side by side, square: idle (also moving), attack. The older art
   /// is 16x16, the capangas, Colosso and Maestro 24x24 (the capanga strips
   /// have 6 empty frames after those two), the Etéreos 32x32, the tank
@@ -486,39 +494,39 @@ abstract final class SpriteFiles {
     Relics.combatVisor.id: 'relics/visorTatico.png',
   };
 
-  /// Event art, 80x80, by event title. Events without one show a
+  /// Event art, 80x80, by event id. Events without one show a
   /// placeholder.
   static final events = <String, String>{
-    Events.armory.title: 'events/arsenalDesprotegido.png',
-    Events.informant.title: 'events/celaInformante.png',
-    Events.securityTerminal.title: 'events/terminalSeguranca.png',
-    Events.vault.title: 'events/cofre.png',
-    Events.shootingRange.title: 'events/campoTiro.png',
-    Events.undercoverAgent.title: 'events/agenteInfiltrado.png',
-    Events.clinic.title: 'events/enfermaria.png',
-    Events.hangar.title: 'events/contrabando.png',
-    Events.shredder.title: 'events/trituradorEvidencias.png',
-    Events.messHall.title: 'events/refeitorio.png',
-    Events.mural.title: 'events/muralAncestrais.png',
-    Events.altar.title: 'events/altarOferenda.png',
-    Events.fountain.title: 'events/fonteLuminosa.png',
-    Events.scarabNest.title: 'events/ninhoEscaravelho.png',
-    Events.prisoner.title: 'events/prisioneiroTribo.png',
-    Events.stasis.title: 'events/camaraEstase.png',
-    Events.harvestFeast.title: 'events/festaColheita.png',
-    Events.brokenBridge.title: 'events/ponteQuebrada.png',
-    Events.forge.title: 'events/forja.png',
-    Events.oracle.title: 'events/oraculoTotem.png',
-    Events.archive.title: 'events/arquivoUltimosDias.png',
-    Events.sleeper.title: 'events/camaraSono.png',
-    Events.whisperDark.title: 'events/sussuroEscuridao.png',
-    Events.library.title: 'events/biblioteca.png',
-    Events.mirror.title: 'events/espelhoErrado.png',
-    Events.namelessAltar.title: 'events/altarInominavel.png',
-    Events.survivor.title: 'events/ultimoSobrevivente.png',
-    Events.fled.title: 'events/fugiram.png',
-    Events.rift.title: 'events/fendaReal.png',
-    Events.transmission.title: 'events/transmissao.png',
+    Events.armory.id: 'events/arsenalDesprotegido.png',
+    Events.informant.id: 'events/celaInformante.png',
+    Events.securityTerminal.id: 'events/terminalSeguranca.png',
+    Events.vault.id: 'events/cofre.png',
+    Events.shootingRange.id: 'events/campoTiro.png',
+    Events.undercoverAgent.id: 'events/agenteInfiltrado.png',
+    Events.clinic.id: 'events/enfermaria.png',
+    Events.hangar.id: 'events/contrabando.png',
+    Events.shredder.id: 'events/trituradorEvidencias.png',
+    Events.messHall.id: 'events/refeitorio.png',
+    Events.mural.id: 'events/muralAncestrais.png',
+    Events.altar.id: 'events/altarOferenda.png',
+    Events.fountain.id: 'events/fonteLuminosa.png',
+    Events.scarabNest.id: 'events/ninhoEscaravelho.png',
+    Events.prisoner.id: 'events/prisioneiroTribo.png',
+    Events.stasis.id: 'events/camaraEstase.png',
+    Events.harvestFeast.id: 'events/festaColheita.png',
+    Events.brokenBridge.id: 'events/ponteQuebrada.png',
+    Events.forge.id: 'events/forja.png',
+    Events.oracle.id: 'events/oraculoTotem.png',
+    Events.archive.id: 'events/arquivoUltimosDias.png',
+    Events.sleeper.id: 'events/camaraSono.png',
+    Events.whisperDark.id: 'events/sussuroEscuridao.png',
+    Events.library.id: 'events/biblioteca.png',
+    Events.mirror.id: 'events/espelhoErrado.png',
+    Events.namelessAltar.id: 'events/altarInominavel.png',
+    Events.survivor.id: 'events/ultimoSobrevivente.png',
+    Events.fled.id: 'events/fugiram.png',
+    Events.rift.id: 'events/fendaReal.png',
+    Events.transmission.id: 'events/transmissao.png',
   };
 
   static const nodes = <NodeType, String>{
@@ -598,8 +606,32 @@ class GameSprites {
     final tips = <String, Vector2>{
       for (final path in SpriteFiles.guns.values)
         path: ?await _findBarrelTip(loaded[path]!),
+      for (final path in SpriteFiles.enemies.values.toSet())
+        path: ?(SpriteFiles.enemyGunTips[path] ??
+            await _findEnemyGunTip(loaded[path]!)),
     };
     return GameSprites._(loaded, tips);
+  }
+
+  /// The leftmost column of an enemy's attack frame (the second one, if
+  /// the strip has it), on the middle of the opaque rows there: enemies
+  /// face left, so that is the tip of what they shoot with. Read from the
+  /// art, like [_findBarrelTip]. Null for an empty frame.
+  static Future<Vector2?> _findEnemyGunTip(Image image) async {
+    final data = await image.toByteData();
+    if (data == null) return null;
+    final size = image.height;
+    final left = image.width >= 2 * size ? size : 0;
+    for (var x = 0; x < size; x++) {
+      final rows = [
+        for (var y = 0; y < size; y++)
+          if (data.getUint8((y * image.width + left + x) * 4 + 3) > 0) y,
+      ];
+      if (rows.isNotEmpty) {
+        return Vector2(x.toDouble(), ((rows.first + rows.last) ~/ 2).toDouble());
+      }
+    }
+    return null;
   }
 
   /// The pixel just past the gun's rightmost column, on the middle of the
@@ -838,6 +870,11 @@ class GameSprites {
   /// card holds no gun.
   Vector2? barrelTip(ChipDef def) => _barrelTips[SpriteFiles.guns[def.id]];
 
+  /// Where [def] fires its shots from, in its frame's art pixels: the left
+  /// edge of its gun's tip (see [_findEnemyGunTip]).
+  Vector2? enemyGunTip(EnemyDef def) =>
+      _barrelTips[SpriteFiles.enemies[def] ?? SpriteFiles._fallback];
+
   Sprite panel(PanelState state) => _file(SpriteFiles.panels[state]!);
 
   Sprite panelFrame(Team side) => _file(SpriteFiles.panelFrames[side]!);
@@ -847,7 +884,7 @@ class GameSprites {
   Sprite relic(RelicDef relic) =>
       _file(SpriteFiles.relics[relic.id] ?? SpriteFiles.relicPlaceholder);
 
-  Sprite? event(EventDef event) => switch (SpriteFiles.events[event.title]) {
+  Sprite? event(EventDef event) => switch (SpriteFiles.events[event.id]) {
     final path? => _file(path),
     null => null,
   };

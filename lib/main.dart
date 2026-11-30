@@ -4,8 +4,10 @@ import 'package:flutter/services.dart';
 
 import 'game/audio.dart';
 import 'game/bestiary_progress.dart';
+import 'game/career_progress.dart';
 import 'game/settings.dart';
 import 'game/star_cop_game.dart';
+import 'l10n/l10n.dart';
 import 'ui/overlays/battle_hud.dart';
 import 'ui/overlays/compendium.dart';
 import 'ui/overlays/manual.dart';
@@ -27,6 +29,7 @@ Future<void> main() async {
   await GameAudio.instance.init();
   await GameSettings.instance.init();
   await BestiaryProgress.instance.init();
+  await CareerProgress.instance.init();
   runApp(const StarCopApp());
 }
 
@@ -42,8 +45,17 @@ class _StarCopAppState extends State<StarCopApp> {
   final _game = StarCopGame();
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: GameSettings.instance.language,
+    builder: (context, language, _) => _app(language.locale),
+  );
+
+  Widget _app(Locale locale) => MaterialApp(
     debugShowCheckedModeBanner: false,
+    locale: locale,
+    supportedLocales: L10n.supportedLocales,
+    localizationsDelegates: L10n.delegates,
+    onGenerateTitle: (context) => context.l10n.appTitle,
     theme: ThemeData(brightness: Brightness.dark, fontFamily: pixelFont),
     home: Scaffold(
       backgroundColor: Colors.black,

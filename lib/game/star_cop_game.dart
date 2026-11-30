@@ -10,13 +10,17 @@ import '../domain/battle/enemies.dart';
 import '../domain/chips/battle_chip.dart';
 import '../domain/chips/chip_library.dart';
 import '../domain/map/run_map.dart';
+import '../domain/meta/career.dart';
+import '../domain/meta/threat.dart';
 import '../domain/run/events.dart';
 import '../domain/run/relics.dart';
 import '../domain/run/run_state.dart';
 import '../domain/run/shop.dart';
 import 'audio.dart';
 import 'battle/battle_world.dart';
+import '../l10n/l10n.dart';
 import 'bestiary_progress.dart';
+import 'career_progress.dart';
 import 'run_save.dart';
 import 'sprites.dart';
 import '../ui/theme.dart' show Pico;
@@ -197,11 +201,21 @@ class StarCopGame extends FlameGame with HasKeyboardHandlerComponents {
   /// picked.
   void startNewRun() => _goTo(GamePhase.deckSelect);
 
-  void startRunWith(StarterDeck deck) {
+  /// [threat] is the Nível de Ameaça picked with it.
+  void startRunWith(StarterDeck deck, {int threat = 0}) {
+    if (!CareerProgress.instance.deckUnlocked(deck)) return;
     savedRun = null;
     abandoned = false;
     RunSave.clear();
-    run = RunState(deck: deck.build());
+    final xp = CareerProgress.instance.xp;
+    // The chosen deck's own cards are always in its run's pools.
+    final deckIds = {for (final (def, _) in deck.cards) def.id};
+    run = RunState(
+      deck: deck.build(),
+      lockedCards: Career.lockedCards(xp).difference(deckIds),
+      lockedRelics: Career.lockedRelics(xp),
+      threat: threat.clamp(0, CareerProgress.instance.threatUnlockedUpTo),
+    );
     _goTo(GamePhase.map);
   }
 
@@ -219,6 +233,9 @@ class StarCopGame extends FlameGame with HasKeyboardHandlerComponents {
       : overlays.remove(Overlays.manual);
 
   void backToMenu() => _goTo(GamePhase.menu);
+
+  /// What the run that just ended gave the career, for its report.
+  CareerGain? careerGain;
 
   /// The run was given up from the pause ([GameOverOverlay] says so).
   bool abandoned = false;
@@ -323,6 +340,8 @@ class StarCopGame extends FlameGame with HasKeyboardHandlerComponents {
       openingStunTicks: run.openingStunTicks,
       bossHpCut: boss ? run.bossHpCut : 0,
       openingBarrier: boss && run.bossBarrier,
+      enemyHpScale: Threat.enemyHpScale(run.threat, boss: boss),
+      incomingDamageScale: Threat.incomingDamageScale(run.threat),
       pauseOnNewHand: true,
     );
     run
@@ -336,13 +355,13 @@ class StarCopGame extends FlameGame with HasKeyboardHandlerComponents {
     jackIn = boss
         ? (Pico.red, Pico.burgundy, run.boss.name.toUpperCase())
         : _eliteFight || run.current?.type == NodeType.elite
-        ? (Pico.orange, Pico.pumpkin, 'ELITE BATTLE')
-        : (Pico.blue, Pico.royal, 'BATTLE');
+        ? (Pico.orange, Pico.pumpkin, tr.gameJackInElite)
+        : (Pico.blue, Pico.royal, tr.gameJackInBattle);
     overlays.add(Overlays.jackIn);
   }
 
   /// The jack-in's two band colors and its word, for the battle starting.
-  (Color, Color, String) jackIn = (Pico.blue, Pico.royal, 'BATTLE');
+  (Color, Color, String) jackIn = (Pico.blue, Pico.royal, tr.gameJackInBattle);
 
   void endJackIn() => overlays.remove(Overlays.jackIn);
 
@@ -350,6 +369,8 @@ class StarCopGame extends FlameGame with HasKeyboardHandlerComponents {
     run.endBattle(
       battle.player.hp,
       won: battle.phase == BattlePhase.won,
+      elite: _eliteFight || run.current?.type == NodeType.elite,
+      boss: _fightReward == null && run.current?.type == NodeType.boss,
       phoenixUsed: battle.phoenixUsed,
       enemiesDefeated: battle.enemiesDefeated,
       cardUses: battle.cardUses,
@@ -527,9 +548,13 @@ class StarCopGame extends FlameGame with HasKeyboardHandlerComponents {
         next != GamePhase.manual) {
       checkPickups();
     }
-    // A finished run can't be continued.
+    // A finished run can't be continued; its XP goes to the career.
     if (next == GamePhase.gameOver || next == GamePhase.victory) {
       RunSave.clear();
+      careerGain = CareerProgress.instance.finishRun(
+        run,
+        won: next == GamePhase.victory,
+      );
     }
     GameAudio.instance.music(switch (next) {
       GamePhase.menu ||

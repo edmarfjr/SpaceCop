@@ -4,10 +4,14 @@ import '../../domain/battle/bestiary.dart';
 import '../../domain/battle/enemies.dart';
 import '../../domain/chips/battle_chip.dart';
 import '../../domain/chips/chip_library.dart';
+import '../../domain/meta/career.dart';
 import '../../domain/run/relics.dart';
 import '../../game/audio.dart';
 import '../../game/bestiary_progress.dart';
+import '../../game/career_progress.dart';
+import '../../game/sprites.dart';
 import '../../game/star_cop_game.dart';
+import '../../l10n/l10n.dart';
 import '../feedback.dart';
 import '../theme.dart';
 import '../widgets/card_showcase.dart';
@@ -16,14 +20,17 @@ import '../widgets/sheet_sprite.dart';
 
 /// How the card list is ordered, like Slay the Spire's compendium.
 enum _Sort {
-  rarity('Raridade'),
-  type('Tipo'),
-  cost('Custo'),
-  name('A-Z');
+  rarity,
+  type,
+  cost,
+  name;
 
-  const _Sort(this.label);
-
-  final String label;
+  String label(AppLocalizations l10n) => switch (this) {
+    _Sort.rarity => l10n.compendiumSortRarity,
+    _Sort.type => l10n.compendiumSortType,
+    _Sort.cost => l10n.compendiumSortCost,
+    _Sort.name => 'A-Z',
+  };
 
   int compare(ChipDef a, ChipDef b) => switch (this) {
     _Sort.rarity => a.rarity.index.compareTo(b.rarity.index),
@@ -59,6 +66,9 @@ class _CompendiumOverlayState extends State<CompendiumOverlay> {
   /// The card shown big over the list.
   ChipDef? _zoomed;
 
+  /// The rank of the locked card last tapped, told in a bar at the bottom.
+  RankDef? _lockedHint;
+
   /// Relics tab: the one whose text is shown.
   RelicDef? _relic;
 
@@ -73,50 +83,53 @@ class _CompendiumOverlayState extends State<CompendiumOverlay> {
   }
 
   @override
-  Widget build(BuildContext context) => Scanlines(
-    child: Padding(
-      padding: const EdgeInsets.fromLTRB(6, 4, 6, 4),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              _tab(
-                'Cartas',
-                _tabShown == _Tab.cards,
-                () => _tabShown = _Tab.cards,
-              ),
-              const SizedBox(width: 4),
-              _tab(
-                'Relíquias',
-                _tabShown == _Tab.relics,
-                () => _tabShown = _Tab.relics,
-              ),
-              const SizedBox(width: 4),
-              _tab(
-                'Inimigos',
-                _tabShown == _Tab.enemies,
-                () => _tabShown = _Tab.enemies,
-              ),
-              const Spacer(),
-              TextButton(
-                autofocus: true,
-                onPressed: withTap(game.backToMenu),
-                child: const Text('Voltar'),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Expanded(
-            child: switch (_tabShown) {
-              _Tab.cards => _cards(),
-              _Tab.relics => _relics(),
-              _Tab.enemies => _enemies(),
-            },
-          ),
-        ],
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Scanlines(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(6, 4, 6, 4),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                _tab(
+                  l10n.compendiumCards,
+                  _tabShown == _Tab.cards,
+                  () => _tabShown = _Tab.cards,
+                ),
+                const SizedBox(width: 4),
+                _tab(
+                  l10n.compendiumRelics,
+                  _tabShown == _Tab.relics,
+                  () => _tabShown = _Tab.relics,
+                ),
+                const SizedBox(width: 4),
+                _tab(
+                  l10n.compendiumEnemies,
+                  _tabShown == _Tab.enemies,
+                  () => _tabShown = _Tab.enemies,
+                ),
+                const Spacer(),
+                TextButton(
+                  autofocus: true,
+                  onPressed: withTap(game.backToMenu),
+                  child: Text(l10n.commonBack),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Expanded(
+              child: switch (_tabShown) {
+                _Tab.cards => _cards(l10n),
+                _Tab.relics => _relics(l10n),
+                _Tab.enemies => _enemies(l10n),
+              },
+            ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   /// A tab or filter: [selected] ones are filled.
   Widget _tab(
@@ -154,7 +167,7 @@ class _CompendiumOverlayState extends State<CompendiumOverlay> {
     });
   }
 
-  Widget _cards() {
+  Widget _cards(AppLocalizations l10n) {
     final cards = _shownCards;
     return Stack(
       children: [
@@ -164,7 +177,11 @@ class _CompendiumOverlayState extends State<CompendiumOverlay> {
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: [
-                  _tab('Todas', _family == null, () => _family = null),
+                  _tab(
+                    l10n.compendiumAll,
+                    _family == null,
+                    () => _family = null,
+                  ),
                   for (final family in ChipFamily.values) ...[
                     const SizedBox(width: 3),
                     _tab(
@@ -183,8 +200,8 @@ class _CompendiumOverlayState extends State<CompendiumOverlay> {
                 for (final sort in _Sort.values) ...[
                   _tab(
                     _sort == sort
-                        ? '${sort.label} ${_ascending ? '+' : '-'}'
-                        : sort.label,
+                        ? '${sort.label(l10n)} ${_ascending ? '+' : '-'}'
+                        : sort.label(l10n),
                     _sort == sort,
                     // Tapping the current order flips it.
                     () => _sort == sort
@@ -195,7 +212,7 @@ class _CompendiumOverlayState extends State<CompendiumOverlay> {
                 ],
                 const Spacer(),
                 _tab(
-                  '${_upgraded ? '[x]' : '[ ]'} Ver aprimoramento',
+                  '${_upgraded ? '[x]' : '[ ]'} ${l10n.compendiumShowUpgrades}',
                   _upgraded,
                   () => _upgraded = !_upgraded,
                 ),
@@ -210,18 +227,48 @@ class _CompendiumOverlayState extends State<CompendiumOverlay> {
                   alignment: WrapAlignment.center,
                   children: [
                     for (final def in cards)
-                      ChipCardView(
-                        def: def,
-                        sprites: game.sprites,
-                        width: 44,
-                        onTap: () => _set(() => _zoomed = def),
-                      ),
+                      if (_lockingRank(Career.rankOfCard(def.id))
+                          case final rank?)
+                        _LockedCard(
+                          def: def,
+                          sprites: game.sprites,
+                          label: l10n.compendiumLockedShort(
+                            Career.ranks.indexOf(rank) + 1,
+                          ),
+                          onTap: () => _set(() => _lockedHint = rank),
+                        )
+                      else
+                        ChipCardView(
+                          def: def,
+                          sprites: game.sprites,
+                          width: 44,
+                          onTap: () => _set(() => _zoomed = def),
+                        ),
                   ],
                 ),
               ),
             ),
           ],
         ),
+        // A locked card was tapped: the rank that unlocks it.
+        if (_lockedHint case final rank?)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: GestureDetector(
+              onTap: () => _set(() => _lockedHint = null),
+              child: Container(
+                padding: const EdgeInsets.all(3),
+                decoration: petWindow,
+                child: Text(
+                  l10n.compendiumLockedHint(rank.name, rank.xp),
+                  textAlign: TextAlign.center,
+                  style: GbText.small.copyWith(color: Pico.yellow),
+                ),
+              ),
+            ),
+          ),
         if (_zoomed case final def?)
           Positioned.fill(
             child: CardPreview(
@@ -234,12 +281,29 @@ class _CompendiumOverlayState extends State<CompendiumOverlay> {
     );
   }
 
+  /// [rank] if the career hasn't reached it yet: what still locks an item.
+  static RankDef? _lockingRank(RankDef? rank) =>
+      rank != null && rank.xp > CareerProgress.instance.xp ? rank : null;
+
+  static RankDef? _relicRank(RelicDef relic) =>
+      _lockingRank(Career.rankOfRelic(relic.id));
+
+  /// [child] as a dark silhouette when [locked].
+  static Widget _silhouette(Widget child, {required bool locked}) => locked
+      ? ColorFiltered(
+          colorFilter: const ColorFilter.mode(Pico.darkGray, BlendMode.srcIn),
+          child: child,
+        )
+      : child;
+
   // ---------------------------------------------------------------- relics
 
-  static final _sections = [
+  static List<(String, String, List<RelicDef>, Rarity?)> _sections(
+    AppLocalizations l10n,
+  ) => [
     (
-      'Comum',
-      'Relíquias fracas, fáceis de achar.',
+      l10n.compendiumCommon,
+      l10n.compendiumCommonText,
       [
         for (final r in Relics.all)
           if (r.rarity == Rarity.common) r,
@@ -247,8 +311,8 @@ class _CompendiumOverlayState extends State<CompendiumOverlay> {
       Rarity.common,
     ),
     (
-      'Incomum',
-      'Mais fortes, aparecem menos que as comuns.',
+      l10n.compendiumUncommon,
+      l10n.compendiumUncommonText,
       [
         for (final r in Relics.all)
           if (r.rarity == Rarity.uncommon) r,
@@ -256,30 +320,22 @@ class _CompendiumOverlayState extends State<CompendiumOverlay> {
       Rarity.uncommon,
     ),
     (
-      'Rara',
-      'Únicas e poderosas, raramente vistas.',
+      l10n.compendiumRare,
+      l10n.compendiumRareText,
       [
         for (final r in Relics.all)
           if (r.rarity == Rarity.rare) r,
       ],
       Rarity.rare,
     ),
-    (
-      'Evento',
-      'Só dadas por eventos: não caem nem são vendidas.',
-      Relics.events,
-      null,
-    ),
-    (
-      'Chefe',
-      'Só nos espólios de um chefe: bônus forte com desvantagem.',
-      Relics.boss,
-      null,
-    ),
+    (l10n.compendiumEvent, l10n.compendiumEventText, Relics.events, null),
+    (l10n.compendiumBoss, l10n.compendiumBossText, Relics.boss, null),
   ];
 
-  Widget _relics() {
+  Widget _relics(AppLocalizations l10n) {
     final relic = _relic;
+    final lockRank = relic == null ? null : _relicRank(relic);
+    final sections = _sections(l10n);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -288,7 +344,7 @@ class _CompendiumOverlayState extends State<CompendiumOverlay> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                for (final (title, text, relics, rarity) in _sections) ...[
+                for (final (title, text, relics, rarity) in sections) ...[
                   Text.rich(
                     TextSpan(
                       children: [
@@ -322,9 +378,12 @@ class _CompendiumOverlayState extends State<CompendiumOverlay> {
                                     : Colors.transparent,
                               ),
                             ),
-                            child: SheetSprite(
-                              sprite: game.sprites.relic(r),
-                              scale: 1,
+                            child: _silhouette(
+                              SheetSprite(
+                                sprite: game.sprites.relic(r),
+                                scale: 1,
+                              ),
+                              locked: _relicRank(r) != null,
                             ),
                           ),
                         ),
@@ -346,8 +405,24 @@ class _CompendiumOverlayState extends State<CompendiumOverlay> {
           ),
           child: relic == null
               ? Text(
-                  'Toque numa relíquia para ver o que ela faz.',
+                  l10n.compendiumRelicHint,
                   style: GbText.small.copyWith(color: Pico.darkGray),
+                )
+              : lockRank != null
+              // Locked: the silhouette and the rank that unlocks it.
+              ? Column(
+                  children: [
+                    _silhouette(
+                      SheetSprite(sprite: game.sprites.relic(relic), scale: 3),
+                      locked: true,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      l10n.compendiumLockedRank(lockRank.name),
+                      textAlign: TextAlign.center,
+                      style: GbText.small.copyWith(color: Pico.lightGray),
+                    ),
+                  ],
                 )
               : SingleChildScrollView(
                   child: Column(
@@ -381,13 +456,12 @@ class _CompendiumOverlayState extends State<CompendiumOverlay> {
     FoeTier.boss => Pico.red,
   };
 
-  static String _kindText(EnemyKind kind) => switch (kind) {
-    EnemyKind.machine => 'Projétil faz metade; Energia, o dobro.',
-    EnemyKind.organic => 'Projétil faz +50%; Energia, metade.',
-    EnemyKind.ethereal =>
-      'Projétil e Corpo-a-corpo o atravessam, e Explosivo faz metade, '
-          'exceto enquanto ataca.',
-  };
+  static String _kindText(AppLocalizations l10n, EnemyKind kind) =>
+      switch (kind) {
+        EnemyKind.machine => l10n.compendiumMachineText,
+        EnemyKind.organic => l10n.compendiumOrganicText,
+        EnemyKind.ethereal => l10n.compendiumEtherealText,
+      };
 
   /// [entry]'s sprite fitted in a [size] square; a dark silhouette until
   /// it is unlocked.
@@ -414,7 +488,7 @@ class _CompendiumOverlayState extends State<CompendiumOverlay> {
     );
   }
 
-  Widget _enemies() {
+  Widget _enemies(AppLocalizations l10n) {
     final progress = BestiaryProgress.instance;
     final known = Bestiary.all.where(progress.unlocked).length;
     final foe = _foe;
@@ -426,7 +500,7 @@ class _CompendiumOverlayState extends State<CompendiumOverlay> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Registrados: $known/${Bestiary.all.length}',
+                l10n.compendiumRegistered(known, Bestiary.all.length),
                 style: GbText.small.copyWith(color: Pico.lightGray),
               ),
               const SizedBox(height: 2),
@@ -437,7 +511,7 @@ class _CompendiumOverlayState extends State<CompendiumOverlay> {
                     children: [
                       for (final act in const [1, 2, 3]) ...[
                         Text(
-                          'Missão $act',
+                          l10n.compendiumMission(act),
                           style: GbText.body.copyWith(color: Pico.yellow),
                         ),
                         for (final entry in Bestiary.all)
@@ -461,11 +535,10 @@ class _CompendiumOverlayState extends State<CompendiumOverlay> {
           ),
           child: foe == null
               ? Text(
-                  'Toque num inimigo para ver sua ficha. Enfrente um inimigo '
-                  '5 vezes (chefes: 1 vez) para registrá-lo.',
+                  l10n.compendiumEnemyHint,
                   style: GbText.small.copyWith(color: Pico.darkGray),
                 )
-              : SingleChildScrollView(child: _foeSheet(foe)),
+              : SingleChildScrollView(child: _foeSheet(foe, l10n)),
         ),
       ],
     );
@@ -520,7 +593,7 @@ class _CompendiumOverlayState extends State<CompendiumOverlay> {
 
   /// The right panel: [entry]'s stats and how it fights, or how far it is
   /// from being unlocked.
-  Widget _foeSheet(FoeEntry entry) {
+  Widget _foeSheet(FoeEntry entry, AppLocalizations l10n) {
     final progress = BestiaryProgress.instance;
     final fights = progress.fights(entry);
     final needed = entry.tier.unlockFights;
@@ -532,15 +605,13 @@ class _CompendiumOverlayState extends State<CompendiumOverlay> {
           Text('???', style: GbText.body.copyWith(color: Pico.darkGray)),
           const SizedBox(height: 4),
           Text(
-            needed == 1
-                ? 'Enfrente este chefe para registrá-lo.'
-                : 'Enfrente este inimigo $needed vezes para registrá-lo.',
+            l10n.compendiumUnlockHint(needed),
             textAlign: TextAlign.center,
             style: GbText.small,
           ),
           const SizedBox(height: 2),
           Text(
-            'Batalhas: $fights/$needed',
+            l10n.compendiumBattles(fights, needed),
             style: GbText.small.copyWith(color: Pico.lightGray),
           ),
         ],
@@ -548,11 +619,12 @@ class _CompendiumOverlayState extends State<CompendiumOverlay> {
     }
     final def = entry.def;
     final traits = [
-      if (def.footprint.length > 1) 'Ocupa ${def.footprint.length} painéis.',
-      if (!def.pushable) 'Não pode ser empurrado.',
-      if (def.frontShield) 'Escudo frontal: bloqueia tiros de frente.',
-      if (def.prism) 'Reflete tiros fora de linha com o parceiro.',
-      if (def.lavaImmune) 'Imune a Lava.',
+      if (def.footprint.length > 1)
+        l10n.compendiumTraitSize(def.footprint.length),
+      if (!def.pushable) l10n.compendiumTraitUnpushable,
+      if (def.frontShield) l10n.compendiumTraitFrontShield,
+      if (def.prism) l10n.compendiumTraitPrism,
+      if (def.lavaImmune) l10n.compendiumTraitLavaImmune,
     ];
     Widget stat(String label, String value, {Color color = Pico.white}) =>
         Text.rich(
@@ -581,18 +653,19 @@ class _CompendiumOverlayState extends State<CompendiumOverlay> {
         ),
         Center(
           child: Text(
-            'Missão ${entry.act} · ${entry.tier.label}',
+            '${l10n.compendiumMission(entry.act)} · ${entry.tier.label}',
             style: GbText.small.copyWith(color: Pico.lightGray),
           ),
         ),
         const SizedBox(height: 4),
         stat('HP', '${def.hp}', color: Pico.green),
-        stat('Tipo', def.kind.label),
-        stat('Elemento', def.element.label),
-        if (def.shotDamage > 0) stat('Tiro', '${def.shotDamage} de dano'),
+        stat(l10n.compendiumStatKind, def.kind.label),
+        stat(l10n.compendiumStatElement, def.element.label),
+        if (def.shotDamage > 0)
+          stat(l10n.compendiumStatShot, l10n.compendiumDamage(def.shotDamage)),
         const SizedBox(height: 2),
         Text(
-          _kindText(def.kind),
+          _kindText(l10n, def.kind),
           style: GbText.small.copyWith(color: Pico.lavender),
         ),
         for (final trait in traits)
@@ -601,10 +674,50 @@ class _CompendiumOverlayState extends State<CompendiumOverlay> {
         Text(entry.description, style: GbText.small),
         const SizedBox(height: 4),
         Text(
-          'Enfrentado $fights ${fights == 1 ? 'vez' : 'vezes'}.',
+          l10n.compendiumFaced(fights),
           style: GbText.small.copyWith(color: Pico.darkGray),
         ),
       ],
     );
   }
+}
+
+/// A card the career hasn't unlocked: its dark silhouette with the number
+/// of the rank that unlocks it. Can't be zoomed; [onTap] tells the rank.
+class _LockedCard extends StatelessWidget {
+  const _LockedCard({
+    required this.def,
+    required this.sprites,
+    required this.label,
+    required this.onTap,
+  });
+
+  final ChipDef def;
+  final GameSprites sprites;
+  final String label;
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    onTap: onTap,
+    child: Stack(
+      children: [
+        ColorFiltered(
+          colorFilter: const ColorFilter.mode(Pico.darkGray, BlendMode.srcIn),
+          child: ChipCardView(def: def, sprites: sprites, width: 44),
+        ),
+        // Kept inside the card: it never widens it.
+        Positioned.fill(
+          child: Center(
+            child: Text(
+              label,
+              textAlign: TextAlign.center,
+              style: GbText.small.copyWith(color: Pico.lightGray),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }

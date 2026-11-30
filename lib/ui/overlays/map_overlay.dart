@@ -9,6 +9,7 @@ import '../../domain/run/relics.dart';
 import '../../domain/run/run_state.dart';
 import '../../game/star_cop_game.dart';
 import '../../game/sprites.dart';
+import '../../l10n/l10n.dart';
 import '../feedback.dart';
 import '../theme.dart';
 import '../widgets/sheet_sprite.dart';
@@ -152,7 +153,7 @@ class _MapOverlayState extends State<MapOverlay> {
                 color: Pico.orange,
                 padding: const EdgeInsets.fromLTRB(3, 1, 3, 0),
                 child: Text(
-                  'ATO ${run.act}',
+                  context.l10n.mapScreenAct(run.act),
                   style: GbText.small.copyWith(color: Pico.midnight),
                 ),
               ),
@@ -173,7 +174,10 @@ class _MapOverlayState extends State<MapOverlay> {
               const SizedBox(width: 4),
               TextButton(
                 onPressed: withTap(game.showDeck),
-                child: Text('Deck ${run.deck.length}', style: GbText.small),
+                child: Text(
+                  context.l10n.mapScreenDeck(run.deck.length),
+                  style: GbText.small,
+                ),
               ),
               const SizedBox(width: 4),
               SheetSprite(sprite: game.sprites.credits, scale: 0.75),
@@ -311,7 +315,7 @@ class _MapOverlayState extends State<MapOverlay> {
                                       0,
                                     ),
                                     child: Text(
-                                      'VOCÊ',
+                                      context.l10n.mapScreenYou,
                                       style: GbText.small.copyWith(
                                         color: Pico.midnight,
                                       ),
@@ -592,6 +596,7 @@ class _JackInOverlayState extends State<JackInOverlay>
 
   @override
   Widget build(BuildContext context) {
+    // The word comes translated (see StarCopGame.jackIn).
     final (light, dark, word) = widget.game.jackIn;
     // Absorbs taps and swipes until the battle shows.
     return AbsorbPointer(
@@ -624,7 +629,7 @@ class _JackInOverlayState extends State<JackInOverlay>
                         style: GbText.title.copyWith(
                           color: Pico.white,
                           letterSpacing: 2,
-                          shadows: sombra(tamanho: 1)
+                          shadows: sombra(tamanho: 1.25),
                         ),
                       ),
                     ),
@@ -661,18 +666,18 @@ class _GridPainter extends CustomPainter {
 }
 
 /// Name and what a node holds, for the legend and a held node.
-(String, String) _describeNode(NodeType type, String bossName) =>
-    switch (type) {
-      NodeType.battle => ('Batalha', 'Inimigos comuns. Dá Créditos e uma carta.'),
-      NodeType.elite => (
-        'Elite',
-        'Inimigos fortes. Dá uma relíquia e cartas melhores.',
-      ),
-      NodeType.event => ('Evento', 'Um evento aleatório.'),
-      NodeType.rest => ('Descanso', 'Descanse ou melhore seu arsenal.'),
-      NodeType.shop => ('Loja', 'Gaste seus creditos com produtos e serviços.'),
-      NodeType.boss => ('Chefe', '$bossName.'),
-    };
+(String, String) _describeNode(
+  AppLocalizations l10n,
+  NodeType type,
+  String bossName,
+) => switch (type) {
+  NodeType.battle => (l10n.mapScreenBattle, l10n.mapScreenBattleText),
+  NodeType.elite => (l10n.mapScreenElite, l10n.mapScreenEliteText),
+  NodeType.event => (l10n.mapScreenEvent, l10n.mapScreenEventText),
+  NodeType.rest => (l10n.mapScreenRest, l10n.mapScreenRestText),
+  NodeType.shop => (l10n.mapScreenShop, l10n.mapScreenShopText),
+  NodeType.boss => (l10n.mapScreenBoss, '$bossName.'),
+};
 
 /// Same box as [HudIconButton], with a "?" that opens the legend.
 class _LegendButton extends StatelessWidget {
@@ -719,7 +724,7 @@ class _Legend extends StatelessWidget {
         Container(
           color: petTitleBar,
           padding: const EdgeInsets.fromLTRB(4, 1, 4, 0),
-          child: const Text('LEGENDA', style: GbText.small),
+          child: Text(context.l10n.mapScreenLegend, style: GbText.small),
         ),
         for (final type in [
           NodeType.battle,
@@ -734,14 +739,17 @@ class _Legend extends StatelessWidget {
               children: [
                 SheetSprite(sprite: sprites.node(type), scale: 1),
                 const SizedBox(width: 4),
-                Text(_describeNode(type, '').$1, style: GbText.small),
+                Text(
+                  _describeNode(context.l10n, type, '').$1,
+                  style: GbText.small,
+                ),
               ],
             ),
           ),
         Padding(
           padding: const EdgeInsets.all(4),
           child: Text(
-            'Segure um nó para ver o que ele dá.',
+            context.l10n.mapScreenLegendHint,
             style: GbText.small.copyWith(color: Pico.lightGray),
           ),
         ),
@@ -764,7 +772,7 @@ class _NodeInfo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (name, text) = _describeNode(type, bossName);
+    final (name, text) = _describeNode(context.l10n, type, bossName);
     return Container(
       width: 200,
       padding: const EdgeInsets.all(4),
