@@ -392,20 +392,6 @@ class FighterComponent extends PositionComponent with ParentIsA<GridComponent> {
         anchor: Anchor.bottomCenter,
       );
     }
-    // Attack sign over the head, the last half second before an attack.
-    if (fighter case final EnemyFighter enemy) {
-      final left = parent.battle.ticksToAttack(enemy);
-      if (left != null && left <= _signTicks) {
-        final frames = sprites.attackSign;
-        final frame = frames[(_clock / _signFrameTime).floor() % frames.length];
-        frame.render(
-          canvas,
-          position: Vector2(size.x / 2, 6),
-          size: frame.srcSize * artScale,
-          anchor: Anchor.bottomCenter,
-        );
-      }
-    }
     // Visor de Combate: how close the next attack is, as a vertical bar
     // on the enemy's left (its right edge may sit under the HUD), filling
     // from the bottom.
@@ -437,10 +423,13 @@ class FighterComponent extends PositionComponent with ParentIsA<GridComponent> {
     // An enemy's sit one art pixel over the top of its drawing (as drawn
     // now, sunk if digging in); the rest at a fixed height.
     var iconsY = 6.0;
+    // Where the attack sign's bottom goes when there are no icons.
+    var headY = 6.0;
     if (fighter is EnemyFighter) {
       if (sprites.opaqueTop(sprite) case final top?) {
         final drawnTop = min(top * artScale + size.y * buried, size.y);
         iconsY = drawnTop - artScale - 8;
+        headY = drawnTop - artScale;
       }
     }
     // 8 px per icon, 1 px gap between them.
@@ -448,6 +437,24 @@ class FighterComponent extends PositionComponent with ParentIsA<GridComponent> {
     for (final icon in icons) {
       icon.render(canvas, position: Vector2(x, iconsY), size: Vector2.all(8));
       x += 9;
+    }
+    // Attack sign over the head, the last half second before an attack:
+    // one art pixel over the status icons, if any.
+    if (fighter case final EnemyFighter enemy) {
+      final left = parent.battle.ticksToAttack(enemy);
+      if (left != null && left <= _signTicks) {
+        final frames = sprites.attackSign;
+        final frame = frames[(_clock / _signFrameTime).floor() % frames.length];
+        frame.render(
+          canvas,
+          position: Vector2(
+            size.x / 2,
+            icons.isEmpty ? headY : iconsY - artScale,
+          ),
+          size: frame.srcSize * artScale,
+          anchor: Anchor.bottomCenter,
+        );
+      }
     }
     // Bala Oca, Adrenalina: the damage the next attack gains, over the
     // head (over the status icons, if any), until an attack spends it.
