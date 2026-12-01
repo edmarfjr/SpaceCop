@@ -532,7 +532,7 @@ class _ShowcasePainter extends CustomPainter {
       sprite,
       Offset(
         x - sprite.src.width / 2,
-        CardShowcase.box.height / 2 - sprite.src.height,
+        CardShowcase.box.height / 2 - sprite.src.height - 2,
       ),
       paint: kind == ObstacleKind.decoy ? _hologram : null,
     );

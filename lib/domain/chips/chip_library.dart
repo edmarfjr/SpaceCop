@@ -1713,7 +1713,7 @@ abstract final class Chips {
 
   /// The decks a new run can start with, picked after "Novo jogo".
   static const starterDecks = [
-    StarterDeck(
+  /*  StarterDeck(
       id: 'test',
       cards: [
         (teslaCoil, 2),
@@ -1725,15 +1725,16 @@ abstract final class Chips {
         (seismicHammer, 1),
       ],
     ),
-
+*/
     StarterDeck(
       id: 'standard',
       cards: [
-        (shotgun, 2),
+        (shot, 2),
         (cannon, 2),
-        (baton, 2),
+        (shotgun, 1),
+        (baton, 1),
         (hook, 1),
-        (freezeRay, 1),
+        (vShot, 1),
         (melta, 1),
         (grenade, 1),
       ],
