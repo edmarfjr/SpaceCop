@@ -2252,7 +2252,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get manualControlsKeyboard =>
-      'Teclado: *setas* ou *WASD* movem. *X* ou *K* usa a carta. *Z* ou *J* passa para a próxima.';
+      'Teclado e mouse: *setas* ou *WASD* movem. *Passe o mouse* numa carta para lê-la; *clique e solte* nela para usar.';
 
   @override
   String get manualControlsIcons =>
@@ -2275,7 +2275,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get manualBattleWarning =>
-      'Painéis em vermelho e o *sinal* piscando sobre o inimigo avisam onde e quando o ataque vai cair.';
+      'Painéis em vermelho e o *sinal de alerta* piscando sobre o inimigo avisam onde e quando o ataque vai cair.';
 
   @override
   String get manualBattleTurn =>
@@ -3546,7 +3546,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String deckSelectLocked(String name, String task, int done, int goal) {
-    return 'BLOQUEADO · Comenda $name: $task ($done/$goal)';
+    return 'BLOQUEADO · Condecoração $name: $task ($done/$goal)';
   }
 
   @override
@@ -3612,4 +3612,131 @@ class AppLocalizationsPt extends AppLocalizations {
   String compendiumLockedHint(String rank, int xp) {
     return 'Liberada na patente $rank ($xp XP de carreira)';
   }
+
+  @override
+  String get settingsTutorial => 'Tutorial';
+
+  @override
+  String get settingsTutorialOff => 'Desligado';
+
+  @override
+  String get tutorialCentral => '> CENTRAL';
+
+  @override
+  String get tutorialMove =>
+      '*Deslize o dedo* em qualquer lugar para andar até o painel piscando.';
+
+  @override
+  String get tutorialMoveDrag =>
+      'Agora *continue arrastando* sem soltar para andar várias casas.';
+
+  @override
+  String get tutorialMoveKeys =>
+      'Use as *setas* ou *WASD* para andar até o painel piscando.';
+
+  @override
+  String get tutorialMoveDragKeys =>
+      'Agora *segure a tecla* para andar várias casas seguidas.';
+
+  @override
+  String tutorialAimKeys(String card) {
+    return 'Você atira sempre para a direita. Fique na *linha do capanga* e *clique* em *$card*.';
+  }
+
+  @override
+  String tutorialHoldKeys(String card) {
+    return '*Passe o mouse* sobre $card para ler a carta. *Clique e solte em cima* para usar; solte fora para cancelar.';
+  }
+
+  @override
+  String tutorialAim(String card) {
+    return 'Você atira sempre para a direita. Fique na *linha do capanga* e use *$card*.';
+  }
+
+  @override
+  String get tutorialAimMiss =>
+      'Errou! Alinhe-se com ele *antes* de usar a carta.';
+
+  @override
+  String tutorialHold(String card) {
+    return '*Segure* $card para ler a carta: a luta para. *Solte em cima* para usar.';
+  }
+
+  @override
+  String get tutorialEnergy =>
+      'Você começa o jogo com *3 de Energia Máxima* a cada turno. Azul: custo. Vermelho: dano. Gaste sua Energia!';
+
+  @override
+  String get tutorialEnergyShort =>
+      '*Falta Energia* para essa carta. Escolha outra.';
+
+  @override
+  String get tutorialEnergyLeft =>
+      'Sobrou Energia, mas ela *não acumula*: cada turno novo traz sua ENERGIA MÁXIMA.';
+
+  @override
+  String get tutorialEnergyDone =>
+      'Isso! A Energia volta *cheia* a cada mão nova.';
+
+  @override
+  String get tutorialDodge =>
+      'Painéis marcados em *BRANCO* e o *sinal* piscando: o tiro vai passar ali. Saia da linha!';
+
+  @override
+  String get tutorialDodgeHit =>
+      'Atingida! Fuja dos painéis marcados em *BRANCO* antes do tiro.';
+
+  @override
+  String get tutorialTurn =>
+      'A *CARGA* enche a cada 10 s: a mão vai para o descarte e você compra *5 cartas*.';
+
+  @override
+  String get tutorialTurnFreeze =>
+      'Novo turno: a luta *congela* até você agir. Planeje, depois mova ou use uma carta.';
+
+  @override
+  String get tutorialChain =>
+      'Cartas da *mesma família* com até *2 s* entre elas formam uma *corrente*. Use as 3!';
+
+  @override
+  String get tutorialChainBroken =>
+      'A corrente quebrou: no máximo *2 s* entre uma carta e outra. De novo!';
+
+  @override
+  String get tutorialChainDone =>
+      'Corrente de 3: dano *×1,5* e o alvo fica *Marcado*.';
+
+  @override
+  String tutorialHook(String card) {
+    return '*$card* puxa o inimigo para perto e o atordoa. Alinhe-se e use!';
+  }
+
+  @override
+  String tutorialBaton(String card) {
+    return 'Agora fique *na frente dele* e use a carta *$card*.';
+  }
+
+  @override
+  String get tutorialComboMiss =>
+      'Não deu. De novo: primeiro *puxe*, depois *golpeie* de perto.';
+
+  @override
+  String get tutorialGood => 'Muito bem!';
+
+  @override
+  String get tutorialFree =>
+      'Treino concluído. Agora é com você: *derrote os capangas*!';
+
+  @override
+  String get tutorialSkip => 'Pular tutorial';
+
+  @override
+  String get tutorialSkipTitle => 'Pular tutorial?';
+
+  @override
+  String get tutorialSkipBody =>
+      'O resto da luta fica normal. Dá para rever nas Configurações.';
+
+  @override
+  String get tutorialSkipConfirm => 'Pular';
 }

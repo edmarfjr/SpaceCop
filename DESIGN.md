@@ -22,8 +22,39 @@ no código, todos saem dos ARB em `lib/l10n` (veja `lib/l10n/README.md`).
 Em inglês: carta → card, Energia → Energy, Créditos → Credits. Em
 espanhol: deck → mazo, run → partida, relíquia → reliquia.
 
-Os tokens ficam em `lib/ui/theme.dart` (`Pico`, `GbText`). Não escreva cores
-ou tamanhos direto nos widgets: crie um token.
+## Sistema de interface
+
+Não escreva cores, tamanhos ou estilos de botão direto nos widgets: use um
+token ou um componente; se faltar, crie um. Tudo sai de dois lugares:
+
+**Tokens** — `lib/ui/theme.dart` exporta `lib/ui/theme/`:
+
+| Arquivo | O quê |
+| --- | --- |
+| `palette.dart` | `Pico` (as 32 cores) e `AppColors` (o que cada cor significa: `surface`, `frame`, `text`, `textMuted`, `highlight`, `focus`, `danger`, `caution`, `warning`, `success`...), `rarityColor`, `familyColor`, `chipTypeColor`, `bossColor` |
+| `typography.dart` | `GbText.small/body/title` e os tons `muted`, `disabled`, `highlight`; `pixelOutline` (contorno do texto sobre arte) |
+| `metrics.dart` | `virtualScreen`, espaçamentos `Space` (1–12), linhas `Stroke`, cantos `Bevel`, paddings `Insets`, opacidades `Fade`, durações `Motion` |
+| `decorations.dart` | `petWindow`, `petWindowFramed`, `petWindowSelected`, `insetBox`, `outline`, `petShape` |
+| `button_style.dart` | `petButtonStyle`: o único visual de botão |
+
+Use `Pico` direto só para cores de arte (faixas do jack-in, linhas do mapa).
+
+**Componentes** — `lib/ui/components/components.dart`:
+
+| Componente | Uso |
+| --- | --- |
+| `PetButton` / `PetButton.custom` | todo botão. `variant`: `standard`, `danger` (texto coral: abandonar, pular), `tile` (opção de lista: espólios, eventos). `size`: `regular`, `small` (abas, filtros), `compact` (`-`/`+`), `icon`. `selected` = opção atual (moldura e texto amarelos); `active` = aba mostrada (preenchida). Já dá o retorno de toque (`withTap`) |
+| `PetIconButton` | ícone 22×20 nos cantos (pausa, deck, legenda); fora do foco do teclado |
+| `PetWindow` | janela PET com a barra "> TÍTULO" (o título é posto em maiúsculas com o "> ") |
+| `PetMenu` | janela PET com botões empilhados da mesma largura (menu, pausa, descanso, idioma) |
+| `PetDialog` | confirmação sobre a tela, moldura e barra em `accent`; a primeira ação é a segura e tem o foco |
+| `InsetBox` | caixa preta com linha cinza para arte ou texto longo (evento, detalhe do Compêndio, espólios) |
+| `ScreenPanel`, `ScreenTitle`, `ScreenBanner`, `Scanlines`, `Scrim` | estrutura de tela: painel com título, barra de título, faixa (evento, fim de run), fundo com scanlines, fundo escurecido |
+| `PetProgressBar` | barras (HP, carga, XP, carregamento) |
+| `SelectionFrame`, `PetPad`, `Silhouette`, `PetBadge`, `FittedSprite`, `SpriteTile`, `InfoCard` | seleção amarela sobre uma carta, relíquia numa janelinha PET, silhueta do bloqueado, selo ("ATO 1", "VOCÊ", "x3"), sprite encaixado, ícone em quadrado, cartão do item segurado no mapa |
+
+Cada tela fica no seu arquivo em `lib/ui/overlays/` (menu, recompensas,
+descanso, loja, evento, fim de run, pausa, mapa, HUD, Compêndio, manual).
 
 ## Layout
 
@@ -33,12 +64,9 @@ ou tamanhos direto nos widgets: crie um token.
 
 ## Tela virtual
 
-- Os menus (descanso, recompensa...) são desenhados num espaço virtual de
-  **384×192** (`virtualScreen`).
-- A batalha e o mapa usam um espaço largo, **384×192** (`wideScreen`, 2:1), o
-  mesmo da câmera do Flame. O HUD, a pausa e o deck usam esse tamanho, para
-  ficarem alinhados com a grade. A loja e os eventos também, para usar a
-  largura toda.
+- Todos os overlays são desenhados no mesmo espaço virtual de **384×192**
+  (`virtualScreen`, 2:1), o mesmo da câmera do Flame, para o HUD ficar
+  alinhado com a grade.
 - Evento (como no Slay the Spire): título numa faixa em cima, imagem
   quadrada à esquerda (placeholder até ter arte), texto à direita e as
   opções embaixo dele: `[rótulo]`, o ganho em verde e o custo em coral.
@@ -128,7 +156,7 @@ Use só as 32 cores de `Pico`, a paleta do Picotron (as 16 do PICO-8 mais
 16 próprias), inclusive no que o Flame desenha:
 - Fundo dos menus: `Pico.darkBlue` com scanlines (`Scanlines`: uma linha
   `Pico.midnight` a 35% a cada 2 px). O fim de run usa `Pico.midnight`.
-- Títulos de tela (`_Panel`) ficam numa barra `Pico.royal`, em maiúsculas.
+- Títulos de tela (`ScreenTitle`) ficam numa barra `Pico.royal`, em maiúsculas.
 - O menu principal põe as opções numa janela PET ("> MENU") e a policial
   (3×) à esquerda, sobre uma plataforma `Pico.royal`.
 - O mapa tem fundo preto com uma grade `Pico.royal` a 35% a cada 16 px;
@@ -140,7 +168,7 @@ Use só as 32 cores de `Pico`, a paleta do Picotron (as 16 do PICO-8 mais
   o nome do chefe. Toques são ignorados durante; com "reduzir movimento"
   no sistema, não aparece.
 - Texto: `Pico.white`.
-- Destaque: `Pico.yellow`. Foco: `focusFill` (`Pico.blue`).
+- Destaque: `AppColors.highlight` (`Pico.yellow`). Foco: `AppColors.focus` (`Pico.blue`).
 - Ataque: `Pico.red`. Suporte: `Pico.orange`. Recuperação: `Pico.green`.
 - Energia: `Pico.blue`.
 - Raridade (`rarityColor`): Comum `Pico.lightGray`, Incomum `Pico.blue`,
@@ -209,8 +237,12 @@ Tamanhos em px virtuais, dentro da tela:
 - Botões são PET: fundo `Pico.midnight`, borda `Pico.lavender` de 0,5 px e
   dois cantos cortados. O foco é o cursor do Battle Network: o botão
   preenchido de `Pico.blue`, texto `Pico.midnight` e borda branca de 1,5 px.
-  Cartas e nós do mapa seguem com a borda `Pico.yellow`. O overlay de foco
-  do Material não aparece nessa escala e não é usado.
+  Com o mouse por cima, o botão fica `Pico.royal` com borda branca fina
+  (o foco tem prioridade). Todos são `PetButton`. Os ícones dos cantos
+  (pausa, deck, "?") também
+  são PET, fora do foco do teclado. No mapa, o nó focado pelo teclado fica
+  preenchido de `Pico.blue`, como um botão. O overlay de foco do Material
+  não aparece nessa escala e não é usado.
 - Na batalha:
   - Deslizar o dedo em qualquer lugar fora da mão e dos ícones move uma casa na direção dominante.
     Continuar arrastando sem soltar move mais uma casa a cada ~18 px
@@ -231,8 +263,11 @@ Tamanhos em px virtuais, dentro da tela:
   - A pausa tem Continuar, Ver deck, Manual (por cima da run; "Voltar"
     volta à pausa), Configurações e Abandonar run, que pede confirmação
     e termina a run com o relatório.
-  - Teclado (desktop): setas/WASD movem, X/K usa a carta, Z/J passa para a
-    próxima.
+  - Teclado e mouse (desktop): setas/WASD movem; as cartas são do mouse.
+    Passar o mouse sobre uma carta a mostra ampliada, com a moldura de
+    seleção, sem pausar a batalha. Clicar e soltar dentro da carta a usa;
+    soltar fora cancela, como o dedo, e enquanto o botão está apertado a
+    batalha fica pausada. Não há teclas de carta.
 - Swipe e cartas usam `Listener` puro, sem arena de gestos, para tocar
   uma carta com um dedo sem cancelar o swipe do outro.
 - Vibração (`lib/ui/feedback.dart`):
@@ -242,6 +277,55 @@ Tamanhos em px virtuais, dentro da tela:
   - a jogadora toma dano: `hurtFeedback` (`heavyImpact`).
 - Quem toma dano pisca em branco: 3 ticks branco, 3 normal, duas vezes
   (`hurtFlashTicks`).
+
+## Tutorial de combate
+
+A primeira batalha do Ato 1 da primeira run é o tutorial
+(`lib/domain/battle/combat_tutorial.dart`). É uma luta de verdade, com
+recompensa e XP, contra um Capanga Atirador na linha de cima. A "Central"
+(o rádio da delegacia, não uma parceira) ensina uma coisa por vez e só
+segue quando a jogadora faz o que foi pedido:
+
+| Lição | Pede | Mão |
+| --- | --- | --- |
+| Movimento | andar até 2 painéis piscando (o 2º exige arrastar) | nenhuma |
+| Mira | alinhar com o capanga e acertar o Tiro Rápido; errou, as cartas voltam | Tiro Rápido, Tiro Mirado |
+| Ler carta | segurar (ou passar o mouse) e usar o Tiro Mirado | Tiro Mirado |
+| Energia | gastar a Energia; tocar carta cara avisa que falta Energia | 2 Tiros Mirados, Granada |
+| Desvio | escapar de 2 tiros; o 1º aviso congela a luta | Tiro Rápido |
+| Turno | esperar a CARGA encher; a mão nova congela até agir | 5 do deck |
+| Corrente | 3 Projéteis com até 2 s entre eles; quebrou, as cartas voltam | Tiro Rápido, Tiro Mirado, Escopeta |
+| Combo | Gancho na linha do inimigo, depois Cacetete na frente dele | Gancho, Cacetete |
+
+Depois vem a luta livre: o capanga volta com HP cheio, entra um segundo e
+tudo funciona normalmente. Até lá, os inimigos não morrem (ficam com 1 HP),
+o medidor só anda nas lições de Turno e a IA só age no Desvio e no Turno
+(`BattleState.enemiesActive`, `gaugeRunning`, `enemiesMortal`, `dealHand`).
+
+- A caixa da Central (`> CENTRAL`, moldura `AppColors.highlight`) fica
+  embaixo da grade, entre as pilhas e a mão; trechos entre `*` saem em
+  amarelo e o contador "1/2" aparece em lições que contam. Painéis-alvo,
+  a carta pedida e a janela de status piscam com moldura amarela.
+- Mão fantasma (`TutorialGhost`): uma mão semitransparente repete, em
+  loop de 1,6 s, o gesto da lição: desliza da policial para o painel-alvo
+  (mais longe na lição de arrastar), toca a carta pedida ou a segura (na
+  lição de ler carta). Aparece nas lições de movimento, mira, ler carta e
+  combo; some enquanto uma carta está segura e nos elogios. Com teclado e
+  mouse, não desliza (andar é das teclas): só vai até a carta e clica e,
+  na lição de ler carta, para sobre ela antes de clicar. Com "reduzir movimento", fica parada no fim do gesto. Arte:
+  `assets/images/icons/ghost_hand.png`, 16×16 px, mão apontando para
+  cima com a ponta do dedo no pixel (6, 1); sem o arquivo, um desenho
+  provisório é usado. Ao tocar, ela encolhe um pouco e um anel
+  `AppColors.highlight` marca o toque.
+- Teclado e mouse: a última entrada da batalha decide os textos
+  (`StarCopGame.keyboardInput`; começa ligado nos apps de desktop). Uma
+  tecla troca para os textos de setas/WASD e de clicar e passar o mouse
+  nas cartas; um toque de dedo volta aos de gestos. O mouse não troca o
+  modo.
+- Termina ao chegar na luta livre ou com "Pular tutorial" na pausa (pede
+  confirmação). O save guarda só `tutorialDone`; quem já tinha XP de
+  carreira antes dele não o recebe. Em Configurações, "Tutorial
+  Ligado/Desligado" faz a próxima run começar (ou não) com ele.
 
 ## Carreira (metaprogressão)
 

@@ -589,7 +589,7 @@ abstract final class SpriteFiles {
 /// Every sprite of the game, loaded once by [StarCopGame.onLoad]. Flutter
 /// widgets draw them too (see `SheetSprite`).
 class GameSprites {
-  GameSprites._(this._images, this._barrelTips);
+  GameSprites._(this._images, this._barrelTips, this._columnTops);
 
   /// Loads every file, calling [onProgress] with the share done (0 to 1)
   /// after each one.
@@ -607,10 +607,34 @@ class GameSprites {
       for (final path in SpriteFiles.guns.values)
         path: ?await _findBarrelTip(loaded[path]!),
       for (final path in SpriteFiles.enemies.values.toSet())
-        path: ?(SpriteFiles.enemyGunTips[path] ??
+        path:
+            ?(SpriteFiles.enemyGunTips[path] ??
             await _findEnemyGunTip(loaded[path]!)),
     };
-    return GameSprites._(loaded, tips);
+    final tops = <Image, List<int>>{
+      for (final path in {
+        ...SpriteFiles.enemies.values,
+        SpriteFiles._fallback,
+      })
+        loaded[path]!: ?await _findColumnTops(loaded[path]!),
+    };
+    return GameSprites._(loaded, tips, tops);
+  }
+
+  /// The topmost opaque row of each column of [image] (its height for an
+  /// empty column), so [opaqueTop] can tell where any frame's art starts.
+  static Future<List<int>?> _findColumnTops(Image image) async {
+    final data = await image.toByteData();
+    if (data == null) return null;
+    return [
+      for (var x = 0; x < image.width; x++)
+        () {
+          for (var y = 0; y < image.height; y++) {
+            if (data.getUint8((y * image.width + x) * 4 + 3) > 0) return y;
+          }
+          return image.height;
+        }(),
+    ];
   }
 
   /// The leftmost column of an enemy's attack frame (the second one, if
@@ -628,7 +652,10 @@ class GameSprites {
           if (data.getUint8((y * image.width + left + x) * 4 + 3) > 0) y,
       ];
       if (rows.isNotEmpty) {
-        return Vector2(x.toDouble(), ((rows.first + rows.last) ~/ 2).toDouble());
+        return Vector2(
+          x.toDouble(),
+          ((rows.first + rows.last) ~/ 2).toDouble(),
+        );
       }
     }
     return null;
@@ -658,12 +685,31 @@ class GameSprites {
   /// Barrel tip of each gun file, in its art pixels.
   final Map<String, Vector2> _barrelTips;
 
+  /// Topmost opaque row per column of each enemy file.
+  final Map<Image, List<int>> _columnTops;
+
+  /// The first row of [sprite]'s frame with any opaque pixel, in its art
+  /// pixels from the frame's top; null when its file was not scanned (only
+  /// enemies are) or the frame is empty.
+  double? opaqueTop(Sprite sprite) {
+    final tops = _columnTops[sprite.image];
+    if (tops == null) return null;
+    final left = sprite.srcPosition.x.toInt();
+    final right = (left + sprite.srcSize.x.toInt()).clamp(0, tops.length);
+    var top = sprite.image.height;
+    for (var x = left; x < right; x++) {
+      if (tops[x] < top) top = tops[x];
+    }
+    final row = top - sprite.srcPosition.y;
+    return row >= 0 && row < sprite.srcSize.y ? row : null;
+  }
+
   Sprite _file(String path) => Sprite(_images[path]!);
 
-  Sprite _frame(String path, int index, double size,{sizeY = 0}) => Sprite(
+  Sprite _frame(String path, int index, double size, {sizeY = 0}) => Sprite(
     _images[path]!,
     srcPosition: Vector2(index * size, 0),
-    srcSize: Vector2(size,sizeY>0?sizeY:size),
+    srcSize: Vector2(size, sizeY > 0 ? sizeY : size),
   );
 
   double sizeY = 0;
@@ -685,13 +731,15 @@ class GameSprites {
     ChipPose.consumo => playerConsumo,
   };
 
-  /// Muzzle flash, drawn in front of the player while shooting and at the
-  /// Drone's barrel.
-  late final Sprite muzzle = Sprite(
-    _images[SpriteFiles.muzzle]!,
-    srcPosition: Vector2(0, 0),
-    srcSize: Vector2.all(8),
-  );
+  /// Muzzle flash, drawn in front of the player while shooting, at the
+  /// Drone's barrel and at an enemy's gun: square frames side by side
+  /// (3 of 8x8), played once per shot (see [muzzleFrame]).
+  late final List<Sprite> muzzle = _sheet(SpriteFiles.muzzle);
+
+  /// The [muzzle] frame [elapsed] ticks into a flash that lasts [duration]
+  /// ticks: the frames split the flash evenly, the last one holds.
+  Sprite muzzleFrame(int elapsed, int duration) =>
+      muzzle[(elapsed * muzzle.length ~/ duration).clamp(0, muzzle.length - 1)];
 
   /// Cropped to the coin: the file has a lot of empty border.
   late final Sprite credits = Sprite(
@@ -778,7 +826,6 @@ class GameSprites {
   late final List<Sprite> cut = [
     for (var i = 0; i < 4; i++) _frame(SpriteFiles.cut, i, 16),
   ];
- 
 
   /// The middle 16x24 of the slash: a Foice cut.
   // late final Sprite cut = Sprite(

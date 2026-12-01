@@ -4,14 +4,16 @@ import '../../domain/chips/battle_chip.dart';
 import '../../game/audio.dart';
 import '../../game/settings.dart';
 import '../../game/star_cop_game.dart';
+import '../../game/tutorial_progress.dart';
 import '../../l10n/l10n.dart';
+import '../components/components.dart';
 import '../feedback.dart';
 import '../theme.dart';
 import '../widgets/card_showcase.dart';
 import '../widgets/chip_picker.dart';
 
-/// Pause icon in battle: a button to resume (a stray tap doesn't) and one
-/// to the settings.
+/// Pause icon in battle: a button to resume (a stray tap doesn't), the
+/// deck, the manual, the settings, and quitting.
 class PauseOverlay extends StatelessWidget {
   const PauseOverlay({super.key, required this.game});
 
@@ -20,46 +22,83 @@ class PauseOverlay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return ColoredBox(
-      color: Pico.black.withValues(alpha: 0.7),
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(l10n.pauseTitle, style: GbText.title),
-            Text(
-              l10n.pauseTime(game.run.playTime),
-              style: GbText.small.copyWith(color: Pico.yellow),
-            ),
-            const SizedBox(height: 8),
-            for (final (i, (label, action)) in [
-              (l10n.commonContinue, game.closeMenus),
-              (l10n.pauseViewDeck, game.showDeck),
-              (l10n.commonManual, game.openManualOverRun),
-              (l10n.commonSettings, game.openSettings),
-              // Saved: "Continuar" on the title screen picks it up.
-              (l10n.commonMainMenu, game.saveAndQuit),
-            ].indexed) ...[
-              FilledButton(
-                autofocus: i == 0,
-                onPressed: withTap(action),
-                child: Text(label),
-              ),
-              const SizedBox(height: 4),
-            ],
-            const SizedBox(height: 4),
-            FilledButton(
-              onPressed: withTap(
-                () => showDialog<void>(
+    return Scrim(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ScreenTitle(l10n.pauseTitle),
+          const SizedBox(height: Space.xs),
+          Text(l10n.pauseTime(game.run.playTime), style: GbText.highlight),
+          const SizedBox(height: Space.lg),
+          PetMenu(
+            children: [
+              for (final (i, (label, action)) in [
+                (l10n.commonContinue, game.closeMenus),
+                (l10n.pauseViewDeck, game.showDeck),
+                (l10n.commonManual, game.openManualOverRun),
+                (l10n.commonSettings, game.openSettings),
+                // Saved: "Continuar" on the title screen picks it up.
+                (l10n.commonMainMenu, game.saveAndQuit),
+              ].indexed)
+                PetButton(label: label, autofocus: i == 0, onPressed: action),
+              if (game.tutorial != null)
+                PetButton(
+                  label: l10n.tutorialSkip,
+                  variant: PetButtonVariant.danger,
+                  onPressed: () => showDialog<void>(
+                    context: context,
+                    barrierColor: AppColors.scrim,
+                    builder: (_) => _SkipTutorialDialog(game: game),
+                  ),
+                ),
+              PetButton(
+                label: l10n.pauseAbandon,
+                variant: PetButtonVariant.danger,
+                onPressed: () => showDialog<void>(
                   context: context,
-                  barrierColor: Pico.black.withValues(alpha: 0.6),
+                  barrierColor: AppColors.scrim,
                   builder: (_) => _AbandonDialog(game: game),
                 ),
               ),
-              child: Text(
-                l10n.pauseAbandon,
-                style: GbText.body.copyWith(color: Pico.coral),
-              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "Pular tutorial?": the rest of the battle is a normal one; focus on
+/// "Voltar".
+class _SkipTutorialDialog extends StatelessWidget {
+  const _SkipTutorialDialog({required this.game});
+
+  final StarCopGame game;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final navigator = Navigator.of(context);
+    return VirtualScreen(
+      child: Center(
+        child: PetDialog(
+          width: 180,
+          accent: AppColors.caution,
+          title: l10n.tutorialSkipTitle,
+          message: l10n.tutorialSkipBody,
+          actions: [
+            PetButton(
+              label: l10n.commonBack,
+              autofocus: true,
+              onPressed: navigator.pop,
+            ),
+            PetButton(
+              label: l10n.tutorialSkipConfirm,
+              variant: PetButtonVariant.danger,
+              onPressed: () {
+                navigator.pop();
+                game.skipTutorial();
+              },
             ),
           ],
         ),
@@ -77,58 +116,29 @@ class _AbandonDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final navigator = Navigator.of(context);
     return VirtualScreen(
-      size: wideScreen,
       child: Center(
-        child: Container(
+        child: PetDialog(
           width: 180,
-          decoration: petWindowFramed(Pico.coral),
-          clipBehavior: Clip.hardEdge,
-          child: Material(
-            type: MaterialType.transparency,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Container(
-                  color: Pico.coral,
-                  padding: const EdgeInsets.fromLTRB(4, 2, 4, 1),
-                  child: Text(
-                    l10n.abandonTitle,
-                    style: GbText.body.copyWith(color: Pico.midnight),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(4),
-                  child: Text(l10n.abandonBody, style: GbText.small),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      TextButton(
-                        autofocus: true,
-                        onPressed: withTap(() => Navigator.of(context).pop()),
-                        child: Text(l10n.commonBack),
-                      ),
-                      const SizedBox(width: 6),
-                      TextButton(
-                        onPressed: withTap(() {
-                          Navigator.of(context).pop();
-                          game.abandonRun();
-                        }),
-                        child: Text(
-                          l10n.abandonConfirm,
-                          style: GbText.body.copyWith(color: Pico.coral),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+          accent: AppColors.caution,
+          title: l10n.abandonTitle,
+          message: l10n.abandonBody,
+          actions: [
+            PetButton(
+              label: l10n.commonBack,
+              autofocus: true,
+              onPressed: navigator.pop,
             ),
-          ),
+            PetButton(
+              label: l10n.abandonConfirm,
+              variant: PetButtonVariant.danger,
+              onPressed: () {
+                navigator.pop();
+                game.abandonRun();
+              },
+            ),
+          ],
         ),
       ),
     );
@@ -154,6 +164,7 @@ class _SettingsOverlayState extends State<SettingsOverlay> {
 
   final _audio = GameAudio.instance;
   final _settings = GameSettings.instance;
+  final _tutorial = TutorialProgress.instance;
 
   void _setMusic(double volume) =>
       setState(() => _audio.setMusicVolume(volume));
@@ -163,26 +174,21 @@ class _SettingsOverlayState extends State<SettingsOverlay> {
     _audio.play(Sfx.tap);
   }
 
+  void _setMuted(bool muted) {
+    if (_audio.muted != muted) setState(_audio.toggleMute);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Scanlines(
       child: Padding(
-        padding: const EdgeInsets.all(6),
+        padding: const EdgeInsets.all(Space.lg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Screen heading: the PET title bar, in capitals.
-            Container(
-              alignment: Alignment.center,
-              color: petTitleBar,
-              padding: const EdgeInsets.fromLTRB(8, 2, 8, 1),
-              child: Text(
-                l10n.settingsTitle.toUpperCase(),
-                style: GbText.title,
-              ),
-            ),
-            const SizedBox(height: 8),
+            ScreenTitle(l10n.settingsTitle, expand: true),
+            const SizedBox(height: Space.xl),
             // The two windows side by side, same height, in the middle.
             Expanded(
               child: Center(
@@ -191,76 +197,63 @@ class _SettingsOverlayState extends State<SettingsOverlay> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Expanded(
-                        child: _SettingsWindow(
+                        child: PetWindow(
                           title: l10n.settingsSound,
-                          children: [
-                            _VolumeRow(
-                              label: l10n.settingsMusic,
-                              volume: _audio.musicVolume,
-                              muted: _audio.muted,
-                              step: _volumeStep,
-                              onChange: _setMusic,
-                              autofocus: true,
-                            ),
-                            const SizedBox(height: 5),
-                            _VolumeRow(
-                              label: l10n.settingsEffects,
-                              volume: _audio.sfxVolume,
-                              muted: _audio.muted,
-                              step: _volumeStep,
-                              onChange: _setSfx,
-                            ),
-                            const SizedBox(height: 6),
-                            Row(
-                              children: [
-                                _RowLabel(l10n.settingsAudio),
-                                _ChoiceButton(
-                                  text: l10n.settingsOn,
-                                  selected: !_audio.muted,
-                                  onPressed: () {
-                                    if (_audio.muted)
-                                      setState(_audio.toggleMute);
-                                  },
-                                ),
-                                const SizedBox(width: 3),
-                                _ChoiceButton(
-                                  text: l10n.settingsOff,
-                                  selected: _audio.muted,
-                                  onPressed: () {
-                                    if (!_audio.muted)
-                                      setState(_audio.toggleMute);
-                                  },
-                                ),
-                              ],
-                            ),
-                          ],
+                          padding: const EdgeInsets.all(5),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _VolumeRow(
+                                label: l10n.settingsMusic,
+                                volume: _audio.musicVolume,
+                                muted: _audio.muted,
+                                step: _volumeStep,
+                                onChange: _setMusic,
+                                autofocus: true,
+                              ),
+                              const SizedBox(height: 5),
+                              _VolumeRow(
+                                label: l10n.settingsEffects,
+                                volume: _audio.sfxVolume,
+                                muted: _audio.muted,
+                                step: _volumeStep,
+                                onChange: _setSfx,
+                              ),
+                              const SizedBox(height: Space.lg),
+                              Row(
+                                children: [
+                                  _RowLabel(l10n.settingsAudio),
+                                  PetButton(
+                                    label: l10n.settingsOn,
+                                    selected: !_audio.muted,
+                                    onPressed: () => _setMuted(false),
+                                  ),
+                                  const SizedBox(width: Space.sm),
+                                  PetButton(
+                                    label: l10n.settingsOff,
+                                    selected: _audio.muted,
+                                    onPressed: () => _setMuted(true),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: Space.lg),
                       SizedBox(
                         width: _languageWidth,
-                        child: _SettingsWindow(
+                        child: PetMenu(
                           title: l10n.settingsLanguage,
                           children: [
-                            for (final (i, language)
-                                in GameLanguage.values.indexed) ...[
-                              if (i > 0) const SizedBox(height: 3),
-                              _ChoiceButton(
-                                text: language.label,
+                            for (final language in GameLanguage.values)
+                              PetButton(
+                                label: language.label,
                                 selected: language == _settings.language.value,
                                 onPressed: () => setState(
                                   () => _settings.setLanguage(language),
                                 ),
                               ),
-                            ],
-                            /* const SizedBox(height: 5),
-                            Text(
-                              l10n.settingsLanguageHint,
-                              style: GbText.small.copyWith(
-                                color: Pico.lightGray,
-                              ),
-                            ),
-                            */
                           ],
                         ),
                       ),
@@ -269,50 +262,33 @@ class _SettingsOverlayState extends State<SettingsOverlay> {
                 ),
               ),
             ),
-            Align(
-              alignment: Alignment.centerRight,
-              child: FilledButton(
-                onPressed: withTap(widget.game.closeSettings),
-                child: Text(l10n.commonBack),
-              ),
+            // "Tutorial": on, the next run starts with the combat tutorial.
+            Row(
+              children: [
+                _RowLabel(l10n.settingsTutorial),
+                PetButton(
+                  label: l10n.settingsOn,
+                  selected: !_tutorial.done,
+                  onPressed: () => setState(() => _tutorial.done = false),
+                ),
+                const SizedBox(width: Space.sm),
+                PetButton(
+                  label: l10n.settingsTutorialOff,
+                  selected: _tutorial.done,
+                  onPressed: () => setState(() => _tutorial.done = true),
+                ),
+                const Spacer(),
+                PetButton(
+                  label: l10n.commonBack,
+                  onPressed: widget.game.closeSettings,
+                ),
+              ],
             ),
           ],
         ),
       ),
     );
   }
-}
-
-/// A PET window with a "> TITLE" bar over [children].
-class _SettingsWindow extends StatelessWidget {
-  const _SettingsWindow({required this.title, required this.children});
-
-  final String title;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    decoration: petWindow,
-    clipBehavior: Clip.hardEdge,
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Container(
-          color: petTitleBar,
-          padding: const EdgeInsets.fromLTRB(4, 1, 4, 0),
-          child: Text('> $title', style: GbText.small, maxLines: 1),
-        ),
-        Padding(
-          padding: const EdgeInsets.all(5),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: children,
-          ),
-        ),
-      ],
-    ),
-  );
 }
 
 /// The label column of the sound window's rows.
@@ -350,16 +326,17 @@ class _VolumeRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final level = (volume * _cells).round();
-    final fill = muted ? Pico.darkGray : Pico.blue;
+    final fill = muted ? AppColors.textDisabled : AppColors.focus;
     return Row(
       children: [
         _RowLabel(label),
-        _StepButton(
-          text: '-',
+        PetButton(
+          label: '-',
+          size: PetButtonSize.compact,
           autofocus: autofocus,
           onPressed: level > 0 ? () => onChange(volume - step) : null,
         ),
-        const SizedBox(width: 3),
+        const SizedBox(width: Space.sm),
         for (var i = 0; i < _cells; i++)
           GestureDetector(
             onTap: withTap(() => onChange((i + 1) / _cells)),
@@ -370,22 +347,26 @@ class _VolumeRow extends StatelessWidget {
                 width: 6,
                 height: 9,
                 decoration: BoxDecoration(
-                  color: i < level ? fill : Pico.darkBlue,
-                  border: Border.all(color: petTitleBar, width: 0.5),
+                  color: i < level ? fill : AppColors.background,
+                  border: Border.all(
+                    color: AppColors.frame,
+                    width: Stroke.hairline,
+                  ),
                 ),
               ),
             ),
           ),
-        const SizedBox(width: 3),
-        _StepButton(
-          text: '+',
+        const SizedBox(width: Space.sm),
+        PetButton(
+          label: '+',
+          size: PetButtonSize.compact,
           onPressed: level < _cells ? () => onChange(volume + step) : null,
         ),
         Expanded(
           child: Text(
             context.l10n.settingsVolume(level * 10),
             style: GbText.body.copyWith(
-              color: muted ? Pico.darkGray : Pico.white,
+              color: muted ? AppColors.textDisabled : AppColors.text,
             ),
             textAlign: TextAlign.right,
           ),
@@ -393,66 +374,6 @@ class _VolumeRow extends StatelessWidget {
       ],
     );
   }
-}
-
-/// A small PET button for "-" and "+".
-class _StepButton extends StatelessWidget {
-  const _StepButton({
-    required this.text,
-    required this.onPressed,
-    this.autofocus = false,
-  });
-
-  final String text;
-  final VoidCallback? onPressed;
-  final bool autofocus;
-
-  @override
-  Widget build(BuildContext context) => FilledButton(
-    autofocus: autofocus,
-    style: const ButtonStyle(
-      padding: WidgetStatePropertyAll(EdgeInsets.fromLTRB(4, 1, 4, 0)),
-    ),
-    onPressed: withTap(onPressed),
-    child: Text(text),
-  );
-}
-
-/// One option of a choice (sound on or muted, the language): a PET button
-/// framed in [Pico.yellow], its text yellow too, while it is the current
-/// one; the others gray.
-class _ChoiceButton extends StatelessWidget {
-  const _ChoiceButton({
-    required this.text,
-    required this.selected,
-    required this.onPressed,
-  });
-
-  final String text;
-  final bool selected;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) => FilledButton(
-    style: ButtonStyle(
-      side: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.focused)
-            ? const BorderSide(color: Pico.white, width: focusBorder)
-            : selected
-            ? const BorderSide(color: Pico.yellow)
-            : const BorderSide(color: Pico.lavender, width: 0.5),
-      ),
-      foregroundColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.focused)
-            ? Pico.midnight
-            : selected
-            ? Pico.yellow
-            : Pico.lightGray,
-      ),
-    ),
-    onPressed: withTap(onPressed),
-    child: Text(text),
-  );
 }
 
 /// Deck icon in battle, or "Deck" on the map: the run's deck, read-only.
@@ -512,44 +433,30 @@ class _DeckOverlayState extends State<DeckOverlay> {
     return GestureDetector(
       onTap: withTap(game.closeMenus),
       child: ColoredBox(
-        color: Pico.darkBlue.withValues(alpha: 0.95),
+        color: AppColors.overlay,
         child: Padding(
-          padding: const EdgeInsets.all(4),
+          padding: Insets.screen,
           child: Column(
             children: [
               if (deck != null)
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    for (final t in _DeckTab.values)
-                      GestureDetector(
-                        onTap: withTap(() => setState(() => _tab = t)),
-                        child: Container(
-                          margin: const EdgeInsets.symmetric(horizontal: 2),
-                          padding: buttonPadding,
-                          decoration: BoxDecoration(
-                            color: t == tab ? Pico.blue : Pico.midnight,
-                            border: Border.all(color: petTitleBar),
-                          ),
-                          child: Text(
-                            l10n.deckTab(t.label(l10n), cards(t).length),
-                            style: GbText.body.copyWith(
-                              color: t == tab ? Pico.midnight : Pico.white,
-                            ),
-                          ),
-                        ),
+                    for (final (i, t) in _DeckTab.values.indexed) ...[
+                      if (i > 0) const SizedBox(width: Space.md),
+                      PetButton(
+                        label: l10n.deckTab(t.label(l10n), cards(t).length),
+                        size: PetButtonSize.small,
+                        active: t == tab,
+                        onPressed: () => setState(() => _tab = t),
                       ),
+                    ],
                   ],
                 ),
-              const SizedBox(height: 4),
+              const SizedBox(height: Space.md),
               Expanded(
                 child: shown.isEmpty
-                    ? Center(
-                        child: Text(
-                          l10n.deckEmpty,
-                          style: GbText.small.copyWith(color: Pico.lightGray),
-                        ),
-                      )
+                    ? Center(child: Text(l10n.deckEmpty, style: GbText.muted))
                     : ChipPicker(
                         title: deck == null
                             ? l10n.deckHintRun(shown.length)

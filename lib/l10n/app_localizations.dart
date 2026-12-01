@@ -4075,7 +4075,7 @@ abstract class AppLocalizations {
   /// Manual: controles de teclado. Os nomes de tecla (WASD, X, K, Z, J) não se traduzem.
   ///
   /// In pt, this message translates to:
-  /// **'Teclado: *setas* ou *WASD* movem. *X* ou *K* usa a carta. *Z* ou *J* passa para a próxima.'**
+  /// **'Teclado e mouse: *setas* ou *WASD* movem. *Passe o mouse* numa carta para lê-la; *clique e solte* nela para usar.'**
   String get manualControlsKeyboard;
 
   /// No description provided for @manualControlsIcons.
@@ -4111,7 +4111,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualBattleWarning.
   ///
   /// In pt, this message translates to:
-  /// **'Painéis em vermelho e o *sinal* piscando sobre o inimigo avisam onde e quando o ataque vai cair.'**
+  /// **'Painéis em vermelho e o *sinal de alerta* piscando sobre o inimigo avisam onde e quando o ataque vai cair.'**
   String get manualBattleWarning;
 
   /// No description provided for @manualBattleTurn.
@@ -6256,7 +6256,7 @@ abstract class AppLocalizations {
   /// **'Novas cartas e relíquias entram nas próximas runs.'**
   String get careerUnlocked;
 
-  /// Comenda: concluir o Ato 1. Libera o deck Projétil.
+  /// Condecoração: concluir o Ato 1. Libera o deck Projétil.
   ///
   /// In pt, this message translates to:
   /// **'Primeira Missão'**
@@ -6304,10 +6304,10 @@ abstract class AppLocalizations {
   /// **'use {count} cartas de Energia (somando as runs)'**
   String commendationHighVoltageTask(int count);
 
-  /// No lugar da descrição de um deck bloqueado: a comenda que o libera e o progresso.
+  /// No lugar da descrição de um deck bloqueado: a Condecoração que o libera e o progresso.
   ///
   /// In pt, this message translates to:
-  /// **'BLOQUEADO · Comenda {name}: {task} ({done}/{goal})'**
+  /// **'BLOQUEADO · Condecoração {name}: {task} ({done}/{goal})'**
   String deckSelectLocked(String name, String task, int done, int goal);
 
   /// Título da janela do fim de run quando só comendas foram ganhas, em maiúsculas.
@@ -6405,6 +6405,198 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Liberada na patente {rank} ({xp} XP de carreira)'**
   String compendiumLockedHint(String rank, int xp);
+
+  /// Configurações: ligado, a próxima run começa com o tutorial de combate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tutorial'**
+  String get settingsTutorial;
+
+  /// No description provided for @settingsTutorialOff.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desligado'**
+  String get settingsTutorialOff;
+
+  /// Tutorial: quem fala na caixa (o rádio da delegacia).
+  ///
+  /// In pt, this message translates to:
+  /// **'> CENTRAL'**
+  String get tutorialCentral;
+
+  /// No description provided for @tutorialMove.
+  ///
+  /// In pt, this message translates to:
+  /// **'*Deslize o dedo* em qualquer lugar para andar até o painel piscando.'**
+  String get tutorialMove;
+
+  /// No description provided for @tutorialMoveDrag.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agora *continue arrastando* sem soltar para andar várias casas.'**
+  String get tutorialMoveDrag;
+
+  /// Tutorial, jogando com teclado e mouse: o mesmo que tutorialMove.
+  ///
+  /// In pt, this message translates to:
+  /// **'Use as *setas* ou *WASD* para andar até o painel piscando.'**
+  String get tutorialMoveKeys;
+
+  /// No description provided for @tutorialMoveDragKeys.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agora *segure a tecla* para andar várias casas seguidas.'**
+  String get tutorialMoveDragKeys;
+
+  /// No description provided for @tutorialAimKeys.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você atira sempre para a direita. Fique na *linha do capanga* e *clique* em *{card}*.'**
+  String tutorialAimKeys(String card);
+
+  /// No description provided for @tutorialHoldKeys.
+  ///
+  /// In pt, this message translates to:
+  /// **'*Passe o mouse* sobre {card} para ler a carta. *Clique e solte em cima* para usar; solte fora para cancelar.'**
+  String tutorialHoldKeys(String card);
+
+  /// No description provided for @tutorialAim.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você atira sempre para a direita. Fique na *linha do capanga* e use *{card}*.'**
+  String tutorialAim(String card);
+
+  /// No description provided for @tutorialAimMiss.
+  ///
+  /// In pt, this message translates to:
+  /// **'Errou! Alinhe-se com ele *antes* de usar a carta.'**
+  String get tutorialAimMiss;
+
+  /// No description provided for @tutorialHold.
+  ///
+  /// In pt, this message translates to:
+  /// **'*Segure* {card} para ler a carta: a luta para. *Solte em cima* para usar.'**
+  String tutorialHold(String card);
+
+  /// No description provided for @tutorialEnergy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você começa o jogo com *3 de Energia Máxima* a cada turno. Azul: custo. Vermelho: dano. Gaste sua Energia!'**
+  String get tutorialEnergy;
+
+  /// No description provided for @tutorialEnergyShort.
+  ///
+  /// In pt, this message translates to:
+  /// **'*Falta Energia* para essa carta. Escolha outra.'**
+  String get tutorialEnergyShort;
+
+  /// No description provided for @tutorialEnergyLeft.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sobrou Energia, mas ela *não acumula*: cada turno novo traz sua ENERGIA MÁXIMA.'**
+  String get tutorialEnergyLeft;
+
+  /// No description provided for @tutorialEnergyDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Isso! A Energia volta *cheia* a cada mão nova.'**
+  String get tutorialEnergyDone;
+
+  /// No description provided for @tutorialDodge.
+  ///
+  /// In pt, this message translates to:
+  /// **'Painéis marcados em *BRANCO* e o *sinal* piscando: o tiro vai passar ali. Saia da linha!'**
+  String get tutorialDodge;
+
+  /// No description provided for @tutorialDodgeHit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atingida! Fuja dos painéis marcados em *BRANCO* antes do tiro.'**
+  String get tutorialDodgeHit;
+
+  /// No description provided for @tutorialTurn.
+  ///
+  /// In pt, this message translates to:
+  /// **'A *CARGA* enche a cada 10 s: a mão vai para o descarte e você compra *5 cartas*.'**
+  String get tutorialTurn;
+
+  /// No description provided for @tutorialTurnFreeze.
+  ///
+  /// In pt, this message translates to:
+  /// **'Novo turno: a luta *congela* até você agir. Planeje, depois mova ou use uma carta.'**
+  String get tutorialTurnFreeze;
+
+  /// No description provided for @tutorialChain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cartas da *mesma família* com até *2 s* entre elas formam uma *corrente*. Use as 3!'**
+  String get tutorialChain;
+
+  /// No description provided for @tutorialChainBroken.
+  ///
+  /// In pt, this message translates to:
+  /// **'A corrente quebrou: no máximo *2 s* entre uma carta e outra. De novo!'**
+  String get tutorialChainBroken;
+
+  /// No description provided for @tutorialChainDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Corrente de 3: dano *×1,5* e o alvo fica *Marcado*.'**
+  String get tutorialChainDone;
+
+  /// No description provided for @tutorialHook.
+  ///
+  /// In pt, this message translates to:
+  /// **'*{card}* puxa o inimigo para perto e o atordoa. Alinhe-se e use!'**
+  String tutorialHook(String card);
+
+  /// No description provided for @tutorialBaton.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agora fique *na frente dele* e use a carta *{card}*.'**
+  String tutorialBaton(String card);
+
+  /// No description provided for @tutorialComboMiss.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu. De novo: primeiro *puxe*, depois *golpeie* de perto.'**
+  String get tutorialComboMiss;
+
+  /// No description provided for @tutorialGood.
+  ///
+  /// In pt, this message translates to:
+  /// **'Muito bem!'**
+  String get tutorialGood;
+
+  /// No description provided for @tutorialFree.
+  ///
+  /// In pt, this message translates to:
+  /// **'Treino concluído. Agora é com você: *derrote os capangas*!'**
+  String get tutorialFree;
+
+  /// No description provided for @tutorialSkip.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pular tutorial'**
+  String get tutorialSkip;
+
+  /// No description provided for @tutorialSkipTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pular tutorial?'**
+  String get tutorialSkipTitle;
+
+  /// No description provided for @tutorialSkipBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'O resto da luta fica normal. Dá para rever nas Configurações.'**
+  String get tutorialSkipBody;
+
+  /// No description provided for @tutorialSkipConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pular'**
+  String get tutorialSkipConfirm;
 }
 
 class _AppLocalizationsDelegate

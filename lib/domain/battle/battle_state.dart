@@ -1090,6 +1090,38 @@ class BattleState {
 
   void dismissPeek() => peekOpen = false;
 
+  // ------------------------------------------------- scripted (tutorial)
+
+  /// Enemies run their behavior. Off, they stand still and don't attack
+  /// (their statuses still count down).
+  bool enemiesActive = true;
+
+  /// The gauge fills over time. Off, no new hand is drawn.
+  bool gaugeRunning = true;
+
+  /// Off, no enemy drops below 1 HP: a scripted lesson can't end the
+  /// battle before it is over.
+  bool enemiesMortal = true;
+
+  /// Replaces the hand with one card of each of [defs], taken from the draw
+  /// or discard pile (a def with no copy left is skipped), and refills the
+  /// Energy. The old hand goes to the discard pile.
+  void dealHand(List<ChipDef> defs) {
+    deck.discardHand();
+    for (final def in defs) {
+      deck.pullToHand(def);
+    }
+    energy = energyMax;
+    energyBonus = 0;
+    selectedIndex = 0;
+  }
+
+  /// Fills the gauge to [share] (0 to 1) of a full turn.
+  void setGauge(double share) {
+    gauge = (gaugeTicks * share).round().clamp(0, gaugeTicks);
+    _gaugeProgress = 0;
+  }
+
   bool get gaugeFull => gauge >= gaugeTicks;
 
   /// Every new hand (the start of each turn) freezes the battle until the
@@ -1237,6 +1269,13 @@ class BattleState {
     }
 
     ticks++;
+    if (gaugeRunning) _advanceGauge();
+    if (_chainTicks > 0 && --_chainTicks == 0) chainCount = 0;
+    _refillHand();
+    _tickRest(input);
+  }
+
+  void _advanceGauge() {
     _gaugeProgress +=
         100 +
         gaugeSpeedBonus +
@@ -1246,8 +1285,9 @@ class BattleState {
     for (; _gaugeProgress >= 100; _gaugeProgress -= 100) {
       if (!gaugeFull) gauge++;
     }
-    if (_chainTicks > 0 && --_chainTicks == 0) chainCount = 0;
-    _refillHand();
+  }
+
+  void _tickRest(PlayerInput input) {
     _updatePlayer(input);
     if (hasRelic(Relics.escortDrone) && ticks % droneEvery == 0) {
       projectiles.add(
@@ -1309,6 +1349,11 @@ class BattleState {
     rings.removeWhere((r) => r.ticksLeft <= 0);
     if (glitchTicks > 0) glitchTicks--;
     if (energyGlowTicks > 0) energyGlowTicks--;
+    if (!enemiesMortal) {
+      for (final enemy in enemies) {
+        if (enemy.hp < 1) enemy.hp = 1;
+      }
+    }
     for (final enemy in enemies) {
       if (enemy.isDead) {
         events.add(BattleEvent(BattleEventKind.death, unit: enemy));
@@ -3035,6 +3080,7 @@ class BattleState {
         _interrupt(enemy);
         continue;
       }
+      if (!enemiesActive) continue;
       // Wet enemies act at half speed.
       if (enemy.has(Status.wet) && ticks.isOdd) continue;
       enemy.def.behavior.tick(enemy, this);

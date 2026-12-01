@@ -8,8 +8,7 @@ import '../star_cop_game.dart';
 /// Battle backdrop: [tile] repeated over the whole view, scrolling
 /// diagonally. The offset moves in whole pixels so the pixel art doesn't
 /// shimmer. Stops while the battle is halted (pause, deck view).
-class ScrollingBackground extends Component
-    with HasGameReference<StarCopGame> {
+class ScrollingBackground extends Component with HasGameReference<StarCopGame> {
   ScrollingBackground(this.tile, {this.speedX = 8, this.speedY = 8})
     : super(priority: -100);
 

@@ -14,7 +14,6 @@ class PlayerAttackArt {
   PlayerAttackArt(GameSprites sprites, this.def)
     : body = sprites.playerPose(def.pose),
       held = sprites.held(def),
-      muzzle = sprites.muzzle,
       _barrelTip = sprites.barrelTip(def);
 
   final ChipDef def;
@@ -24,8 +23,6 @@ class PlayerAttackArt {
 
   /// The card's weapon or gun; null for cards used bare-handed.
   final Sprite? held;
-
-  final Sprite muzzle;
 
   /// Where the gun fires from, in the gun's art pixels.
   final Vector2? _barrelTip;
@@ -84,7 +81,8 @@ class PlayerAttackArt {
     return fist - grip;
   }
 
-  /// Top-left corner of the muzzle flash: from the gun's tip, or in front
+  /// Top-left corner of the muzzle flash (its frame comes from
+  /// `GameSprites.muzzleFrame`): from the gun's tip, or in front
   /// of the bare hand without one. Only Projectile cards flash: null for
   /// the others (energy shots, blows) and for poses that don't fire.
   Vector2? get muzzleAt {

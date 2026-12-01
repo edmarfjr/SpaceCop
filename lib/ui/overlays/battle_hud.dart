@@ -1,18 +1,23 @@
-import 'package:flame/components.dart' show Sprite;
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../domain/battle/battle_state.dart';
+import '../../domain/battle/combat_tutorial.dart' show tutorialBlink;
+import '../../domain/chips/battle_chip.dart';
 import '../../domain/chips/chip_library.dart';
 import '../../domain/run/relics.dart';
 import '../../game/battle/battle_world.dart';
 import '../../game/star_cop_game.dart';
 import '../../game/sprites.dart';
 import '../../l10n/l10n.dart';
+import '../components/components.dart';
 import '../feedback.dart';
 import '../theme.dart';
 import '../widgets/chip_card_view.dart';
 import '../widgets/sheet_sprite.dart';
+import 'tutorial_hud.dart';
 
 /// HP, gauge, Energy and the current hand, drawn by Flutter over the grid.
 ///
@@ -31,6 +36,7 @@ class BattleHud extends StatelessWidget {
     final world = game.battleWorld;
     if (world == null) return const SizedBox.shrink();
     final battle = world.battle;
+    final tutorial = world.tutorial;
 
     return ValueListenableBuilder<int>(
       valueListenable: world.revision,
@@ -38,12 +44,26 @@ class BattleHud extends StatelessWidget {
         children: [
           // Behind everything else, so the chips and icons get their taps.
           Positioned.fill(child: _SwipeArea(world: world)),
+          // The tutorial's target panels are framed by the grid itself
+          // (GridComponent), under the fighters.
           // The column left of the grid: status, selected card, piles.
           Positioned(
             top: 2,
             left: 2,
             width: _gridLeft - 6,
-            child: IgnorePointer(child: _PlayerStatus(battle: battle)),
+            child: IgnorePointer(
+              child: DecoratedBox(
+                // The tutorial points at the Energy and the gauge.
+                position: DecorationPosition.foreground,
+                decoration:
+                    tutorial != null &&
+                        tutorial.statusHint &&
+                        tutorialBlink(battle)
+                    ? outline(AppColors.highlight)
+                    : const BoxDecoration(),
+                child: _PlayerStatus(battle: battle),
+              ),
+            ),
           ),
           Positioned(
             bottom: 2,
@@ -71,7 +91,7 @@ class BattleHud extends StatelessWidget {
                   ? Text(
                       context.l10n.hudWaiting,
                       textAlign: TextAlign.center,
-                      style: GbText.small.copyWith(color: Pico.yellow),
+                      style: GbText.highlight,
                     )
                   : _Info(battle: battle),
             ),
@@ -81,20 +101,57 @@ class BattleHud extends StatelessWidget {
             right: 2,
             child: Row(
               children: [
-                HudIconButton(
-                  icon: game.sprites.deckIcon,
-                  onTap: game.showDeck,
+                PetIconButton(
+                  icon: SheetSprite(sprite: game.sprites.deckIcon),
+                  onPressed: game.showDeck,
                 ),
-                const SizedBox(width: 4),
-                HudIconButton(icon: game.sprites.pauseIcon, onTap: game.pause),
+                const SizedBox(width: Space.md),
+                PetIconButton(
+                  icon: SheetSprite(sprite: game.sprites.pauseIcon),
+                  onPressed: game.pause,
+                ),
               ],
             ),
           ),
-          Positioned(
-            bottom: 2,
-            right: 2,
-            child: _Hand(world: world, sprites: game.sprites),
-          ),
+          if (tutorial == null || tutorial.showHand)
+            Positioned(
+              bottom: 2,
+              right: 2,
+              child: _Hand(
+                world: world,
+                sprites: game.sprites,
+                hint: tutorial?.card,
+              ),
+            ),
+          // The Central's line, between the piles and the hand.
+          if (tutorial != null)
+            Positioned(
+              left: _gridLeft - 2,
+              bottom: 2,
+              width: _tutorialWidth,
+              child: IgnorePointer(
+                child: TutorialBox(
+                  tutorial: tutorial,
+                  keyboard: game.keyboardInput,
+                ),
+              ),
+            ),
+          // The gesture the lesson asks for, acted out over the grid and
+          // the hand.
+          if (tutorial != null)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: TutorialGhost(
+                  key: const ValueKey('tutorialGhost'),
+                  gesture: ghostGesture(
+                    tutorial,
+                    battle,
+                    keyboard: game.keyboardInput,
+                    holding: world.held != null,
+                  ),
+                ),
+              ),
+            ),
           _HeldCard(world: world, sprites: game.sprites),
           // Under a quarter of the max HP, the screen's edge pulses red.
           if (battle.player.hp * 4 < battle.player.maxHp &&
@@ -103,7 +160,7 @@ class BattleHud extends StatelessWidget {
               child: IgnorePointer(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    border: Border.all(color: petAlert, width: 2),
+                    border: Border.all(color: AppColors.danger, width: 2),
                   ),
                 ),
               ),
@@ -122,6 +179,9 @@ class BattleHud extends StatelessWidget {
   /// 40).
   static const double _gridLeft = 72;
   static const double _gridWidth = 240;
+
+  /// Up to a hand of 5 cards on its right.
+  static const double _tutorialWidth = 124;
 }
 
 /// Swipe anywhere but the hand and icons: every [_step] px of drag in one
@@ -175,6 +235,8 @@ class _SwipeAreaState extends State<_SwipeArea> {
   Widget build(BuildContext context) => Listener(
     behavior: HitTestBehavior.opaque,
     onPointerDown: (e) {
+      // The mouse goes with the keyboard; only a finger means touch play.
+      if (e.kind != PointerDeviceKind.mouse) widget.world.touched();
       if (_pointer != null) return;
       _pointer = e.pointer;
       _origin = e.localPosition;
@@ -187,31 +249,6 @@ class _SwipeAreaState extends State<_SwipeArea> {
     onPointerCancel: (e) {
       if (e.pointer == _pointer) _pointer = null;
     },
-  );
-}
-
-/// Pause and deck, top right (the map shows pause too).
-class HudIconButton extends StatelessWidget {
-  const HudIconButton({super.key, required this.icon, required this.onTap});
-
-  /// 8x8 art, drawn at 2x like everything else.
-  final Sprite icon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => GestureDetector(
-    onTap: withTap(onTap),
-    child: Container(
-      width: 22,
-      height: 20,
-      decoration: BoxDecoration(
-        color: Pico.darkBlue,
-        border: Border.all(color: Pico.lightGray, width: 0.5),
-        borderRadius: BorderRadius.circular(2),
-      ),
-      alignment: Alignment.center,
-      child: SheetSprite(sprite: icon, scale: 2),
-    ),
   );
 }
 
@@ -243,6 +280,9 @@ class _PlayerStatusState extends State<_PlayerStatus> {
   int _lost = 0;
   int _lostAt = -_lossTicks;
 
+  /// [petWindow] framed in [AppColors.danger]: hurt or low on HP.
+  static final _alertWindow = petWindowFramed(AppColors.danger);
+
   BattleState get battle => widget.battle;
 
   @override
@@ -264,8 +304,8 @@ class _PlayerStatusState extends State<_PlayerStatus> {
     final low = player.hp * 4 < player.maxHp;
     final sinceLoss = battle.ticks - _lostAt;
     final hpColor = hurt || (low && (battle.ticks ~/ _lowBlinkTicks).isEven)
-        ? Pico.red
-        : Pico.white;
+        ? AppColors.danger
+        : AppColors.text;
     return Container(
       padding: const EdgeInsets.fromLTRB(4, 2, 4, 3),
       decoration: hurt || low ? _alertWindow : petWindow,
@@ -283,10 +323,7 @@ class _PlayerStatusState extends State<_PlayerStatus> {
                   crossAxisAlignment: CrossAxisAlignment.baseline,
                   textBaseline: TextBaseline.alphabetic,
                   children: [
-                    Text(
-                      'HP ',
-                      style: GbText.small.copyWith(color: Pico.lightGray),
-                    ),
+                    Text('HP ', style: GbText.muted),
                     Transform.translate(
                       // Shakes a pixel every other tick while hurt.
                       offset: Offset(hurt && player.hurtTicks.isOdd ? 1 : 0, 0),
@@ -295,10 +332,7 @@ class _PlayerStatusState extends State<_PlayerStatus> {
                         style: GbText.title.copyWith(color: hpColor),
                       ),
                     ),
-                    Text(
-                      '/${player.maxHp}',
-                      style: GbText.small.copyWith(color: Pico.lightGray),
-                    ),
+                    Text('/${player.maxHp}', style: GbText.muted),
                   ],
                 ),
               ),
@@ -314,21 +348,21 @@ class _PlayerStatusState extends State<_PlayerStatus> {
                   Text(
                     context.l10n.hudGauge,
                     style: GbText.small.copyWith(
-                      color: battle.gaugeFull ? Pico.yellow : Pico.lightGray,
+                      color: battle.gaugeFull
+                          ? AppColors.highlight
+                          : AppColors.textMuted,
                     ),
                   ),
                   const SizedBox(width: 3),
                   Expanded(
-                    child: LinearProgressIndicator(
+                    child: PetProgressBar(
                       value: battle.gauge / gaugeTicks,
-                      minHeight: 5,
                       // Full: blinks yellow and white, 4 times a second.
                       color: !battle.gaugeFull
-                          ? Pico.red
+                          ? AppColors.danger
                           : (battle.ticks ~/ _gaugeBlinkTicks).isEven
-                          ? Pico.yellow
-                          : Pico.white,
-                      backgroundColor: Pico.chocolate,
+                          ? AppColors.highlight
+                          : AppColors.text,
                     ),
                   ),
                 ],
@@ -342,25 +376,13 @@ class _PlayerStatusState extends State<_PlayerStatus> {
               top: -sinceLoss * 6 / _lossTicks,
               child: Text(
                 '-$_lost',
-                style: GbText.body.copyWith(color: Pico.red),
+                style: GbText.body.copyWith(color: AppColors.danger),
               ),
             ),
         ],
       ),
     );
   }
-
-  /// [petWindow] with the [petAlert] frame.
-  static const _alertWindow = ShapeDecoration(
-    color: Pico.midnight,
-    shape: BeveledRectangleBorder(
-      side: BorderSide(color: petAlert),
-      borderRadius: BorderRadius.only(
-        topRight: Radius.circular(4),
-        bottomLeft: Radius.circular(4),
-      ),
-    ),
-  );
 }
 
 /// Bottom left, a PET window with the draw and discard piles. When the
@@ -378,12 +400,7 @@ class _Piles extends StatelessWidget {
         deck.drawPile.length < handSize && deck.discardPile.isNotEmpty;
     Widget row(String label, int count) => Row(
       children: [
-        Expanded(
-          child: Text(
-            label,
-            style: GbText.small.copyWith(color: Pico.lightGray),
-          ),
-        ),
+        Expanded(child: Text(label, style: GbText.muted)),
         Text('$count', style: GbText.small),
       ],
     );
@@ -396,11 +413,7 @@ class _Piles extends StatelessWidget {
         children: [
           row(l10n.deckTabDraw.toUpperCase(), deck.drawPile.length),
           row(l10n.deckTabDiscard.toUpperCase(), deck.discardPile.length),
-          if (reshuffles)
-            Text(
-              l10n.hudReshuffle,
-              style: GbText.small.copyWith(color: Pico.yellow),
-            ),
+          if (reshuffles) Text(l10n.hudReshuffle, style: GbText.highlight),
         ],
       ),
     );
@@ -438,25 +451,15 @@ class _EnemyBars extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: GbText.small.copyWith(fontWeight: FontWeight.bold),
             ),
-            Text(
-              enemy.def.kind.label,
-              style: GbText.small.copyWith(color: Pico.lightGray),
+            Text(enemy.def.kind.label, style: GbText.muted),
+            const SizedBox(height: Space.xxs),
+            PetProgressBar(
+              value: enemy.hp / enemy.maxHp,
+              color: AppColors.danger,
+              track: AppColors.background,
+              border: AppColors.text,
             ),
-            const SizedBox(height: 1),
-            Container(
-              height: 5,
-              decoration: BoxDecoration(
-                color: Pico.darkBlue,
-                border: Border.all(color: Pico.white, width: 0.5),
-              ),
-              alignment: Alignment.centerLeft,
-              child: FractionallySizedBox(
-                widthFactor: (enemy.hp / enemy.maxHp).clamp(0, 1),
-                heightFactor: 1,
-                child: const ColoredBox(color: Pico.red),
-              ),
-            ),
-            const SizedBox(height: 4),
+            const SizedBox(height: Space.md),
           ],
       ],
     );
@@ -482,7 +485,7 @@ class _Info extends StatelessWidget {
         if (battle.overclocked) Chips.overclock.name,
       ].join(' · '),
       textAlign: TextAlign.center,
-      style: GbText.small.copyWith(color: Pico.lightGray),
+      style: GbText.muted,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
     );
@@ -493,7 +496,7 @@ class _Info extends StatelessWidget {
 /// and [_HeldCard] shows it enlarged); lifting the finger on it uses it.
 /// Raw [Listener]s, like the swipe.
 class _Hand extends StatelessWidget {
-  const _Hand({required this.world, required this.sprites});
+  const _Hand({required this.world, required this.sprites, this.hint});
 
   /// 54 px tall: fits between the grid (bottom at y 136) and the bottom
   /// edge.
@@ -506,10 +509,16 @@ class _Hand extends StatelessWidget {
   final BattleWorld world;
   final GameSprites sprites;
 
+  /// The card the tutorial asks for: its copies blink framed in yellow.
+  final ChipDef? hint;
+
   @override
   Widget build(BuildContext context) {
     final battle = world.battle;
-    final selected = battle.selectedChip;
+    // No card is picked ahead any more (cards are played by touch or
+    // mouse): the frame marks the one under the mouse.
+    final selected = world.hovered;
+    final blink = tutorialBlink(battle);
     // Empty until the gauge fills and deals a new hand: say so, instead of
     // leaving the corner blank.
     if (battle.hand.isEmpty) {
@@ -518,11 +527,11 @@ class _Hand extends StatelessWidget {
         height: 54,
         alignment: Alignment.center,
         padding: const EdgeInsets.all(4),
-        decoration: BoxDecoration(border: Border.all(color: Pico.yellow)),
+        decoration: outline(AppColors.highlight, width: Stroke.thin),
         child: Text(
           context.l10n.hudEmptyHand,
           textAlign: TextAlign.center,
-          style: GbText.small.copyWith(color: Pico.yellow),
+          style: GbText.highlight,
         ),
       );
     }
@@ -531,25 +540,39 @@ class _Hand extends StatelessWidget {
         for (final card in battle.hand)
           Padding(
             padding: const EdgeInsets.only(left: 1),
-            child: Listener(
-              onPointerDown: (_) {
-                tapFeedback();
-                world.holdChip(card);
+            // The mouse over a card enlarges it, without pausing.
+            child: MouseRegion(
+              onEnter: (_) => world.hoverChip(card),
+              onExit: (_) {
+                if (world.hovered == card) world.hoverChip(null);
               },
-              // Used only when lifted on the card; sliding off cancels.
-              onPointerUp: (e) => world.releaseChip(
-                card,
-                use: (Offset.zero & _cardSize).contains(e.localPosition),
-              ),
-              onPointerCancel: (_) => world.releaseChip(card, use: false),
-              child: ChipCardView(
-                def: card.def,
-                sprites: sprites,
-                width: cardWidth,
-                focusable: false,
-                selected: card == selected,
-                dimmed: !battle.canAfford(card),
-                bonusDamage: battle.stackBonus(card.def),
+              child: Listener(
+                onPointerDown: (e) {
+                  tapFeedback();
+                  if (e.kind != PointerDeviceKind.mouse) world.touched();
+                  world.holdChip(card);
+                },
+                // Used only when lifted on the card; sliding off cancels.
+                onPointerUp: (e) => world.releaseChip(
+                  card,
+                  use: (Offset.zero & _cardSize).contains(e.localPosition),
+                ),
+                onPointerCancel: (_) => world.releaseChip(card, use: false),
+                child: DecoratedBox(
+                  position: DecorationPosition.foreground,
+                  decoration: blink && card.def.id == hint?.id
+                      ? outline(AppColors.highlight)
+                      : const BoxDecoration(),
+                  child: ChipCardView(
+                    def: card.def,
+                    sprites: sprites,
+                    width: cardWidth,
+                    focusable: false,
+                    selected: card == selected,
+                    dimmed: !battle.canAfford(card),
+                    bonusDamage: battle.stackBonus(card.def),
+                  ),
+                ),
               ),
             ),
           ),
@@ -558,8 +581,9 @@ class _Hand extends StatelessWidget {
   }
 }
 
-/// The held card, enlarged above its place in the hand so its text can be
-/// read. Lifting the finger on the small card uses it.
+/// The held card (or else the one under the mouse), enlarged above its
+/// place in the hand so its text can be read. Lifting the finger on the
+/// small card uses it.
 class _HeldCard extends StatelessWidget {
   const _HeldCard({required this.world, required this.sprites});
 
@@ -573,7 +597,7 @@ class _HeldCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final card = world.held;
+    final card = world.held ?? world.hovered;
     final hand = world.battle.hand;
     final i = card == null ? -1 : hand.indexOf(card);
     if (i < 0) return const SizedBox.shrink();
@@ -614,24 +638,21 @@ class _PeekPopup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final battle = world.battle;
-    return ColoredBox(
-      color: Pico.black.withValues(alpha: 0.7),
-      child: Center(
-        child: Container(
-          padding: const EdgeInsets.all(4),
-          color: Pico.darkBlue,
+    return Scrim(
+      child: IntrinsicWidth(
+        child: PetWindow(
+          title: Relics.sortedFolder.name,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(Relics.sortedFolder.name, style: GbText.body),
               Text(context.l10n.hudPeekHint, style: GbText.small),
-              const SizedBox(height: 3),
+              const SizedBox(height: Space.sm),
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   for (final card in battle.peekCards)
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 2),
+                      padding: const EdgeInsets.symmetric(horizontal: Space.xs),
                       child: ChipCardView(
                         def: card.def,
                         sprites: sprites,
@@ -643,10 +664,10 @@ class _PeekPopup extends StatelessWidget {
                     ),
                 ],
               ),
-              const SizedBox(height: 3),
-              TextButton(
-                onPressed: withTap(() => _close(battle.dismissPeek)),
-                child: Text(context.l10n.hudKeepOrder),
+              const SizedBox(height: Space.sm),
+              PetButton(
+                label: context.l10n.hudKeepOrder,
+                onPressed: () => _close(battle.dismissPeek),
               ),
             ],
           ),
@@ -680,12 +701,18 @@ class _RamBar extends StatelessWidget {
             margin: const EdgeInsets.only(right: 1),
             decoration: BoxDecoration(
               color: i < battle.energy
-                  ? (i >= battle.energyMax ? Pico.green : Pico.blue)
+                  ? (i >= battle.energyMax
+                        ? AppColors.success
+                        : AppColors.energy)
                   : null,
               // A card just gave Energy: the pips glow white.
               border: Border.all(
-                color: battle.energyGlowTicks > 0 ? Pico.white : Pico.blue,
-                width: battle.energyGlowTicks > 0 ? 1 : 0.5,
+                color: battle.energyGlowTicks > 0
+                    ? AppColors.text
+                    : AppColors.energy,
+                width: battle.energyGlowTicks > 0
+                    ? Stroke.thin
+                    : Stroke.hairline,
               ),
             ),
           ),

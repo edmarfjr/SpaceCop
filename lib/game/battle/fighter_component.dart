@@ -258,9 +258,9 @@ class FighterComponent extends PositionComponent with ParentIsA<GridComponent> {
           ? _phasedPaint
           : _isDecoy
           ? _hologramPaint
-          : fighter is EnemyFighter &&
-                (fighter as EnemyFighter).def == Enemies.illusion
-          ? _illusionPaint
+          //: fighter is EnemyFighter &&
+          //      (fighter as EnemyFighter).def == Enemies.illusion
+          //? _illusionPaint
           : null,
     );
     if (_isDecoy) _scanlines(canvas);
@@ -308,10 +308,14 @@ class FighterComponent extends PositionComponent with ParentIsA<GridComponent> {
     )) {
       // Flash at the barrel right after each shot.
       if (fireTimer > fireEvery - _turretFlashTicks) {
-        sprites.muzzle.render(
+        final muzzle = sprites.muzzleFrame(
+          fireEvery - fireTimer,
+          _turretFlashTicks,
+        );
+        muzzle.render(
           canvas,
           position: Vector2(size.x, size.y * 0.25),
-          size: sprites.muzzle.srcSize * artScale,
+          size: muzzle.srcSize * artScale,
         );
       }
       // Time left, as a bar under the turret.
@@ -329,7 +333,12 @@ class FighterComponent extends PositionComponent with ParentIsA<GridComponent> {
         );
     }
     // From the gun's tip, or in front of the bare hand without one.
-    if (_attackArt case PlayerAttackArt(:final muzzle, :final muzzleAt?)) {
+    // Its frames play over the whole attack frame.
+    if (_attackArt case PlayerAttackArt(:final muzzleAt?)) {
+      final muzzle = sprites.muzzleFrame(
+        playerAttackCooldown - (fighter as PlayerFighter).attackCooldown,
+        playerAttackCooldown,
+      );
       muzzle.render(
         canvas,
         position: muzzleAt * artScale,
@@ -342,7 +351,10 @@ class FighterComponent extends PositionComponent with ParentIsA<GridComponent> {
       :final muzzleTicks,
     ) when muzzleTicks > 0) {
       if (sprites.enemyGunTip(def) case final tip?) {
-        final muzzle = sprites.muzzle;
+        final muzzle = sprites.muzzleFrame(
+          enemyMuzzleTicks - muzzleTicks,
+          enemyMuzzleTicks,
+        );
         canvas
           ..save()
           ..translate(tip.x * artScale, (tip.y - _muzzleRootY) * artScale)
@@ -422,10 +434,19 @@ class FighterComponent extends PositionComponent with ParentIsA<GridComponent> {
       if (fighter is PlayerFighter && parent.battle.parryTicks > 0)
         sprites.parryIcon,
     ];
+    // An enemy's sit one art pixel over the top of its drawing (as drawn
+    // now, sunk if digging in); the rest at a fixed height.
+    var iconsY = 6.0;
+    if (fighter is EnemyFighter) {
+      if (sprites.opaqueTop(sprite) case final top?) {
+        final drawnTop = min(top * artScale + size.y * buried, size.y);
+        iconsY = drawnTop - artScale - 8;
+      }
+    }
     // 8 px per icon, 1 px gap between them.
     var x = (size.x - (icons.length * 9 - 1)) / 2;
     for (final icon in icons) {
-      icon.render(canvas, position: Vector2(x, 6), size: Vector2.all(8));
+      icon.render(canvas, position: Vector2(x, iconsY), size: Vector2.all(8));
       x += 9;
     }
     // Bala Oca, Adrenalina: the damage the next attack gains, over the

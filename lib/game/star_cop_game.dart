@@ -3,9 +3,11 @@ import 'dart:convert';
 import 'package:flame/components.dart';
 import 'package:flame/events.dart';
 import 'package:flame/game.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../domain/battle/battle_state.dart';
+import '../domain/battle/combat_tutorial.dart';
 import '../domain/battle/enemies.dart';
 import '../domain/chips/battle_chip.dart';
 import '../domain/chips/chip_library.dart';
@@ -23,6 +25,7 @@ import 'bestiary_progress.dart';
 import 'career_progress.dart';
 import 'run_save.dart';
 import 'sprites.dart';
+import 'tutorial_progress.dart';
 import '../ui/theme.dart' show Pico;
 
 /// Top-level screens. Only [battle] uses the Flame world; the others are
@@ -97,7 +100,7 @@ class StarCopGame extends FlameGame with HasKeyboardHandlerComponents {
         ),
       );
 
-  /// Same as `wideScreen` in ui/theme.dart.
+  /// Same as `virtualScreen` in ui/theme/metrics.dart.
   static const double viewWidth = 384;
   static const double viewHeight = 192;
 
@@ -136,6 +139,15 @@ class StarCopGame extends FlameGame with HasKeyboardHandlerComponents {
   /// The current battle came from an event that gives this instead of the
   /// usual rewards.
   OfferChoice? Function(RunState run)? _fightReward;
+
+  /// The player is playing with the keyboard (last battle input was a key)
+  /// rather than touch: the tutorial names keys instead of gestures. Starts
+  /// on for the desktop apps.
+  bool keyboardInput =
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.windows ||
+          defaultTargetPlatform == TargetPlatform.macOS ||
+          defaultTargetPlatform == TargetPlatform.linux);
 
   /// Pause or deck view open; the battle doesn't tick.
   bool get halted =>
@@ -282,6 +294,8 @@ class StarCopGame extends FlameGame with HasKeyboardHandlerComponents {
     _beforeNode = jsonDecode(jsonEncode(run.toJson())) as Map<String, Object?>;
     run.enter(node);
     switch (node.type!) {
+      case NodeType.battle when _tutorialDue(node):
+        _startBattle(CombatTutorial.encounter, tutorial: true);
       case NodeType.battle:
         _startBattle(run.normalEncounter());
       case NodeType.elite:
@@ -323,7 +337,25 @@ class StarCopGame extends FlameGame with HasKeyboardHandlerComponents {
     }
   }
 
-  void _startBattle(Encounter encounter) {
+  /// The combat tutorial is the first battle of the first act, until it is
+  /// finished or skipped.
+  bool _tutorialDue(MapNode node) =>
+      !TutorialProgress.instance.done && run.act == 1 && node.floor == 0;
+
+  /// The tutorial scripting the current battle, while its lessons last.
+  CombatTutorial? get tutorial => switch (battleWorld?.tutorial) {
+    final tutorial? when !tutorial.finished => tutorial,
+    _ => null,
+  };
+
+  /// Pause, "Pular tutorial": the rest of the battle is a normal one.
+  void skipTutorial() {
+    tutorial?.skip();
+    TutorialProgress.instance.done = true;
+    closeMenus();
+  }
+
+  void _startBattle(Encounter encounter, {bool tutorial = false}) {
     BestiaryProgress.instance.recordBattle(encounter);
     final boss = run.current?.type == NodeType.boss;
     final battle = BattleState(
@@ -350,7 +382,11 @@ class StarCopGame extends FlameGame with HasKeyboardHandlerComponents {
       ..energyBattles = run.energyBattles > 0 ? run.energyBattles - 1 : 0;
     _goTo(
       GamePhase.battle,
-      world: BattleWorld(battle: battle, onFinished: _onBattleFinished),
+      world: BattleWorld(
+        battle: battle,
+        onFinished: _onBattleFinished,
+        tutorial: tutorial ? CombatTutorial(battle) : null,
+      ),
     );
     jackIn = boss
         ? (Pico.red, Pico.burgundy, run.boss.name.toUpperCase())

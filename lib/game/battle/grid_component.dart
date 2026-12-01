@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flame/components.dart';
 
 import '../../domain/battle/battle_state.dart';
+import '../../domain/battle/combat_tutorial.dart';
 import '../../domain/grid.dart';
 import '../../ui/theme.dart';
 import '../sprites.dart';
@@ -13,16 +14,30 @@ import '../sprites.dart';
 /// is the single place that knows how a [GridPos] maps to the screen, so
 /// fighters and projectiles are added as its children and use [cellCenter].
 class GridComponent extends PositionComponent {
-  GridComponent({required this.battle, required this.sprites, super.position})
-    : super(
-        size: Vector2(
-          cellSize.x * gridColumns,
-          cellSize.y * (gridRows - 1) + panelSize.y,
-        ),
-      );
+  GridComponent({
+    required this.battle,
+    required this.sprites,
+    this.tutorial,
+    super.position,
+  }) : super(
+         size: Vector2(
+           cellSize.x * gridColumns,
+           cellSize.y * (gridRows - 1) + panelSize.y,
+         ),
+       );
 
   final BattleState battle;
   final GameSprites sprites;
+
+  /// The combat tutorial, whose target panels get a blinking yellow frame:
+  /// drawn with the panels, so the fighters stand over it.
+  final CombatTutorial? tutorial;
+
+  /// The tutorial's frame, inside the cell like a selection frame.
+  static final _target = Paint()
+    ..color = AppColors.highlight
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = Stroke.focus;
 
   /// Top-left of the grid in the battle screen: centered horizontally
   /// ((384 - 240) / 2), between the status and the hand.
@@ -62,6 +77,11 @@ class GridComponent extends PositionComponent {
 
   @override
   void render(Canvas canvas) {
+    final targets = switch (tutorial) {
+      final tutorial? when !tutorial.finished && tutorialBlink(battle) =>
+        tutorial.targets,
+      _ => const <GridPos>{},
+    };
     // Back row first so front panels overlap it, like the cart's draw order.
     for (var y = 0; y < gridRows; y++) {
       for (var x = 0; x < gridColumns; x++) {
@@ -131,6 +151,10 @@ class GridComponent extends PositionComponent {
             size: Vector2.all(32),
             anchor: Anchor.center,
           );
+        }
+        if (targets.contains(pos)) {
+          // 2 px in from the cell, the stroke kept inside that box.
+          canvas.drawRect(cellRect(pos).deflate(2 + Stroke.focus / 2), _target);
         }
       }
     }

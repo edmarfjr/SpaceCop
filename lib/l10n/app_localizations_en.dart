@@ -2225,7 +2225,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manualControlsKeyboard =>
-      'Keyboard: *arrows* or *WASD* move. *X* or *K* uses the card. *Z* or *J* skips to the next.';
+      'Keyboard and mouse: *arrows* or *WASD* move. *Hover* a card to read it; *click and release* on it to play.';
 
   @override
   String get manualControlsIcons =>
@@ -2248,7 +2248,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manualBattleWarning =>
-      'Red panels and the *sign* flashing over the enemy warn where and when the attack will land.';
+      'Red panels and the *warning sign* flashing over the enemy warn where and when the attack will land.';
 
   @override
   String get manualBattleTurn =>
@@ -3574,4 +3574,129 @@ class AppLocalizationsEn extends AppLocalizations {
   String compendiumLockedHint(String rank, int xp) {
     return 'Unlocked at rank $rank ($xp career XP)';
   }
+
+  @override
+  String get settingsTutorial => 'Tutorial';
+
+  @override
+  String get settingsTutorialOff => 'Off';
+
+  @override
+  String get tutorialCentral => '> HQ';
+
+  @override
+  String get tutorialMove => '*Swipe* anywhere to walk to the blinking panel.';
+
+  @override
+  String get tutorialMoveDrag =>
+      'Now *keep dragging* without lifting to walk further.';
+
+  @override
+  String get tutorialMoveKeys =>
+      'Use the *arrows* or *WASD* to walk to the blinking panel.';
+
+  @override
+  String get tutorialMoveDragKeys =>
+      'Now *hold the key* to walk several panels.';
+
+  @override
+  String tutorialAimKeys(String card) {
+    return 'You always shoot right. Get in the *thug\'s row* and *click* *$card*.';
+  }
+
+  @override
+  String tutorialHoldKeys(String card) {
+    return '*Hover* $card to read it. *Click and release on it* to play; release off it to cancel.';
+  }
+
+  @override
+  String tutorialAim(String card) {
+    return 'You always shoot right. Get in the *thug\'s row* and play *$card*.';
+  }
+
+  @override
+  String get tutorialAimMiss =>
+      'Missed! Line up with him *before* playing the card.';
+
+  @override
+  String tutorialHold(String card) {
+    return '*Hold* $card to read it: the fight stops. *Lift on it* to play.';
+  }
+
+  @override
+  String get tutorialEnergy =>
+      'You start with *3 Max Energy* each turn. Blue: cost. Red: damage. Spend your Energy!';
+
+  @override
+  String get tutorialEnergyShort =>
+      '*Not enough Energy* for that card. Pick another.';
+
+  @override
+  String get tutorialEnergyLeft =>
+      'Energy left over, but it *doesn\'t carry*: each new turn brings your MAX ENERGY.';
+
+  @override
+  String get tutorialEnergyDone =>
+      'Nice! Energy comes back *full* with each new hand.';
+
+  @override
+  String get tutorialDodge =>
+      'Panels marked in *WHITE* and a blinking *sign*: the shot goes there. Get out of the row!';
+
+  @override
+  String get tutorialDodgeHit =>
+      'Hit! Leave the panels marked in *WHITE* before the shot.';
+
+  @override
+  String get tutorialTurn =>
+      'The *CHARGE* fills every 10 s: your hand is discarded and you draw *5 cards*.';
+
+  @override
+  String get tutorialTurnFreeze =>
+      'New turn: the fight *freezes* until you act. Plan, then move or play.';
+
+  @override
+  String get tutorialChain =>
+      'Cards of the *same family* up to *2 s* apart form a *chain*. Play all 3!';
+
+  @override
+  String get tutorialChainBroken =>
+      'Chain broken: at most *2 s* between cards. Again!';
+
+  @override
+  String get tutorialChainDone =>
+      'Chain of 3: *×1.5* damage and the target is *Marked*.';
+
+  @override
+  String tutorialHook(String card) {
+    return '*$card* pulls the enemy close and stuns it. Line up and play it!';
+  }
+
+  @override
+  String tutorialBaton(String card) {
+    return 'Now stand *right in front of it* and play *$card*.';
+  }
+
+  @override
+  String get tutorialComboMiss =>
+      'No luck. Again: first *pull*, then *strike* up close.';
+
+  @override
+  String get tutorialGood => 'Well done!';
+
+  @override
+  String get tutorialFree => 'Training over. Your turn: *take down the thugs*!';
+
+  @override
+  String get tutorialSkip => 'Skip tutorial';
+
+  @override
+  String get tutorialSkipTitle => 'Skip tutorial?';
+
+  @override
+  String get tutorialSkipBody =>
+      'The rest of the fight plays normally. Turn it back on in Settings.';
+
+  @override
+  String get tutorialSkipConfirm => 'Skip';
 }

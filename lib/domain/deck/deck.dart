@@ -61,6 +61,18 @@ class Deck {
   /// Removes a single-use card from this battle (it stays in the run deck).
   void exhaust(ChipCard card) => _hand.remove(card);
 
+  /// Moves a copy of [def] from the draw pile (or else the discard pile)
+  /// into the hand. Returns false if there is none.
+  bool pullToHand(ChipDef def) {
+    for (final pile in [_drawPile, _discardPile]) {
+      final i = pile.indexWhere((c) => c.def.id == def.id);
+      if (i < 0) continue;
+      _hand.add(pile.removeAt(i));
+      return true;
+    }
+    return false;
+  }
+
   /// Puts [card] straight into the hand.
   void addToHand(ChipCard card) => _hand.add(card);
 

@@ -25,6 +25,7 @@ import '../../game/battle/damage_text.dart'
 import '../../game/battle/projectile_layer.dart' show ProjectileLayer;
 import '../../game/player_attack_art.dart';
 import '../../game/sprites.dart';
+import '../components/components.dart';
 import '../theme.dart';
 import 'chip_card_view.dart';
 
@@ -39,7 +40,7 @@ class CardShowcase extends StatefulWidget {
   final ChipDef def;
 
   /// Art pixel size on screen.
-  static const scale = 2.5;
+  static const scale = 2.0;
 
   /// The box, in art pixels: room past the player for the weapon and beam.
   static const box = Size(80, 52);
@@ -125,7 +126,7 @@ class CardPreview extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onClose,
         child: ColoredBox(
-          color: Pico.black.withValues(alpha: 0.8),
+          color: AppColors.scrimStrong,
           child: Center(
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -167,7 +168,7 @@ class _ShowcasePainter extends CustomPainter {
   static const _center = 12.0;
 
   /// The box's right edge, from the player's left edge.
-  static final _end = CardShowcase.box.width - _left;
+  static final _end = CardShowcase.box.width - _left * 2;
 
   /// Seconds of the attack half of the loop, and of the whole loop.
   static const _attackSeconds = 0.7;
@@ -388,7 +389,12 @@ class _ShowcasePainter extends CustomPainter {
         when ticks < playerAttackCooldown &&
             def.fx != ChipFx.beam &&
             def.fx != ChipFx.bolt) {
-      _draw(canvas, art.muzzle, _offset(at));
+      // Played over the attack frame, as in battle.
+      _draw(
+        canvas,
+        sprites.muzzleFrame(ticks, playerAttackCooldown),
+        _offset(at),
+      );
     }
 
     // Streaks out of the hand, as the card is used.
@@ -469,8 +475,16 @@ class _ShowcasePainter extends CustomPainter {
           ticks: ticks,
         );
       case RowStrikeEffect():
-        for (var x = 1; x <= 3; x++) {
-          _blast(canvas, _cell(GridPos(x, 0)), ticks, onFoe: x == _foe.x);
+        // It goes through: a hit on every panel ahead that fits in the box,
+        // as if an enemy stood on each, a tick later per panel so the hit
+        // reads as running down the row.
+        for (var x = 1; _cell(GridPos(x, 0)).dx < _end; x++) {
+          _blast(
+            canvas,
+            _cell(GridPos(x, 0)) + Offset(0, -3),
+            ticks - (x - 1),
+            onFoe: true,
+          );
         }
       case KindStrikeEffect() || SweepEffect():
         for (final row in effect is SweepEffect ? const [-1, 0, 1] : [0]) {
@@ -576,17 +590,17 @@ class _ShowcasePainter extends CustomPainter {
     if (slash && ticks < HitFlash.lifetime) {
       //_drawCentered(canvas, sprites.slash, _cell(front), paint: tint);
       final at = (_cell(front + const GridPos(1, 0)));
-      _anim(canvas,at,ticks,sprites.slash, paint: tint);
+      _anim(canvas, at, ticks, sprites.slash, paint: tint);
     }
     if (slashH && ticks < HitFlash.lifetime) {
       // Centered between its panel and the next, as in battle.
       final at = (_cell(front) + _cell(front + const GridPos(1, 0))) / 2;
       //_drawCentered(canvas, sprites.slashH, at, paint: tint);
-      _anim(canvas,at,ticks,sprites.slashH,paint: tint);
+      _anim(canvas, at, ticks, sprites.slashH, paint: tint);
     }
     for (final cell in pattern) {
       if (def.fx == ChipFx.cut && ticks < HitFlash.lifetime) {
-        _cut(canvas, cell, ticks,paint: tint);
+        _cut(canvas, cell, ticks, paint: tint);
       }
       // The battle draws no flash under a slash or a cut.
       //if (!slash && !slashH && def.fx != ChipFx.cut) {
@@ -609,7 +623,7 @@ class _ShowcasePainter extends CustomPainter {
       ..translate(at.dx, at.dy)
       ..rotate(cell.y < 0 ? -0.6 : (cell.y > 0 ? 0.6 : 0));
     //_drawCentered(canvas, sprites.cut, Offset.zero);
-    _anim(canvas,Offset.zero,ticks,sprites.cut, paint: paint);
+    _anim(canvas, Offset.zero, ticks, sprites.cut, paint: paint);
     canvas.restore();
   }
 
@@ -647,22 +661,21 @@ class _ShowcasePainter extends CustomPainter {
     );
   }
 
-  void _anim(Canvas canvas, Offset at, int ticks, List<Sprite> frames, {Paint? paint}) {
+  void _anim(
+    Canvas canvas,
+    Offset at,
+    int ticks,
+    List<Sprite> frames, {
+    Paint? paint,
+  }) {
     final def = art.def;
     if (ticks < 0 || ticks >= HitFlash.lifetime) return;
     final frame = (ticks * frames.length ~/ HitFlash.lifetime).clamp(
       0,
       frames.length - 1,
     );
-    _drawCentered(
-      canvas,
-      frames[frame],
-      at,
-      paint: paint,
-    );
+    _drawCentered(canvas, frames[frame], at, paint: paint);
   }
-
-  
 
   /// A shot from the hand to [to], then what its hit does there.
   /// The Gancho, as in battle: no shot, its chain reaches from the
@@ -833,9 +846,9 @@ class _ShowcasePainter extends CustomPainter {
     final (outer, middle, inner) = ChipFxLayer.beamColors[art.def.tint]!;
     // The battle's half heights, in art pixels.
     for (final (i, (paint, half)) in [
-      (outer, 4.0),
-      (middle, 2.5),
-      (inner, 1.0),
+      (outer, 2.5),
+      (middle, 1.5),
+      (inner, 0.5),
     ].indexed) {
       final h = (half + (i < 2 ? flicker : 0)) * swell;
       canvas

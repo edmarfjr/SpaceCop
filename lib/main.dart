@@ -7,13 +7,20 @@ import 'game/bestiary_progress.dart';
 import 'game/career_progress.dart';
 import 'game/settings.dart';
 import 'game/star_cop_game.dart';
+import 'game/tutorial_progress.dart';
 import 'l10n/l10n.dart';
+import 'ui/components/components.dart';
 import 'ui/overlays/battle_hud.dart';
 import 'ui/overlays/compendium.dart';
+import 'ui/overlays/event_overlay.dart';
+import 'ui/overlays/game_over_overlay.dart';
 import 'ui/overlays/manual.dart';
 import 'ui/overlays/map_overlay.dart';
-import 'ui/overlays/node_screens.dart';
+import 'ui/overlays/menu_screens.dart';
 import 'ui/overlays/pause_screens.dart';
+import 'ui/overlays/rest_overlay.dart';
+import 'ui/overlays/reward_screens.dart';
+import 'ui/overlays/shop_overlay.dart';
 import 'ui/theme.dart';
 
 Future<void> main() async {
@@ -30,6 +37,7 @@ Future<void> main() async {
   await GameSettings.instance.init();
   await BestiaryProgress.instance.init();
   await CareerProgress.instance.init();
+  await TutorialProgress.instance.init();
   runApp(const StarCopApp());
 }
 
@@ -58,42 +66,23 @@ class _StarCopAppState extends State<StarCopApp> {
     onGenerateTitle: (context) => context.l10n.appTitle,
     theme: ThemeData(brightness: Brightness.dark, fontFamily: pixelFont),
     home: Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: Pico.black,
       body: SafeArea(
         child: GameWidget<StarCopGame>(
           game: _game,
           focusNode: _game.focusNode,
           loadingBuilder: (context) =>
               VirtualScreen(child: LoadingScreen(progress: _game.loadProgress)),
+          // Every overlay is laid out in the same virtual screen as the
+          // Flame camera, so the HUD lines up with the grid.
           overlayBuilderMap: {
             for (final MapEntry(:key, :value) in _overlays.entries)
-              key: (context, game) => VirtualScreen(
-                size: _wideOverlays.contains(key) ? wideScreen : virtualScreen,
-                child: value(game),
-              ),
+              key: (context, game) => VirtualScreen(child: value(game)),
           },
         ),
       ),
     ),
   );
-
-  /// Laid out in the wide screen: the battle (over the Flame camera) and the
-  /// map, the shop, the events and the reward (the card choice needs the
-  /// width). The other menus use the 256x192 virtual screen.
-  static const _wideOverlays = {
-    Overlays.hud,
-    Overlays.reward,
-    Overlays.pause,
-    Overlays.settings,
-    Overlays.deck,
-    Overlays.map,
-    Overlays.shop,
-    Overlays.event,
-    Overlays.compendium,
-    Overlays.manual,
-    Overlays.pickup,
-    Overlays.jackIn,
-  };
 
   static final _overlays = <String, Widget Function(StarCopGame)>{
     Overlays.menu: (game) => MenuOverlay(game: game),

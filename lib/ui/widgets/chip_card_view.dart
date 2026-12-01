@@ -43,12 +43,6 @@ class ChipCardView extends StatefulWidget {
   final bool focusable;
   final bool autofocus;
 
-  static Color colorFor(ChipType type) => switch (type) {
-    ChipType.attack => Pico.red,
-    ChipType.support => Pico.orange,
-    ChipType.recovery => Pico.green,
-  };
-
   @override
   State<ChipCardView> createState() => _ChipCardViewState();
 }
@@ -116,7 +110,7 @@ class _ChipCardViewState extends State<ChipCardView> {
             height: 1.0,
             color: color ?? Pico.white,
             fontWeight: lines == null ? FontWeight.bold : null,
-            shadows: sombra(tamanho: size*0.15),
+            shadows: pixelOutline(size: size * 0.15),
           ),
         ),
       ),
@@ -125,7 +119,7 @@ class _ChipCardViewState extends State<ChipCardView> {
     final card = GestureDetector(
       onTap: withTap(onTap),
       child: Opacity(
-        opacity: widget.dimmed ? 0.45 : 1,
+        opacity: widget.dimmed ? Fade.dimmed : 1,
         child: SizedBox(
           width: widget.width,
           height: _frame.height * scale,
@@ -219,7 +213,7 @@ class _ChipCardViewState extends State<ChipCardView> {
                     border: Border.all(
                       color: highlight
                           ? Pico.yellow
-                          : ChipCardView.colorFor(def.type),
+                          : chipTypeColor(def.type),
                       width: highlight ? focusBorder : 0.75,
                     ),
                     borderRadius: BorderRadius.circular(0),

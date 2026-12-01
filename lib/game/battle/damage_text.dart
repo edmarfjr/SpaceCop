@@ -76,7 +76,7 @@ class DamageText extends PositionComponent {
         fontFamily: pixelFont,
         fontSize: fSize,
         color: color.withValues(alpha: opacity),
-        shadows: sombra(tamanho: fSize*0.1),
+        shadows: pixelOutline(size: fSize * 0.1),
       ),
     ).render(canvas, text, at, anchor: Anchor.bottomCenter);
   }

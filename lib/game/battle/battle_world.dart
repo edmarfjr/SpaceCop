@@ -5,9 +5,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../../domain/battle/battle_state.dart';
+import '../../domain/battle/combat_tutorial.dart';
 import '../../domain/chips/battle_chip.dart';
 import '../../domain/grid.dart';
 import '../star_cop_game.dart';
+import '../tutorial_progress.dart';
 import '../../ui/feedback.dart';
 import '../../ui/theme.dart';
 import 'battle_sounds.dart';
@@ -24,12 +26,16 @@ import 'shield_link_layer.dart';
 /// fighter.
 ///
 /// Touch: swipe moves, tapping a chip uses it.
-/// Keyboard: arrows/WASD move, X/K use chip, Z/J cycle chip.
+/// Keyboard and mouse: arrows/WASD move; the mouse plays the cards like a
+/// finger, and hovering one enlarges it.
 class BattleWorld extends World
     with KeyboardHandler, HasGameReference<StarCopGame> {
-  BattleWorld({required this.battle, required this.onFinished});
+  BattleWorld({required this.battle, required this.onFinished, this.tutorial});
 
   final BattleState battle;
+
+  /// The combat tutorial scripting this battle, if it is the tutorial's.
+  final CombatTutorial? tutorial;
 
   /// Called once, about a second after the battle is won or lost.
   final void Function(BattleState battle) onFinished;
@@ -57,8 +63,6 @@ class BattleWorld extends World
 
   int _keyDx = 0;
   int _keyDy = 0;
-  bool _usePressed = false;
-  bool _cyclePressed = false;
 
   /// A touch can land while the player is still in a move or attack
   /// cooldown, which ignores input; it is kept for this many ticks instead
@@ -73,6 +77,10 @@ class BattleWorld extends World
   ChipCard? _tapped;
   int _tappedTicks = 0;
 
+  /// A finger (not the mouse) touched the battle: the tutorial talks about
+  /// gestures again.
+  void touched() => game.keyboardInput = false;
+
   /// One cell in direction ([dx], [dy]).
   void swipe(int dx, int dy) {
     _swipe = (dx, dy);
@@ -81,6 +89,7 @@ class BattleWorld extends World
 
   /// Uses [card] on the next tick that can.
   void pressChip(ChipCard card) {
+    if (!battle.canAfford(card)) tutorial?.onUnaffordable(card);
     _tapped = card;
     _tappedTicks = _touchBufferTicks;
   }
@@ -102,19 +111,39 @@ class BattleWorld extends World
     revision.value++;
   }
 
+  /// The card under the mouse, shown enlarged like [held] but without
+  /// stopping the battle.
+  ChipCard? hovered;
+
+  void hoverChip(ChipCard? card) {
+    if (hovered == card) return;
+    hovered = card;
+    revision.value++;
+  }
+
   @override
   Future<void> onLoad() async {
     await add(ScrollingBackground(game.sprites.battleBackground));
     _grid = GridComponent(
       battle: battle,
       sprites: game.sprites,
+      tutorial: tutorial,
       position: GridComponent.origin,
     );
     await add(_grid);
     await _grid.addAll([
-      ProjectileLayer.ground(battle, game.sprites,(fighter) => _views[fighter]),
+      ProjectileLayer.ground(
+        battle,
+        game.sprites,
+        (fighter) => _views[fighter],
+      ),
       for (var row = 0; row < gridRows; row++)
-        ProjectileLayer.row(battle, game.sprites, (fighter) => _views[fighter],row),
+        ProjectileLayer.row(
+          battle,
+          game.sprites,
+          (fighter) => _views[fighter],
+          row,
+        ),
       ShieldLinkLayer(battle, (fighter) => _views[fighter]),
       ChipFxLayer(battle, game.sprites, (fighter) => _views[fighter]),
     ]);
@@ -230,16 +259,22 @@ class BattleWorld extends World
       _accumulator -= _step;
       var (dx, dy) = (_keyDx, _keyDy);
       if (dx == 0 && dy == 0 && _swipeTicks > 0) (dx, dy) = _swipe;
-      var useChip = _usePressed;
+      var useChip = false;
       final tapped = _tapped;
       if (tapped != null && _tappedTicks > 0 && battle.hand.contains(tapped)) {
         battle.selectChip(battle.hand.indexOf(tapped));
         useChip = true;
       }
       final from = battle.player.pos;
-      battle.tick(
-        PlayerInput(dx: dx, dy: dy, useChip: useChip, cycleChip: _cyclePressed),
-      );
+      battle.tick(PlayerInput(dx: dx, dy: dy, useChip: useChip));
+      if (tutorial case final tutorial?) {
+        tutorial.afterTick();
+        // Finished once its lessons are: losing the free fight doesn't
+        // bring it back.
+        if (tutorial.finished && !TutorialProgress.instance.done) {
+          TutorialProgress.instance.done = true;
+        }
+      }
       for (final hit in battle.hits) {
         _showHit(hit.target, hit.amount, hit.multiplier);
       }
@@ -249,10 +284,13 @@ class BattleWorld extends World
       if (battle.events.any((e) => e.kind == BattleEventKind.quake)) {
         _shake = _shakeTime;
       }
-      _usePressed = _cyclePressed = false;
       // Consumed once it moved, or once the chip left the hand.
       _swipeTicks = battle.player.pos != from ? 0 : _swipeTicks - 1;
       if (tapped != null && !battle.hand.contains(tapped)) _tapped = null;
+      // A played card leaves the mouse over the one that took its place.
+      if (hovered case final card? when !battle.hand.contains(card)) {
+        hovered = null;
+      }
       _tappedTicks--;
       ticked = true;
     }
@@ -293,15 +331,7 @@ class BattleWorld extends World
             : 0) -
         (held([LogicalKeyboardKey.arrowUp, LogicalKeyboardKey.keyW]) ? 1 : 0);
 
-    if (event is KeyDownEvent) {
-      final key = event.logicalKey;
-      if (key == LogicalKeyboardKey.keyX || key == LogicalKeyboardKey.keyK) {
-        _usePressed = true;
-      } else if (key == LogicalKeyboardKey.keyZ ||
-          key == LogicalKeyboardKey.keyJ) {
-        _cyclePressed = true;
-      }
-    }
+    if (event is KeyDownEvent) game.keyboardInput = true;
     return true;
   }
 }

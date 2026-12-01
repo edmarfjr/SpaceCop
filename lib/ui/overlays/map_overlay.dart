@@ -10,10 +10,10 @@ import '../../domain/run/run_state.dart';
 import '../../game/star_cop_game.dart';
 import '../../game/sprites.dart';
 import '../../l10n/l10n.dart';
+import '../components/components.dart';
 import '../feedback.dart';
 import '../theme.dart';
 import '../widgets/sheet_sprite.dart';
-import 'battle_hud.dart' show HudIconButton;
 
 /// Slay the Spire style map, floor 0 at the bottom and the boss on top.
 /// Only nodes in [RunState.availableNodes] are tappable (and focusable, for
@@ -85,21 +85,26 @@ class _MapOverlayState extends State<MapOverlay> {
     final available = _available;
 
     return ColoredBox(
-      color: Pico.black,
+      color: AppColors.backgroundInset,
       child: Stack(
         children: [
           _body(run, available),
           Positioned(
-            top: 2,
-            right: 2,
+            top: Space.xs,
+            right: Space.xs,
             child: Row(
               children: [
-                _LegendButton(
-                  open: _legend,
-                  onTap: () => setState(() => _legend = !_legend),
+                // The node legend.
+                PetIconButton(
+                  icon: const Text('?', style: GbText.title),
+                  active: _legend,
+                  onPressed: () => setState(() => _legend = !_legend),
                 ),
-                const SizedBox(width: 4),
-                HudIconButton(icon: game.sprites.pauseIcon, onTap: game.pause),
+                const SizedBox(width: Space.md),
+                PetIconButton(
+                  icon: SheetSprite(sprite: game.sprites.pauseIcon),
+                  onPressed: game.pause,
+                ),
               ],
             ),
           ),
@@ -114,15 +119,7 @@ class _MapOverlayState extends State<MapOverlay> {
               top: 24,
               left: 0,
               right: 0,
-              child: Center(
-                child: _NodeInfo(
-                  type: node.type!,
-                  sprite: node.type == NodeType.boss
-                      ? game.sprites.bossNode(run.boss)
-                      : game.sprites.node(node.type!),
-                  bossName: run.boss.name,
-                ),
-              ),
+              child: Center(child: _nodeInfo(node, run)),
             ),
           if (_held case final relic?)
             Positioned(
@@ -130,7 +127,11 @@ class _MapOverlayState extends State<MapOverlay> {
               left: 0,
               right: 0,
               child: Center(
-                child: _RelicInfo(relic: relic, sprites: game.sprites),
+                child: InfoCard(
+                  sprite: game.sprites.relic(relic),
+                  name: relic.name,
+                  text: relic.description,
+                ),
               ),
             ),
         ],
@@ -138,48 +139,53 @@ class _MapOverlayState extends State<MapOverlay> {
     );
   }
 
+  /// What a held node is: its icon, name and what it gives.
+  Widget _nodeInfo(MapNode node, RunState run) {
+    final type = node.type!;
+    final (name, text) = _describeNode(context.l10n, type, run.boss.name);
+    return InfoCard(
+      sprite: type == NodeType.boss
+          ? game.sprites.bossNode(run.boss)
+          : game.sprites.node(type),
+      name: name,
+      text: text,
+    );
+  }
+
   Widget _body(RunState run, List<MapNode> available) => Column(
     children: [
       Padding(
         // Room on the right for the legend and pause buttons.
-        padding: const EdgeInsets.fromLTRB(2, 2, 52, 2),
+        padding: const EdgeInsets.fromLTRB(Space.xs, Space.xs, 52, Space.xs),
         child: Container(
-          height: 20,
-          padding: const EdgeInsets.symmetric(horizontal: 4),
+          height: PetIconButton.size.height,
+          padding: const EdgeInsets.symmetric(horizontal: Space.md),
           decoration: petWindow,
           child: Row(
             children: [
-              Container(
-                color: Pico.orange,
-                padding: const EdgeInsets.fromLTRB(3, 1, 3, 0),
-                child: Text(
-                  context.l10n.mapScreenAct(run.act),
-                  style: GbText.small.copyWith(color: Pico.midnight),
-                ),
+              PetBadge(
+                context.l10n.mapScreenAct(run.act),
+                color: AppColors.warning,
               ),
-              const SizedBox(width: 6),
-              Text('HP', style: GbText.small.copyWith(color: Pico.lightGray)),
-              const SizedBox(width: 2),
-              SizedBox(
+              const SizedBox(width: Space.lg),
+              Text('HP', style: GbText.muted),
+              const SizedBox(width: Space.xs),
+              PetProgressBar(
                 width: 40,
-                child: LinearProgressIndicator(
-                  value: run.hp / run.maxHp,
-                  minHeight: 5,
-                  color: run.hp * 4 < run.maxHp ? Pico.red : Pico.green,
-                  backgroundColor: Pico.chocolate,
-                ),
+                value: run.hp / run.maxHp,
+                color: run.hp * 4 < run.maxHp
+                    ? AppColors.danger
+                    : AppColors.success,
               ),
-              const SizedBox(width: 3),
+              const SizedBox(width: Space.sm),
               Text('${run.hp}/${run.maxHp}', style: GbText.small),
-              const SizedBox(width: 4),
-              TextButton(
-                onPressed: withTap(game.showDeck),
-                child: Text(
-                  context.l10n.mapScreenDeck(run.deck.length),
-                  style: GbText.small,
-                ),
+              const SizedBox(width: Space.md),
+              PetButton(
+                label: context.l10n.mapScreenDeck(run.deck.length),
+                size: PetButtonSize.small,
+                onPressed: game.showDeck,
               ),
-              const SizedBox(width: 4),
+              const SizedBox(width: Space.md),
               SheetSprite(sprite: game.sprites.credits, scale: 0.75),
               Text(' ${run.credits}', style: GbText.small),
               // Many relics scroll sideways instead of overflowing.
@@ -199,15 +205,7 @@ class _MapOverlayState extends State<MapOverlay> {
                           child: Padding(
                             padding: const EdgeInsets.fromLTRB(3, 2, 1, 2),
                             // Bigger art shrinks to the usual 16 px.
-                            child: SizedBox.square(
-                              dimension: 16,
-                              child: FittedBox(
-                                child: SheetSprite(
-                                  sprite: game.sprites.relic(relic),
-                                  scale: 1,
-                                ),
-                              ),
-                            ),
+                            child: FittedSprite(game.sprites.relic(relic)),
                           ),
                         ),
                     ],
@@ -306,21 +304,7 @@ class _MapOverlayState extends State<MapOverlay> {
                                     sprite: game.sprites.playerIdle,
                                     scale: 1,
                                   ),
-                                  Container(
-                                    color: Pico.yellow,
-                                    padding: const EdgeInsets.fromLTRB(
-                                      2,
-                                      1,
-                                      2,
-                                      0,
-                                    ),
-                                    child: Text(
-                                      context.l10n.mapScreenYou,
-                                      style: GbText.small.copyWith(
-                                        color: Pico.midnight,
-                                      ),
-                                    ),
-                                  ),
+                                  PetBadge(context.l10n.mapScreenYou),
                                 ],
                               ),
                             ),
@@ -335,41 +319,6 @@ class _MapOverlayState extends State<MapOverlay> {
         ),
       ),
     ],
-  );
-}
-
-/// Name and description of a held relic, over the top of the map.
-class _RelicInfo extends StatelessWidget {
-  const _RelicInfo({required this.relic, required this.sprites});
-
-  final RelicDef relic;
-  final GameSprites sprites;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: 200,
-    padding: const EdgeInsets.all(4),
-    decoration: BoxDecoration(
-      color: Pico.midnight,
-      border: Border.all(color: Pico.yellow, width: focusBorder),
-      borderRadius: BorderRadius.circular(2),
-    ),
-    child: Row(
-      children: [
-        SheetSprite(sprite: sprites.relic(relic), scale: 2),
-        const SizedBox(width: 4),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(relic.name, style: GbText.body.copyWith(color: Pico.yellow)),
-              Text(relic.description, style: GbText.small),
-            ],
-          ),
-        ),
-      ],
-    ),
   );
 }
 
@@ -408,16 +357,10 @@ class _NodeButtonState extends State<_NodeButton>
   /// would look up the deactivated tree for its ticker.
   late final AnimationController _blink;
 
-  /// Opacity of the nodes that can't be picked, except the current one.
-  static const _idleOpacity = 0.45;
-
   @override
   void initState() {
     super.initState();
-    _blink = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 500),
-    );
+    _blink = AnimationController(vsync: this, duration: Motion.blink);
     if (widget.onTap != null) _blink.repeat(reverse: true);
   }
 
@@ -435,10 +378,11 @@ class _NodeButtonState extends State<_NodeButton>
       width: MapOverlay._nodeSize,
       height: MapOverlay._nodeSize,
       decoration: BoxDecoration(
-        // Black behind the icon, so the grid doesn't cross it.
-        color: Pico.black,
-        borderRadius: BorderRadius.circular(2),
-        border: Border.all(color: border, width: 1),
+        // Black behind the icon, so the grid doesn't cross it; the keyboard
+        // focus fills it like a focused button.
+        color: _focused ? AppColors.focus : AppColors.backgroundInset,
+        borderRadius: BorderRadius.circular(Space.xs),
+        border: Border.all(color: border, width: Stroke.thin),
       ),
       alignment: Alignment.center,
       child: SheetSprite(sprite: widget.sprite, scale: 2),
@@ -451,9 +395,10 @@ class _NodeButtonState extends State<_NodeButton>
       child: child,
     );
     if (!active) {
-      if (widget.isCurrent) return holdable(node(Pico.white));
+      if (widget.isCurrent) return holdable(node(AppColors.focusBorder));
+      // The nodes that can't be picked, except the current one, fade.
       return holdable(
-        Opacity(opacity: _idleOpacity, child: node(Colors.transparent)),
+        Opacity(opacity: Fade.dimmed, child: node(Colors.transparent)),
       );
     }
     final button = GestureDetector(
@@ -464,7 +409,7 @@ class _NodeButtonState extends State<_NodeButton>
       child: AnimatedBuilder(
         animation: _blink,
         builder: (context, _) =>
-            node(Color.lerp(Pico.yellow, Pico.white, _blink.value)!),
+            node(Color.lerp(AppColors.highlight, Pico.white, _blink.value)!),
       ),
     );
     return FocusableActionDetector(
@@ -629,7 +574,7 @@ class _JackInOverlayState extends State<JackInOverlay>
                         style: GbText.title.copyWith(
                           color: Pico.white,
                           letterSpacing: 2,
-                          shadows: sombra(tamanho: 1.25),
+                          shadows: pixelOutline(size: 1.25),
                         ),
                       ),
                     ),
@@ -643,20 +588,22 @@ class _JackInOverlayState extends State<JackInOverlay>
   }
 }
 
-/// The map's background: a [mapGrid] line every [mapGridStep] px, like the
-/// battle's data grid.
+/// The map's background: an [AppColors.mapGrid] line every [_step] px,
+/// like the battle's data grid.
 class _GridPainter extends CustomPainter {
   const _GridPainter();
+
+  static const double _step = 16;
 
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = mapGrid
+      ..color = AppColors.mapGrid
       ..isAntiAlias = false;
-    for (var x = 0.0; x < size.width; x += mapGridStep) {
+    for (var x = 0.0; x < size.width; x += _step) {
       canvas.drawRect(Rect.fromLTWH(x, 0, 1, size.height), paint);
     }
-    for (var y = 0.0; y < size.height; y += mapGridStep) {
+    for (var y = 0.0; y < size.height; y += _step) {
       canvas.drawRect(Rect.fromLTWH(0, y, size.width, 1), paint);
     }
   }
@@ -679,33 +626,6 @@ class _GridPainter extends CustomPainter {
   NodeType.boss => (l10n.mapScreenBoss, '$bossName.'),
 };
 
-/// Same box as [HudIconButton], with a "?" that opens the legend.
-class _LegendButton extends StatelessWidget {
-  const _LegendButton({required this.open, required this.onTap});
-
-  final bool open;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => GestureDetector(
-    onTap: withTap(onTap),
-    child: Container(
-      width: 22,
-      height: 20,
-      decoration: BoxDecoration(
-        color: open ? Pico.blue : Pico.darkBlue,
-        border: Border.all(color: Pico.lightGray, width: 0.5),
-        borderRadius: BorderRadius.circular(2),
-      ),
-      alignment: Alignment.center,
-      child: Text(
-        '?',
-        style: GbText.title.copyWith(color: open ? Pico.midnight : Pico.white),
-      ),
-    ),
-  );
-}
-
 /// What each node icon is, under the "?" button.
 class _Legend extends StatelessWidget {
   const _Legend({required this.sprites});
@@ -713,19 +633,12 @@ class _Legend extends StatelessWidget {
   final GameSprites sprites;
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => PetWindow(
+    title: context.l10n.mapScreenLegend,
     width: 84,
-    decoration: petWindow,
-    clipBehavior: Clip.hardEdge,
     child: Column(
-      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Container(
-          color: petTitleBar,
-          padding: const EdgeInsets.fromLTRB(4, 1, 4, 0),
-          child: Text(context.l10n.mapScreenLegend, style: GbText.small),
-        ),
         for (final type in [
           NodeType.battle,
           NodeType.elite,
@@ -734,11 +647,11 @@ class _Legend extends StatelessWidget {
           NodeType.shop,
         ])
           Padding(
-            padding: const EdgeInsets.fromLTRB(4, 2, 4, 0),
+            padding: const EdgeInsets.only(bottom: Space.xs),
             child: Row(
               children: [
                 SheetSprite(sprite: sprites.node(type), scale: 1),
-                const SizedBox(width: 4),
+                const SizedBox(width: Space.md),
                 Text(
                   _describeNode(context.l10n, type, '').$1,
                   style: GbText.small,
@@ -746,57 +659,9 @@ class _Legend extends StatelessWidget {
               ],
             ),
           ),
-        Padding(
-          padding: const EdgeInsets.all(4),
-          child: Text(
-            context.l10n.mapScreenLegendHint,
-            style: GbText.small.copyWith(color: Pico.lightGray),
-          ),
-        ),
+        const SizedBox(height: Space.xs),
+        Text(context.l10n.mapScreenLegendHint, style: GbText.muted),
       ],
     ),
   );
-}
-
-/// A held node: its icon, name and what it gives.
-class _NodeInfo extends StatelessWidget {
-  const _NodeInfo({
-    required this.type,
-    required this.sprite,
-    required this.bossName,
-  });
-
-  final NodeType type;
-  final Sprite sprite;
-  final String bossName;
-
-  @override
-  Widget build(BuildContext context) {
-    final (name, text) = _describeNode(context.l10n, type, bossName);
-    return Container(
-      width: 200,
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: Pico.midnight,
-        border: Border.all(color: Pico.yellow, width: focusBorder),
-        borderRadius: BorderRadius.circular(2),
-      ),
-      child: Row(
-        children: [
-          SheetSprite(sprite: sprite, scale: 2),
-          const SizedBox(width: 4),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(name, style: GbText.body.copyWith(color: Pico.yellow)),
-                Text(text, style: GbText.small),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }

@@ -13,6 +13,7 @@ import '../../domain/run/relics.dart';
 import '../../game/sprites.dart';
 import '../../game/star_cop_game.dart';
 import '../../l10n/l10n.dart';
+import '../components/components.dart';
 import '../feedback.dart';
 import '../theme.dart';
 import '../widgets/chip_card_view.dart';
@@ -115,27 +116,27 @@ class _ManualOverlayState extends State<ManualOverlay> {
           padding: const EdgeInsets.fromLTRB(8, 4, 8, 2),
           child: Column(
             children: [
+              // The booklet's own heading: the chapter in yellow over a red
+              // rule, instead of the system's title bar.
               Row(
                 children: [
                   Text(
                     chapter.title(l),
-                    style: GbText.title.copyWith(color: Pico.yellow),
+                    style: GbText.title.copyWith(color: AppColors.highlight),
                   ),
                   const Spacer(),
-                  Text(
-                    '${_page + 1}/${_pages.length}',
-                    style: GbText.small.copyWith(color: Pico.lightGray),
-                  ),
-                  const SizedBox(width: 6),
-                  TextButton(
+                  Text('${_page + 1}/${_pages.length}', style: GbText.muted),
+                  const SizedBox(width: Space.lg),
+                  PetButton(
+                    label: l.commonBack,
                     focusNode: _back,
-                    onPressed: withTap(game.closeManual),
-                    child: Text(l.commonBack),
+                    onPressed: game.closeManual,
                   ),
                 ],
               ),
-              Container(height: 1, color: Pico.red),
-              const SizedBox(height: 4),
+              const SizedBox(height: Space.xs),
+              Container(height: Stroke.thin, color: AppColors.danger),
+              const SizedBox(height: Space.md),
               Expanded(
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
@@ -148,25 +149,29 @@ class _ManualOverlayState extends State<ManualOverlay> {
               ),
               Row(
                 children: [
-                  TextButton(
+                  // Turning the page gives its own feedback.
+                  PetButton(
+                    label: l.manualPrev,
+                    feedback: false,
                     onPressed: _page == 0 ? null : () => _turn(-1),
-                    child: Text(l.manualPrev),
                   ),
                   const Spacer(),
                   if (_page != 0)
-                    TextButton(
-                      onPressed: withTap(() => setState(() => _page = 0)),
-                      child: Text(l.manualIndex),
+                    PetButton(
+                      label: l.manualIndex,
+                      onPressed: () => setState(() => _page = 0),
                     ),
                   const Spacer(),
-                  TextButton(
+                  PetButton(
+                    label: l.manualNext,
+                    feedback: false,
                     onPressed: _page == _pages.length - 1
                         ? null
                         : () => _turn(1),
-                    child: Text(l.manualNext),
                   ),
                 ],
               ),
+              const SizedBox(height: Space.xs),
             ],
           ),
         ),
@@ -182,11 +187,13 @@ class _ManualOverlayState extends State<ManualOverlay> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           for (final chapter in list)
-            TextButton(
-              onPressed: withTap(() => _open(chapter)),
-              child: Text(
-                '${_pages.indexWhere((p) => p.$1 == chapter) + 1}  '
-                '${chapter.title(l)}',
+            Padding(
+              padding: const EdgeInsets.only(bottom: Space.sm),
+              child: PetButton(
+                label:
+                    '${_pages.indexWhere((p) => p.$1 == chapter) + 1}  '
+                    '${chapter.title(l)}',
+                onPressed: () => _open(chapter),
               ),
             ),
         ],
@@ -210,7 +217,7 @@ Widget _text(String text, {TextStyle style = GbText.body}) {
         for (final (i, part) in parts.indexed)
           TextSpan(
             text: part,
-            style: i.isOdd ? style.copyWith(color: Pico.yellow) : null,
+            style: i.isOdd ? style.copyWith(color: AppColors.highlight) : null,
           ),
       ],
     ),
@@ -398,7 +405,7 @@ Widget _relicEntry(
               Flexible(child: Text(relic.name, style: GbText.body)),
               const SizedBox(width: 4),
               boss
-                  ? _tag(l.manualBossTag, Pico.red)
+                  ? _tag(l.manualBossTag, bossColor)
                   : _tag(relic.rarity.label, rarityColor(relic.rarity)),
             ],
           ),
@@ -433,7 +440,10 @@ Widget _enemyEntry(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(def.name, style: GbText.body),
-            _tag(l.manualEnemyStats(def.hp, def.kind.label), Pico.lightGray),
+            _tag(
+              l.manualEnemyStats(def.hp, def.kind.label),
+              AppColors.textMuted,
+            ),
             const SizedBox(height: 2),
             Text(text, style: GbText.small),
           ],

@@ -30,8 +30,8 @@ class ChipFxLayer extends Component with ParentIsA<GridComponent> {
   static const _reshapeTime = 0.06;
 
   /// Half heights of the beam's layers, in screen px (2 per art pixel).
-  static const double _beamGlow = 8;
-  static const double _beamCore = 5;
+  static const double _beamGlow = 5;
+  static const double _beamCore = 3;
 
   /// Outer, middle and inner colors of a beam of each element.
   static final beamColors = {
@@ -43,9 +43,15 @@ class ChipFxLayer extends Component with ParentIsA<GridComponent> {
       Element.neutral: (Pico.darkGreen, Pico.green, Pico.white),
     }.entries)
       key: (
-        Paint()..color = value.$1,
-        Paint()..color = value.$2,
-        Paint()..color = value.$3,
+        Paint()
+          ..color = value.$1
+          ..isAntiAlias = false,
+        Paint()
+          ..color = value.$2
+          ..isAntiAlias = false,
+        Paint()
+          ..color = value.$3
+          ..isAntiAlias = false,
       ),
   };
 
@@ -462,7 +468,7 @@ class ChipFxLayer extends Component with ParentIsA<GridComponent> {
     final (outer, middle, inner) = beamColors[beam.element]!;
     band(_beamGlow + flicker, outer);
     band(_beamCore + flicker / 2, middle);
-    band(2, inner);
+    band(1, inner);
     // A burst of sparks where it hits.
     if (end < parent.size.x) {
       for (var i = 0; i < 4; i++) {

@@ -3,13 +3,15 @@ import 'package:flutter/material.dart';
 import '../../domain/chips/battle_chip.dart';
 import '../../game/sprites.dart';
 import '../../l10n/l10n.dart';
-import '../feedback.dart';
+import '../components/components.dart';
 import '../theme.dart';
 import 'chip_card_view.dart';
 
 /// Lets the player pick one chip of the deck (remove, duplicate...).
 /// Shared by the shop and the events. "Cancelar" (or Esc) calls [onCancel].
-class ChipPicker extends StatelessWidget {
+///
+/// Scrolls its own cards, so a [ScreenPanel] gives it the room left.
+class ChipPicker extends StatelessWidget with ScrollableContent {
   const ChipPicker({
     super.key,
     required this.title,
@@ -44,12 +46,12 @@ class ChipPicker extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(title, style: GbText.body),
-        const SizedBox(height: 4),
+        const SizedBox(height: Space.md),
         Flexible(
           child: SingleChildScrollView(
             child: Wrap(
-              spacing: 3,
-              runSpacing: 3,
+              spacing: Space.sm,
+              runSpacing: Space.sm,
               alignment: WrapAlignment.center,
               children: grouped
                   ? [
@@ -58,34 +60,25 @@ class ChipPicker extends StatelessWidget {
                         _grouped(def, count, autofocus: i == 0),
                     ]
                   : [
-                      for (var i = 0; i < cards.length; i++)
-                        Container(
-                          // Picked cards get a yellow frame.
-                          foregroundDecoration: selected.contains(cards[i])
-                              ? BoxDecoration(
-                                  border: Border.all(
-                                    color: Pico.yellow,
-                                    width: 2,
-                                  ),
-                                )
-                              : null,
+                      for (final (i, card) in cards.indexed)
+                        SelectionFrame(
+                          selected: selected.contains(card),
                           child: ChipCardView(
-                            def: cards[i].def,
+                            def: card.def,
                             sprites: sprites,
                             width: 40,
                             autofocus: i == 0,
-                            onTap: pick == null ? null : () => pick(cards[i]),
+                            onTap: pick == null ? null : () => pick(card),
                           ),
                         ),
                     ],
             ),
           ),
         ),
-        if (cancel != null)
-          TextButton(
-            onPressed: withTap(cancel),
-            child: Text(context.l10n.cardViewCancel),
-          ),
+        if (cancel != null) ...[
+          const SizedBox(height: Space.md),
+          PetButton(label: context.l10n.cardViewCancel, onPressed: cancel),
+        ],
       ],
     );
     if (cancel == null) return content;
@@ -128,7 +121,7 @@ class ChipPicker extends StatelessWidget {
         Text(
           'x$count',
           style: GbText.body.copyWith(
-            color: Pico.yellow,
+            color: AppColors.highlight,
             fontWeight: FontWeight.bold,
           ),
         ),
