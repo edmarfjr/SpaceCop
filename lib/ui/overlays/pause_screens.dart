@@ -273,7 +273,7 @@ class _SettingsOverlayState extends State<SettingsOverlay> {
                 ),
                 const SizedBox(width: Space.sm),
                 PetButton(
-                  label: l10n.settingsOff,
+                  label: l10n.settingsTutorialOff,
                   selected: !_settings.debug.value,
                   onPressed: () => setState(() => _settings.setDebug(false)),
                 ),
