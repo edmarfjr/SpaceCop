@@ -131,7 +131,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enemyPrismName => 'Infiltrator Thug';
 
   @override
-  String get enemyLavaGuardName => 'Lava Guardian';
+  String get enemyLavaGuardName => 'Autonomous Artillery';
 
   @override
   String get enemyColossusName => 'Seismic Colossus';
@@ -155,7 +155,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enemyGruntMeleeName => 'Melee Thug';
 
   @override
-  String get enemyGruntGrenadeName => 'Grenade Thug';
+  String get enemyGruntGrenadeName => 'Grenadier Thug';
 
   @override
   String get enemyGruntArtilleryName => 'Artillery Thug';
@@ -173,7 +173,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enemyTankName => 'War Tank';
 
   @override
-  String get enemyColonelName => 'Enemy Colonel';
+  String get enemyColonelName => 'Colonel';
 
   @override
   String get enemyColonelGuardName => 'Bodyguard';
@@ -185,28 +185,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enemyArgosTurretName => 'Defense Tower';
 
   @override
-  String get enemyEtWarriorName => 'ET Warrior';
+  String get enemyEtWarriorName => 'Native Warrior';
 
   @override
-  String get enemyEtGunnerName => 'ET Gunner';
+  String get enemyEtGunnerName => 'Native Gunner';
 
   @override
-  String get enemyEtTrapName => 'ET Ambusher';
+  String get enemyEtTrapName => 'Ambush Beast';
 
   @override
-  String get enemyEtShamanName => 'ET Shaman';
+  String get enemyEtShamanName => 'Native Shaman';
 
   @override
   String get enemyEnergySphereName => 'Energy Sphere';
 
   @override
-  String get enemyEtRiderName => 'ET Rider';
+  String get enemyEtRiderName => 'Native Rider';
 
   @override
-  String get enemyEtShieldBearerName => 'ET Shieldbearer';
+  String get enemyEtShieldBearerName => 'Native Shieldbearer';
 
   @override
-  String get enemyEtHealerName => 'ET Healer';
+  String get enemyEtHealerName => 'Native Healer';
 
   @override
   String get enemySentinelName => 'Ancient Sentinel';
@@ -215,13 +215,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enemyScarabName => 'Mech Scarab';
 
   @override
-  String get enemyLeaperName => 'Leaper';
+  String get enemyLeaperName => 'Leaping Beast';
 
   @override
   String get enemyRuinGolemName => 'Ruin Golem';
 
   @override
-  String get enemyPriestessName => 'ET Priestess';
+  String get enemyPriestessName => 'Native Priestess';
 
   @override
   String get enemyPortalName => 'Ancient Portal';
@@ -233,7 +233,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enemyTotemName => 'Ancient Totem';
 
   @override
-  String get enemyHighPriestName => 'Xul the Priest';
+  String get enemyHighPriestName => 'Priest of the Serpent God';
 
   @override
   String get enemySerpentName => 'Ancient Serpent';
@@ -260,16 +260,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enemyShadowJumperName => 'Leaping Shadow';
 
   @override
-  String get enemyShadowNestName => 'Nest';
+  String get enemyShadowNestName => 'Shadow Nest';
 
   @override
-  String get enemyShadowTickName => 'Tick';
+  String get enemyShadowTickName => 'Shadow Tick';
 
   @override
-  String get enemyPredatorName => 'Predator';
+  String get enemyPredatorName => 'Predatory Shadow';
 
   @override
-  String get enemyStalkerName => 'Stalker';
+  String get enemyStalkerName => 'Lurking Shadow';
 
   @override
   String get enemyKindMachine => 'Machine';
@@ -305,124 +305,143 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bestiaryTierBoss => 'Boss';
 
   @override
-  String get bestiaryGruntGunDesc => 'Lines up and shoots you (10).';
+  String get bestiaryGruntGunDesc => 'Thug armed with an assault rifle.';
 
   @override
-  String get bestiaryGruntDuckDesc => 'At the back: 3-shot bursts of 5.';
+  String get bestiaryGruntDuckDesc =>
+      'Stays crouched in position, firing bursts.';
 
   @override
-  String get bestiaryGruntMeleeDesc =>
-      'Rushes, slashes, retreats. Cracks panels.';
+  String get bestiaryGruntMeleeDesc => 'Trained in close-quarters combat.';
 
   @override
-  String get bestiaryGruntGrenadeDesc => 'Grenade turns your panel to Lava.';
+  String get bestiaryGruntGrenadeDesc =>
+      'Grenadier who uses incendiary grenades.';
 
   @override
-  String get bestiaryGruntArtilleryDesc =>
-      'Missiles on your panel. Long warning.';
+  String get bestiaryGruntArtilleryDesc => 'Operates a mortar.';
 
   @override
-  String get bestiarySentryDesc => 'Rises, shoots down the row and sinks.';
+  String get bestiarySentryDesc => 'Retractable turret.';
 
   @override
-  String get bestiaryRoosterDesc => 'At the back. Charges (15) if in its row.';
+  String get bestiaryRoosterDesc => 'Cyborg rooster that charges fast.';
 
   @override
-  String get bestiaryBruteDesc => 'Front shield. Charges down your row.';
+  String get bestiaryBruteDesc =>
+      'Carries a front shield and a shotgun. Wait for it to lower the shield to attack, or hit it from the flanks.';
 
   @override
-  String get bestiaryDiggerDesc => 'Digs, pops up, breaks your panel.';
+  String get bestiaryDiggerDesc => 'Engineer specialized in tunnels.';
 
   @override
-  String get bestiaryPrismDesc => 'In pairs. Reflects unaligned shots.';
+  String get bestiaryPrismDesc =>
+      'Armed with a submachine gun; always moves in pairs.';
 
   @override
   String get bestiaryLavaGuardDesc =>
-      'Spreads Lava, sweeps your row with fire.';
+      'Automated artillery piece that fires mortars and incendiary grenades.';
 
   @override
   String get bestiaryTwoHeadDesc =>
-      'In your row: burst of 3. Else: 2 Lava grenades.';
+      'Lab-made aberration armed with a submachine gun and grenades.';
 
   @override
-  String get bestiaryTankDesc => '2 panels. Bursts, mortars and charges.';
+  String get bestiaryTankDesc =>
+      'TAURUS-RTX74 light battle tank, armed with a missile launcher and a machine gun.';
 
   @override
   String get bestiaryColonelDesc =>
-      'With 2 Bodyguards. Burst, sniper shot and molotov.';
+      'Tactical commander of the whole operation, always escorted by bodyguards.';
 
   @override
   String get bestiaryArgosDesc =>
-      'The base AI. With its core open, Energy does triple.';
+      'The base’s central mainframe, run by an autonomous AI.';
 
   @override
-  String get bestiaryEtWarriorDesc => 'Reach-2 strike. Then flees.';
+  String get bestiaryEtWarriorDesc =>
+      'Native armed with a kind of polearm. Very agile.';
 
   @override
-  String get bestiaryEtGunnerDesc => 'Shoots (10) and flees.';
+  String get bestiaryEtGunnerDesc =>
+      'Native armed with a kind of makeshift cannon. Very agile.';
 
   @override
-  String get bestiaryEtTrapDesc => 'Buried: only Explosive hits it.';
+  String get bestiaryEtTrapDesc =>
+      'Creature lurking underground. You must lure it out to expose it.';
 
   @override
-  String get bestiaryEtShamanDesc => 'Leaves Spheres that fire mortars.';
+  String get bestiaryEtShamanDesc =>
+      'A kind of native shaman. Creates energy spheres.';
 
   @override
-  String get bestiaryEtShieldBearerDesc => 'Guards an ally with its shield.';
+  String get bestiaryEtShieldBearerDesc =>
+      'Native with a crude frontal energy shield, often guarding others.';
 
   @override
-  String get bestiaryEtHealerDesc => 'Heals the most hurt ally. Stun it.';
+  String get bestiaryEtHealerDesc =>
+      'A kind of native healer. Take it out first.';
 
   @override
-  String get bestiarySentinelDesc => 'Sweeps your rows with a laser.';
+  String get bestiarySentinelDesc =>
+      'Ancient automated defense weapon of the ruins. Fires sweeping shots.';
 
   @override
   String get bestiaryScarabDesc =>
-      'In threes. Beside you, it blows up in a cross.';
+      'A kind of explosive drone that moves in swarms.';
 
   @override
-  String get bestiaryLeaperDesc => 'Leaps onto your panel (20). Move off.';
+  String get bestiaryLeaperDesc => 'Native beast that attacks with long leaps.';
 
   @override
-  String get bestiaryEtRiderDesc => '2 panels. Only charges down your row.';
+  String get bestiaryEtRiderDesc =>
+      'Native riding a beast of burden. Watch out for its charges.';
 
   @override
-  String get bestiaryRuinGolemDesc => 'Cracks your column. Hit the fist.';
+  String get bestiaryRuinGolemDesc =>
+      'Ancient construct of the ruins that demolishes everything around it.';
 
   @override
-  String get bestiaryPriestessDesc => 'Teleports, makes frail copies.';
+  String get bestiaryPriestessDesc =>
+      'Native priestess who creates illusions and blends in among them.';
 
   @override
-  String get bestiaryPortalDesc => 'Sends out warriors every few seconds.';
+  String get bestiaryPortalDesc =>
+      'Ancient portal technology found in the ruins, used by the natives.';
 
   @override
-  String get bestiaryTribeKingDesc => 'Invulnerable while Totems stand.';
+  String get bestiaryTribeKingDesc =>
+      'Tribal leader of the natives. His energy totems keep him invulnerable.';
 
   @override
   String get bestiaryHighPriestDesc =>
-      'Runes on your side: step on them to erase.';
+      'High priest of the natives. Interrupt his ritual before it is complete.';
 
   @override
   String get bestiarySerpentDesc =>
-      'Dives, surfaces under you. Break its segments.';
+      'Ancient construct lurking in the ruins, worshipped as a god by the natives.';
 
   @override
-  String get bestiaryShadowGunDesc => 'Lines up and shoots you (10).';
+  String get bestiaryShadowGunDesc =>
+      'A being that fires some kind of dark energy projectile.';
 
   @override
-  String get bestiaryShadowFlyDesc => 'Teleports, throws an orb.';
+  String get bestiaryShadowFlyDesc =>
+      'A floating being that seems to vanish and fires dark energy orbs.';
 
   @override
-  String get bestiaryShadowJumperDesc => 'Solid only while leaping.';
+  String get bestiaryShadowJumperDesc =>
+      'Predatory beast that materializes as it pounces.';
 
   @override
-  String get bestiaryShadowNestDesc => 'Hatches exploding Ticks.';
+  String get bestiaryShadowNestDesc => 'A nest of vile creatures.';
 
   @override
-  String get bestiaryPredatorDesc => 'Vanishes, slashes your whole column.';
+  String get bestiaryPredatorDesc =>
+      'A predator that vanishes into the shadows and reappears for a precise strike. Lure it into a trap.';
 
   @override
-  String get bestiaryStalkerDesc => 'Charges your row, cracking the floor.';
+  String get bestiaryStalkerDesc => 'Attacks with a blast of dark energy.';
 
   @override
   String get bestiaryVoidEyeDesc =>
@@ -474,25 +493,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deckProjectileName => 'Bullets';
 
   @override
-  String get deckProjectileTagline => 'Face your enemies with pure firepower.';
+  String get deckProjectileTagline =>
+      'Armed to the teeth. Face your enemies with pure firepower.';
 
   @override
   String get deckMeleeName => 'Melee';
 
   @override
-  String get deckMeleeTagline => 'Face your enemies up close.';
+  String get deckMeleeTagline =>
+      'Master close-quarters combat. Face your enemies up close.';
 
   @override
   String get deckEnergyName => 'Energy';
 
   @override
-  String get deckEnergyTagline => 'Deal area damage and disrupt your enemies.';
+  String get deckEnergyTagline =>
+      'Equipped with the most advanced weapons. Deal area damage and disable your enemies.';
 
   @override
   String get deckExplosiveName => 'Explosives';
 
   @override
-  String get deckExplosiveTagline => 'Blow up your problems.';
+  String get deckExplosiveTagline =>
+      'Specialize in explosives. Blow your problems sky-high.';
 
   @override
   String get cardViewCancel => 'Cancel';
@@ -1708,7 +1731,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get eventFountainBody =>
-      'A glowing liquid the aliens drink in their rituals.';
+      'A glowing liquid the natives drink in their rituals.';
 
   @override
   String get eventFountainOptDrink => 'Drink';
@@ -1763,7 +1786,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get eventPrisonerBody =>
-      'An alien from another tribe, trapped in an energy cage, begs for help.';
+      'A native from another tribe, trapped in an energy cage, begs for help.';
 
   @override
   String get eventPrisonerOptFree => 'Free him';
@@ -1868,7 +1891,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get eventOracleBody =>
-      'A totem speaks in a metallic voice. The aliens think it\'s a god.';
+      'A totem speaks in a metallic voice. The natives think it’s a god.';
 
   @override
   String get eventOracleOptAsk => 'Ask about the future';
@@ -1942,7 +1965,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get eventFledBody =>
-      'Hundreds of aliens frozen mid-run, all staring at the same spot behind you.';
+      'Hundreds of natives frozen mid-run, all staring at the same spot behind you.';
 
   @override
   String get eventFledOptSearch => 'Search the bodies';
@@ -2090,7 +2113,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get eventSurvivorBody =>
-      'An ancient alien, half fused into the wall, still alive and lucid.';
+      'An ancient native, half fused into the wall, still alive and lucid.';
 
   @override
   String get eventSurvivorOptStory => 'Hear the story';
@@ -2294,16 +2317,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get manualFoesTitle => 'Enemies and status';
 
   @override
-  String get manualFoesMachine =>
-      '*Machine*: Projectile deals half; Energy, double.';
+  String get manualFoesMachine => '*Machine*: Projectile -50%; Energy +100%.';
 
   @override
-  String get manualFoesOrganic =>
-      '*Organic*: Projectile deals ×1.5; Energy, half.';
+  String get manualFoesOrganic => '*Organic*: Projectile +50%; Energy -50%.';
 
   @override
   String get manualFoesEthereal =>
-      '*Ethereal*: Projectile and Melee pass through it and Explosive deals half, except while it attacks or for 2 s after an Explosive.';
+      '*Ethereal*: while phased, Projectile and Melee pass through it and Explosive deals -50%. It leaves phase while attacking and for 2 s after taking an Explosive.';
 
   @override
   String get manualFoesShields =>
@@ -2421,22 +2442,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String manualFoesCommon(int mission) {
-    return 'Mission $mission · Commons';
+    return 'Act $mission · Commons';
   }
 
   @override
   String manualFoesElites(int mission) {
-    return 'Mission $mission · Elites';
+    return 'Act $mission · Elites';
   }
 
   @override
   String manualFoesBosses(int mission) {
-    return 'Mission $mission · Bosses';
+    return 'Act $mission · Bosses';
   }
 
   @override
   String manualFoesElitesAndBoss(int mission) {
-    return 'Mission $mission · Elites and boss';
+    return 'Act $mission · Elites and boss';
   }
 
   @override
@@ -2471,7 +2492,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get manualFoeDigger => 'Digs, pops up and pierces your panel.';
 
   @override
-  String get manualFoePrism => 'In pairs. Reflects off-row shots.';
+  String get manualFoePrism => 'In pairs. Blocks off-row shots.';
 
   @override
   String get manualFoeLavaGuard =>
@@ -2553,7 +2574,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get manualFoeShadowJumper => 'Solid only mid-jump.';
 
   @override
-  String get manualFoeShadowNest => 'Hatches Ticks that explode.';
+  String get manualFoeShadowNest => 'Hatches Shadow Ticks that explode.';
 
   @override
   String get manualFoePredator => 'Vanishes and slashes your whole column.';
@@ -2602,6 +2623,60 @@ class AppLocalizationsEn extends AppLocalizations {
   String fxEnergyMax(int amount) {
     return '+$amount En. Max';
   }
+
+  @override
+  String fxDamage(int amount) {
+    return '+$amount Dmg';
+  }
+
+  @override
+  String fxGauge(int percent) {
+    return '+$percent% Gauge';
+  }
+
+  @override
+  String fxProjectile(int amount) {
+    return '+$amount Proj.';
+  }
+
+  @override
+  String get fxCarry => 'Keep En.';
+
+  @override
+  String fxCarried(int amount) {
+    return '+$amount En. kept';
+  }
+
+  @override
+  String fxDiscount(int amount) {
+    return '-$amount cost';
+  }
+
+  @override
+  String fxWildcard(String family) {
+    return '= $family';
+  }
+
+  @override
+  String get fxExecute => 'EXECUTE!';
+
+  @override
+  String get fxFarShot => 'Bullseye!';
+
+  @override
+  String get fxShock => 'Shock!';
+
+  @override
+  String get fxAnchored => 'Anchored';
+
+  @override
+  String get fxParried => 'Parried!';
+
+  @override
+  String get fxCleansed => 'Clean!';
+
+  @override
+  String get fxError => 'FAIL';
 
   @override
   String get relicExtraBatteryName => 'Extra Battery';
@@ -2829,7 +2904,7 @@ class AppLocalizationsEn extends AppLocalizations {
       '+1 base Energy. You can\'t rest at rest sites.';
 
   @override
-  String get relicEtCrownName => 'ET King\'s Crown';
+  String get relicEtCrownName => 'Tribe King’s Crown';
 
   @override
   String get relicEtCrownDesc =>
@@ -3303,21 +3378,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get compendiumBoss => 'Boss';
 
   @override
-  String get compendiumBossText =>
-      'Only in a boss\'s loot: a strong bonus with a drawback.';
+  String get compendiumBossText => 'Only in a boss’s loot.';
 
   @override
   String get compendiumRelicHint => 'Tap a relic to see what it does.';
 
   @override
-  String get compendiumMachineText => 'Projectile does half; Energy, double.';
+  String get compendiumMachineText => 'Projectile -50%; Energy +100%.';
 
   @override
-  String get compendiumOrganicText => 'Projectile does +50%; Energy, half.';
+  String get compendiumOrganicText => 'Projectile +50%; Energy -50%.';
 
   @override
   String get compendiumEtherealText =>
-      'Projectile and Melee pass through it, and Explosive does half, except while it attacks.';
+      'While phased, Projectile and Melee pass through it; Explosive -50%.';
 
   @override
   String compendiumRegistered(int known, int total) {
@@ -3326,7 +3400,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String compendiumMission(int act) {
-    return 'Mission $act';
+    return 'Act $act';
   }
 
   @override
@@ -3362,7 +3436,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Front shield: blocks shots from the front.';
 
   @override
-  String get compendiumTraitPrism => 'Reflects off-row shots with its partner.';
+  String get compendiumTraitPrism => 'Blocks off-row shots with its partner.';
 
   @override
   String get compendiumTraitLavaImmune => 'Immune to Lava.';
@@ -3508,15 +3582,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String deckSelectLocked(String name, String task, int done, int goal) {
-    return 'LOCKED · $name: $task ($done/$goal)';
+    return 'LOCKED · Mission $name: $task ($done/$goal)';
   }
 
   @override
-  String get careerNewCommendation => 'NEW COMMENDATION';
+  String get careerNewCommendation => 'MISSION COMPLETE';
 
   @override
   String careerDeckUnlocked(String name, String deck) {
-    return '$name: $deck deck unlocked!';
+    return 'Mission $name: $deck deck unlocked!';
   }
 
   @override

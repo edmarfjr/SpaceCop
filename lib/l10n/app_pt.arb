@@ -117,7 +117,7 @@
   "@enemyPrismName": {
     "description": "Nome do inimigo (Enemies.prism), mostrado no HUD da batalha e no Compêndio."
   },
-  "enemyLavaGuardName": "Guardião de Lava",
+  "enemyLavaGuardName": "Artilharia Autônoma",
   "@enemyLavaGuardName": {
     "description": "Nome do inimigo (Enemies.lavaGuard), mostrado no HUD da batalha e no Compêndio."
   },
@@ -149,11 +149,11 @@
   "@enemyGruntMeleeName": {
     "description": "Nome do inimigo (Enemies.gruntMelee), mostrado no HUD da batalha e no Compêndio."
   },
-  "enemyGruntGrenadeName": "Capanga Granada",
+  "enemyGruntGrenadeName": "Capanga Granadeiro",
   "@enemyGruntGrenadeName": {
     "description": "Nome do inimigo (Enemies.gruntGrenade), mostrado no HUD da batalha e no Compêndio."
   },
-  "enemyGruntArtilleryName": "Capanga Artilharia",
+  "enemyGruntArtilleryName": "Capanga de Artilharia",
   "@enemyGruntArtilleryName": {
     "description": "Nome do inimigo (Enemies.gruntArtillery), mostrado no HUD da batalha e no Compêndio."
   },
@@ -173,7 +173,7 @@
   "@enemyTankName": {
     "description": "Nome do inimigo (Enemies.tank), mostrado no HUD da batalha e no Compêndio."
   },
-  "enemyColonelName": "Coronel Inimigo",
+  "enemyColonelName": "Coronel",
   "@enemyColonelName": {
     "description": "Nome do inimigo (Enemies.colonel), mostrado no HUD da batalha e no Compêndio."
   },
@@ -189,19 +189,19 @@
   "@enemyArgosTurretName": {
     "description": "Nome do inimigo (Enemies.argosTurret), mostrado no HUD da batalha e no Compêndio."
   },
-  "enemyEtWarriorName": "ET Guerreiro",
+  "enemyEtWarriorName": "Nativo Guerreiro",
   "@enemyEtWarriorName": {
     "description": "Nome do inimigo (Enemies.etWarrior), mostrado no HUD da batalha e no Compêndio."
   },
-  "enemyEtGunnerName": "ET Atirador",
+  "enemyEtGunnerName": "Nativo Atirador",
   "@enemyEtGunnerName": {
     "description": "Nome do inimigo (Enemies.etGunner), mostrado no HUD da batalha e no Compêndio."
   },
-  "enemyEtTrapName": "ET Emboscador",
+  "enemyEtTrapName": "Besta Emboscadora",
   "@enemyEtTrapName": {
     "description": "Nome do inimigo (Enemies.etTrap), mostrado no HUD da batalha e no Compêndio."
   },
-  "enemyEtShamanName": "ET Xamã",
+  "enemyEtShamanName": "Nativo Xamã",
   "@enemyEtShamanName": {
     "description": "Nome do inimigo (Enemies.etShaman), mostrado no HUD da batalha e no Compêndio."
   },
@@ -209,15 +209,15 @@
   "@enemyEnergySphereName": {
     "description": "Nome do inimigo (Enemies.energySphere), mostrado no HUD da batalha e no Compêndio."
   },
-  "enemyEtRiderName": "ET Montado",
+  "enemyEtRiderName": "Nativo Montado",
   "@enemyEtRiderName": {
     "description": "Nome do inimigo (Enemies.etRider), mostrado no HUD da batalha e no Compêndio."
   },
-  "enemyEtShieldBearerName": "ET Escudeiro",
+  "enemyEtShieldBearerName": "Nativo Escudeiro",
   "@enemyEtShieldBearerName": {
     "description": "Nome do inimigo (Enemies.etShieldBearer), mostrado no HUD da batalha e no Compêndio."
   },
-  "enemyEtHealerName": "ET Curandeiro",
+  "enemyEtHealerName": "Nativo Curandeiro",
   "@enemyEtHealerName": {
     "description": "Nome do inimigo (Enemies.etHealer), mostrado no HUD da batalha e no Compêndio."
   },
@@ -229,7 +229,7 @@
   "@enemyScarabName": {
     "description": "Nome do inimigo (Enemies.scarab), mostrado no HUD da batalha e no Compêndio."
   },
-  "enemyLeaperName": "Saltador",
+  "enemyLeaperName": "Besta Saltadora",
   "@enemyLeaperName": {
     "description": "Nome do inimigo (Enemies.leaper), mostrado no HUD da batalha e no Compêndio."
   },
@@ -237,7 +237,7 @@
   "@enemyRuinGolemName": {
     "description": "Nome do inimigo (Enemies.ruinGolem), mostrado no HUD da batalha e no Compêndio."
   },
-  "enemyPriestessName": "Sacerdotisa ET",
+  "enemyPriestessName": "Sacerdotisa Nativa",
   "@enemyPriestessName": {
     "description": "Nome do inimigo (Enemies.priestess), mostrado no HUD da batalha e no Compêndio."
   },
@@ -253,7 +253,7 @@
   "@enemyTotemName": {
     "description": "Nome do inimigo (Enemies.totem), mostrado no HUD da batalha e no Compêndio."
   },
-  "enemyHighPriestName": "Sacerdote Xul",
+  "enemyHighPriestName": "Sacerdote do Deus Serpente",
   "@enemyHighPriestName": {
     "description": "Nome do inimigo (Enemies.highPriest), mostrado no HUD da batalha e no Compêndio."
   },
@@ -289,29 +289,29 @@
   "@enemyShadowJumperName": {
     "description": "Nome do inimigo (Enemies.shadowJumper), mostrado no HUD da batalha e no Compêndio."
   },
-  "enemyShadowNestName": "Ninho",
+  "enemyShadowNestName": "Ninho de Sombras",
   "@enemyShadowNestName": {
     "description": "Nome do inimigo (Enemies.shadowNest), mostrado no HUD da batalha e no Compêndio."
   },
-  "enemyShadowTickName": "Carrapato",
+  "enemyShadowTickName": "Carrapato de Sombra",
   "@enemyShadowTickName": {
     "description": "Nome do inimigo (Enemies.shadowTick), mostrado no HUD da batalha e no Compêndio."
   },
-  "enemyPredatorName": "Predador",
+  "enemyPredatorName": "Sombra Predadora",
   "@enemyPredatorName": {
     "description": "Nome do inimigo (Enemies.predator), mostrado no HUD da batalha e no Compêndio."
   },
-  "enemyStalkerName": "Espreitador",
+  "enemyStalkerName": "Sombra Espreitadora",
   "@enemyStalkerName": {
     "description": "Nome do inimigo (Enemies.stalker), mostrado no HUD da batalha e no Compêndio."
   },
   "enemyKindMachine": "Máquina",
   "@enemyKindMachine": {
-    "description": "Tipo de inimigo: blindado (Projétil faz metade, Energia o dobro)."
+    "description": "Tipo de inimigo: blindado (Projétil -50%, Energia +100%)."
   },
   "enemyKindOrganic": "Orgânico",
   "@enemyKindOrganic": {
-    "description": "Tipo de inimigo: carne (Projétil faz +50%, Energia metade)."
+    "description": "Tipo de inimigo: carne (Projétil +50%, Energia -50%)."
   },
   "enemyKindEthereal": "Etéreo",
   "@enemyKindEthereal": {
@@ -347,153 +347,153 @@
   },
   "bestiaryTierBoss": "Chefe",
   "@bestiaryTierBoss": {
-    "description": "Categoria de inimigo no Compêndio: chefe da missão."
+    "description": "Categoria de inimigo no Compêndio: chefe do ato."
   },
-  "bestiaryGruntGunDesc": "Alinha com você e atira (10).",
+  "bestiaryGruntGunDesc": "Capanga armado com um rifle de assalto.",
   "@bestiaryGruntGunDesc": {
     "description": "Compêndio: como o inimigo gruntGun luta. Caixa pequena; números entre parênteses são dano."
   },
-  "bestiaryGruntDuckDesc": "No fundo, rajadas de 3 tiros de 5.",
+  "bestiaryGruntDuckDesc": "Fica posicionado agachado, disparando rajadas de tiros.",
   "@bestiaryGruntDuckDesc": {
     "description": "Compêndio: como o inimigo gruntDuck luta. Caixa pequena; números entre parênteses são dano."
   },
-  "bestiaryGruntMeleeDesc": "Avança, corta e volta. Racha os painéis.",
+  "bestiaryGruntMeleeDesc": "Treinado no combate corpo-a-corpo.",
   "@bestiaryGruntMeleeDesc": {
     "description": "Compêndio: como o inimigo gruntMelee luta. Caixa pequena; números entre parênteses são dano."
   },
-  "bestiaryGruntGrenadeDesc": "Granada no seu painel, que vira Lava.",
+  "bestiaryGruntGrenadeDesc": "Granadeiro, utiliza granadas incendiárias.",
   "@bestiaryGruntGrenadeDesc": {
     "description": "Compêndio: como o inimigo gruntGrenade luta. Caixa pequena; números entre parênteses são dano."
   },
-  "bestiaryGruntArtilleryDesc": "Mísseis no seu painel. O aviso é longo.",
+  "bestiaryGruntArtilleryDesc": "Opera um morteiro.",
   "@bestiaryGruntArtilleryDesc": {
     "description": "Compêndio: como o inimigo gruntArtillery luta. Caixa pequena; números entre parênteses são dano."
   },
-  "bestiarySentryDesc": "Sobe do chão, atira na linha e afunda.",
+  "bestiarySentryDesc": "Torreta retrátil.",
   "@bestiarySentryDesc": {
     "description": "Compêndio: como o inimigo sentry luta. Caixa pequena; números entre parênteses são dano."
   },
-  "bestiaryRoosterDesc": "No fundo. Investe (15) se você ficar na linha.",
+  "bestiaryRoosterDesc": "Galo ciborgue, avança rapidamente.",
   "@bestiaryRoosterDesc": {
     "description": "Compêndio: como o inimigo rooster luta. Caixa pequena; números entre parênteses são dano."
   },
-  "bestiaryBruteDesc": "Escudo frontal. Investe pela sua linha.",
+  "bestiaryBruteDesc": "Usa um escudo frontal e está armado com uma escopeta. Espere ele abaixar o escudo para atacar, ou ataque pelos flancos.",
   "@bestiaryBruteDesc": {
     "description": "Compêndio: como o inimigo brute luta. Caixa pequena; números entre parênteses são dano."
   },
-  "bestiaryDiggerDesc": "Cava, surge e fura seu painel.",
+  "bestiaryDiggerDesc": "Engenheiro especialista em túneis.",
   "@bestiaryDiggerDesc": {
     "description": "Compêndio: como o inimigo digger luta. Caixa pequena; números entre parênteses são dano."
   },
-  "bestiaryPrismDesc": "Em dupla. Reflete tiros fora de linha.",
+  "bestiaryPrismDesc": "Armado com uma submetralhadora; sempre anda em dupla.",
   "@bestiaryPrismDesc": {
     "description": "Compêndio: como o inimigo prism luta. Caixa pequena; números entre parênteses são dano."
   },
-  "bestiaryLavaGuardDesc": "Espalha Lava e varre sua linha com fogo.",
+  "bestiaryLavaGuardDesc": "Peça de artilharia automática que dispara morteiros e granadas incendiárias.",
   "@bestiaryLavaGuardDesc": {
     "description": "Compêndio: como o inimigo lavaGuard luta. Caixa pequena; números entre parênteses são dano."
   },
-  "bestiaryTwoHeadDesc": "Na linha: rajada de 3. Fora: 2 granadas de Lava.",
+  "bestiaryTwoHeadDesc": "Aberração criada em laboratório, armada com uma submetralhadora e granadas.",
   "@bestiaryTwoHeadDesc": {
     "description": "Compêndio: como o inimigo twoHead luta. Caixa pequena; números entre parênteses são dano."
   },
-  "bestiaryTankDesc": "2 painéis. Rajadas, morteiros e investidas.",
+  "bestiaryTankDesc": "Tanque de guerra leve modelo TAURUS-RTX74, armado com lança-mísseis e metralhadora.",
   "@bestiaryTankDesc": {
     "description": "Compêndio: como o inimigo tank luta. Caixa pequena; números entre parênteses são dano."
   },
-  "bestiaryColonelDesc": "Com 2 Guarda-costas. Rajada, tiro de precisão e molotov.",
+  "bestiaryColonelDesc": "Comandante tático de toda a operação, sempre acompanhado de guarda-costas.",
   "@bestiaryColonelDesc": {
     "description": "Compêndio: como o inimigo colonel luta. Caixa pequena; números entre parênteses são dano."
   },
-  "bestiaryArgosDesc": "A IA da base. Com o núcleo aberto, Energia causa o triplo.",
+  "bestiaryArgosDesc": "Mainframe central da base. Possui uma IA autônoma.",
   "@bestiaryArgosDesc": {
     "description": "Compêndio: como o inimigo argos luta. Caixa pequena; números entre parênteses são dano."
   },
-  "bestiaryEtWarriorDesc": "Golpe de alcance 2. Foge depois.",
+  "bestiaryEtWarriorDesc": "Nativo armado com uma espécie de arma de haste, bastante ágil.",
   "@bestiaryEtWarriorDesc": {
     "description": "Compêndio: como o inimigo etWarrior luta. Caixa pequena; números entre parênteses são dano."
   },
-  "bestiaryEtGunnerDesc": "Atira (10) e foge.",
+  "bestiaryEtGunnerDesc": "Nativo armado com uma espécie de canhão improvisado, bastante ágil.",
   "@bestiaryEtGunnerDesc": {
     "description": "Compêndio: como o inimigo etGunner luta. Caixa pequena; números entre parênteses são dano."
   },
-  "bestiaryEtTrapDesc": "Enterrado: só Explosivo o atinge.",
+  "bestiaryEtTrapDesc": "Criatura que espreita debaixo da terra; é preciso atraí-la para expô-la.",
   "@bestiaryEtTrapDesc": {
     "description": "Compêndio: como o inimigo etTrap luta. Caixa pequena; números entre parênteses são dano."
   },
-  "bestiaryEtShamanDesc": "Deixa Esferas que soltam morteiros.",
+  "bestiaryEtShamanDesc": "Espécie de xamã dos nativos, cria esferas de energia.",
   "@bestiaryEtShamanDesc": {
     "description": "Compêndio: como o inimigo etShaman luta. Caixa pequena; números entre parênteses são dano."
   },
-  "bestiaryEtShieldBearerDesc": "Protege um aliado com o escudo.",
+  "bestiaryEtShieldBearerDesc": "Nativo com uma espécie de escudo de energia frontal rudimentar; costuma proteger outros.",
   "@bestiaryEtShieldBearerDesc": {
     "description": "Compêndio: como o inimigo etShieldBearer luta. Caixa pequena; números entre parênteses são dano."
   },
-  "bestiaryEtHealerDesc": "Cura o aliado mais ferido. Atordoe-o.",
+  "bestiaryEtHealerDesc": "Espécie de curandeiro dos nativos, elimine-o primeiro.",
   "@bestiaryEtHealerDesc": {
     "description": "Compêndio: como o inimigo etHealer luta. Caixa pequena; números entre parênteses são dano."
   },
-  "bestiarySentinelDesc": "Varre suas fileiras com laser.",
+  "bestiarySentinelDesc": "Antiga arma de defesa automática das ruínas, dispara fogo de varredura.",
   "@bestiarySentinelDesc": {
     "description": "Compêndio: como o inimigo sentinel luta. Caixa pequena; números entre parênteses são dano."
   },
-  "bestiaryScarabDesc": "Em trio. Ao seu lado, pisca e explode em cruz.",
+  "bestiaryScarabDesc": "Espécie de drone explosivo, anda em enxames.",
   "@bestiaryScarabDesc": {
     "description": "Compêndio: como o inimigo scarab luta. Caixa pequena; números entre parênteses são dano."
   },
-  "bestiaryLeaperDesc": "Salta no seu painel (20). Saia dele.",
+  "bestiaryLeaperDesc": "Besta nativa que ataca com longos saltos.",
   "@bestiaryLeaperDesc": {
     "description": "Compêndio: como o inimigo leaper luta. Caixa pequena; números entre parênteses são dano."
   },
-  "bestiaryEtRiderDesc": "2 painéis. Só investe pela sua linha.",
+  "bestiaryEtRiderDesc": "Nativo que cavalga uma besta de carga, cuidado com suas investidas.",
   "@bestiaryEtRiderDesc": {
     "description": "Compêndio: como o inimigo etRider luta. Caixa pequena; números entre parênteses são dano."
   },
-  "bestiaryRuinGolemDesc": "Racha sua coluna. Acerte o punho.",
+  "bestiaryRuinGolemDesc": "Antigo construto das ruínas, demole tudo ao seu redor.",
   "@bestiaryRuinGolemDesc": {
     "description": "Compêndio: como o inimigo ruinGolem luta. Caixa pequena; números entre parênteses são dano."
   },
-  "bestiaryPriestessDesc": "Teleporta e cria cópias frágeis.",
+  "bestiaryPriestessDesc": "Sacerdotisa dos nativos, cria ilusões e se mistura entre elas.",
   "@bestiaryPriestessDesc": {
     "description": "Compêndio: como o inimigo priestess luta. Caixa pequena; números entre parênteses são dano."
   },
-  "bestiaryPortalDesc": "Solta guerreiros a cada poucos segundos.",
+  "bestiaryPortalDesc": "Antiga tecnologia de portais presente nas ruínas, utilizada pelos nativos.",
   "@bestiaryPortalDesc": {
     "description": "Compêndio: como o inimigo portal luta. Caixa pequena; números entre parênteses são dano."
   },
-  "bestiaryTribeKingDesc": "Invulnerável enquanto houver Totens.",
+  "bestiaryTribeKingDesc": "Líder tribal dos nativos. Seus totens de energia o mantêm invulnerável.",
   "@bestiaryTribeKingDesc": {
     "description": "Compêndio: como o inimigo tribeKing luta. Caixa pequena; números entre parênteses são dano."
   },
-  "bestiaryHighPriestDesc": "Runas no seu lado: pise nelas para apagar.",
+  "bestiaryHighPriestDesc": "Alto sacerdote dos nativos, interrompa seu ritual antes que seja completado.",
   "@bestiaryHighPriestDesc": {
     "description": "Compêndio: como o inimigo highPriest luta. Caixa pequena; números entre parênteses são dano."
   },
-  "bestiarySerpentDesc": "Mergulha e surge sob você. Quebre os segmentos.",
+  "bestiarySerpentDesc": "Antigo construto que espreita as ruínas, venerado como deus pelos nativos.",
   "@bestiarySerpentDesc": {
     "description": "Compêndio: como o inimigo serpent luta. Caixa pequena; números entre parênteses são dano."
   },
-  "bestiaryShadowGunDesc": "Alinha com você e atira (10).",
+  "bestiaryShadowGunDesc": "Ser que dispara algum tipo de projétil de energia escura.",
   "@bestiaryShadowGunDesc": {
     "description": "Compêndio: como o inimigo shadowGun luta. Caixa pequena; números entre parênteses são dano."
   },
-  "bestiaryShadowFlyDesc": "Teleporta e lança uma bola.",
+  "bestiaryShadowFlyDesc": "Ser flutuante que parece desaparecer e dispara esferas de energia escura.",
   "@bestiaryShadowFlyDesc": {
     "description": "Compêndio: como o inimigo shadowFly luta. Caixa pequena; números entre parênteses são dano."
   },
-  "bestiaryShadowJumperDesc": "Sólida só durante o salto.",
+  "bestiaryShadowJumperDesc": "Besta predadora que se materializa no momento do bote.",
   "@bestiaryShadowJumperDesc": {
     "description": "Compêndio: como o inimigo shadowJumper luta. Caixa pequena; números entre parênteses são dano."
   },
-  "bestiaryShadowNestDesc": "Choca Carrapatos que explodem.",
+  "bestiaryShadowNestDesc": "Ninho de criaturas nefastas.",
   "@bestiaryShadowNestDesc": {
     "description": "Compêndio: como o inimigo shadowNest luta. Caixa pequena; números entre parênteses são dano."
   },
-  "bestiaryPredatorDesc": "Some e corta sua coluna inteira.",
+  "bestiaryPredatorDesc": "Predador que some nas sombras e reaparece para dar um bote certeiro; atraia-o para uma armadilha.",
   "@bestiaryPredatorDesc": {
     "description": "Compêndio: como o inimigo predator luta. Caixa pequena; números entre parênteses são dano."
   },
-  "bestiaryStalkerDesc": "Investe pela sua linha, rachando o chão.",
+  "bestiaryStalkerDesc": "Ataca com uma rajada de energia escura.",
   "@bestiaryStalkerDesc": {
     "description": "Compêndio: como o inimigo stalker luta. Caixa pequena; números entre parênteses são dano."
   },
@@ -537,13 +537,13 @@
     "description": "Frase sob o nome do deck inicial."
   },
   "deckProjectileName": "Projéteis",
-  "deckProjectileTagline": "Encare seus inimigos com puro poder de fogo.",
+  "deckProjectileTagline": "Armado até os dentes. Encare seus inimigos com puro poder de fogo.",
   "deckMeleeName": "Corpo-a-corpo",
-  "deckMeleeTagline": "Enfrente seus inimigos cara a cara.",
+  "deckMeleeTagline": "Seja mestre do combate corpo-a-corpo. Enfrente seus inimigos cara a cara.",
   "deckEnergyName": "Energia",
-  "deckEnergyTagline": "Cause dano em área e atrapalhe seus inimigos.",
+  "deckEnergyTagline": "Equipado com as armas mais avançadas. Cause dano em área e incapacite seus inimigos.",
   "deckExplosiveName": "Explosivos",
-  "deckExplosiveTagline": "Exploda seus problemas.",
+  "deckExplosiveTagline": "Especialize-se em explosivos. Mande seus problemas pelos ares.",
   "cardViewCancel": "Cancelar",
   "@cardViewCancel": {
     "description": "Botão que fecha a escolha de carta sem escolher."
@@ -2109,7 +2109,7 @@
   "@eventFountainTitle": {
     "description": "Título do evento."
   },
-  "eventFountainBody": "Um líquido brilhante que os ETs bebem em seus rituais.",
+  "eventFountainBody": "Um líquido brilhante que os nativos bebem em seus rituais.",
   "@eventFountainBody": {
     "description": "Texto do evento Fonte Luminosa."
   },
@@ -2189,9 +2189,9 @@
   "@eventPrisonerTitle": {
     "description": "Título do evento."
   },
-  "eventPrisonerBody": "Um ET de outra tribo, preso numa jaula de energia, pede ajuda.",
+  "eventPrisonerBody": "Um nativo de outra tribo, preso numa jaula de energia, pede ajuda.",
   "@eventPrisonerBody": {
-    "description": "Texto do evento Prisioneiro da Tribo (ET = alienígena)."
+    "description": "Texto do evento Prisioneiro da Tribo (nativo = alienígena da tribo)."
   },
   "eventPrisonerOptFree": "Libertar",
   "@eventPrisonerOptFree": {
@@ -2339,7 +2339,7 @@
   "@eventOracleTitle": {
     "description": "Título do evento."
   },
-  "eventOracleBody": "Um totem fala com voz metálica. Os ETs acham que é um deus.",
+  "eventOracleBody": "Um totem fala com voz metálica. Os nativos acham que é um deus.",
   "@eventOracleBody": {
     "description": "Texto do evento Oráculo do Totem."
   },
@@ -2446,7 +2446,7 @@
   "@eventFledTitle": {
     "description": "Título do evento."
   },
-  "eventFledBody": "Centenas de ETs petrificados no meio da corrida, todos olhando para o mesmo ponto atrás de você.",
+  "eventFledBody": "Centenas de nativos petrificados no meio da corrida, todos olhando para o mesmo ponto atrás de você.",
   "@eventFledBody": {
     "description": "Texto do evento Os Que Fugiram."
   },
@@ -2652,7 +2652,7 @@
   "@eventSurvivorTitle": {
     "description": "Título do evento."
   },
-  "eventSurvivorBody": "Um ET velhíssimo, meio fundido à parede, ainda vivo e lúcido.",
+  "eventSurvivorBody": "Um nativo velhíssimo, meio fundido à parede, ainda vivo e lúcido.",
   "@eventSurvivorBody": {
     "description": "Texto do evento Último Sobrevivente."
   },
@@ -2798,7 +2798,7 @@
   "@manualMissionIntro": {
     "description": "Manual. Em todos os textos do manual, trechos entre *asteriscos* aparecem em amarelo (o negrito do livreto): mantenha os asteriscos na tradução."
   },
-  "manualMissionActs": "Cada partida tem *3 Atos*. Em cada uma você sobe um mapa até o chefe no topo.",
+  "manualMissionActs": "Cada partida tem *3 Atos*. Em cada um você sobe um mapa até o chefe no topo.",
   "manualMissionDeck": "Você luta com um *deck de cartas* que cresce a cada vitória. ",
   "manualControlsTitle": "Controles",
   "@manualControlsTitle": {
@@ -2855,9 +2855,9 @@
   "@manualFoesTitle": {
     "description": "Manual: título de capítulo."
   },
-  "manualFoesMachine": "*Máquina*: Projétil causa metade; Energia, o dobro.",
-  "manualFoesOrganic": "*Orgânico*: Projétil causa ×1,5; Energia, metade.",
-  "manualFoesEthereal": "*Etéreo*: Projétil e Corpo-a-corpo o atravessam e Explosivo causa metade, menos quando ele ataca ou por 2 s depois de um Explosivo.",
+  "manualFoesMachine": "*Máquina*: Projétil -50%; Energia +100%.",
+  "manualFoesOrganic": "*Orgânico*: Projétil +50%; Energia -50%.",
+  "manualFoesEthereal": "*Etéreo*: enquanto em fase, Projétil e Corpo-a-corpo o atravessam e Explosivo causa -50%. Sai de fase quando ataca e por 2 s depois de levar um Explosivo.",
   "manualFoesShields": "Escudos frontais só param *tiros retos* de frente: Corpo-a-corpo e Explosivo passam. O Pulso EMP os derruba.",
   "manualStatusBurning": "*Queimando*: 3 de dano por segundo.",
   "manualStatusWet": "*Molhado*: age na metade da velocidade.",
@@ -2914,36 +2914,36 @@
   "@manualEnemiesTitle": {
     "description": "Manual: título de capítulo (desativado no momento)."
   },
-  "manualFoesCommon": "Missão {mission} · Comuns",
+  "manualFoesCommon": "Ato {mission} · Comuns",
   "@manualFoesCommon": {
-    "description": "Manual: grupo de inimigos comuns de uma missão.",
+    "description": "Manual: grupo de inimigos comuns de um ato.",
     "placeholders": {
       "mission": {
         "type": "int"
       }
     }
   },
-  "manualFoesElites": "Missão {mission} · Elites",
+  "manualFoesElites": "Ato {mission} · Elites",
   "@manualFoesElites": {
-    "description": "Manual: grupo de inimigos elite de uma missão.",
+    "description": "Manual: grupo de inimigos elite de um ato.",
     "placeholders": {
       "mission": {
         "type": "int"
       }
     }
   },
-  "manualFoesBosses": "Missão {mission} · Chefes",
+  "manualFoesBosses": "Ato {mission} · Chefes",
   "@manualFoesBosses": {
-    "description": "Manual: grupo de chefes de uma missão.",
+    "description": "Manual: grupo de chefes de um ato.",
     "placeholders": {
       "mission": {
         "type": "int"
       }
     }
   },
-  "manualFoesElitesAndBoss": "Missão {mission} · Elites e chefe",
+  "manualFoesElitesAndBoss": "Ato {mission} · Elites e chefe",
   "@manualFoesElitesAndBoss": {
-    "description": "Manual: grupo de elites e chefe de uma missão.",
+    "description": "Manual: grupo de elites e chefe de um ato.",
     "placeholders": {
       "mission": {
         "type": "int"
@@ -2962,7 +2962,7 @@
   "manualFoeRooster": "No fundo. Investe (15) se você ficar na linha.",
   "manualFoeBrute": "Escudo frontal. Investe pela sua linha.",
   "manualFoeDigger": "Cava, surge e fura seu painel.",
-  "manualFoePrism": "Em dupla. Reflete tiros fora de linha.",
+  "manualFoePrism": "Em dupla. Bloqueia tiros fora de linha.",
   "manualFoeLavaGuard": "Espalha Lava e varre sua linha com fogo.",
   "manualFoeTwoHead": "Na linha: rajada de 3. Fora: 2 granadas de Lava.",
   "manualFoeTank": "2 painéis. Rajadas, morteiros e investidas.",
@@ -2987,7 +2987,7 @@
   "manualFoeShadowGun": "Alinha com você e atira (10).",
   "manualFoeShadowFly": "Teleporta e lança uma bola.",
   "manualFoeShadowJumper": "Sólida só durante o salto.",
-  "manualFoeShadowNest": "Choca Carrapatos que explodem.",
+  "manualFoeShadowNest": "Choca Carrapatos de Sombra que explodem.",
   "manualFoePredator": "Some e corta sua coluna inteira.",
   "manualFoeStalker": "Investe pela sua linha, rachando o chão.",
   "manualFoeVoidEye": "Ao se partir, solta Hemisférios e fica invulnerável.",
@@ -3025,6 +3025,92 @@
         "type": "int"
       }
     }
+  },
+  "fxDamage": "+{amount} Dano",
+  "@fxDamage": {
+    "description": "Texto flutuante na batalha: dano extra no próximo ataque (Bala Oca).",
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "fxGauge": "+{percent}% Carga",
+  "@fxGauge": {
+    "description": "Texto flutuante na batalha: a barra de recarga enche mais rápido (Gerador de Energia).",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "fxProjectile": "+{amount} Proj.",
+  "@fxProjectile": {
+    "description": "Texto flutuante e do HUD: dano extra das cartas Projétil até o fim da batalha (Munição Especial). Proj. = Projétil.",
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "fxCarry": "Guardar En.",
+  "@fxCarry": {
+    "description": "Texto flutuante na batalha: a Energia que sobrar passa para a próxima mão (Bateria Reserva)."
+  },
+  "fxCarried": "+{amount} En. guardada",
+  "@fxCarried": {
+    "description": "Texto flutuante na batalha: Energia que passou da mão anterior para a nova (Bateria Reserva).",
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "fxDiscount": "-{amount} custo",
+  "@fxDiscount": {
+    "description": "Texto flutuante e do HUD: as cartas da próxima mão custam menos (Estabilizador).",
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "fxWildcard": "= {family}",
+  "@fxWildcard": {
+    "description": "Texto flutuante na batalha: o Coringa fez a carta contar como esta família.",
+    "placeholders": {
+      "family": {
+        "type": "String"
+      }
+    }
+  },
+  "fxExecute": "EXECUÇÃO!",
+  "@fxExecute": {
+    "description": "Texto flutuante na batalha: o bônus do Tiro de Execução acertou."
+  },
+  "fxFarShot": "Na mosca!",
+  "@fxFarShot": {
+    "description": "Texto flutuante na batalha: o bônus do Rifle de Precisão na coluna de trás acertou."
+  },
+  "fxShock": "Choque!",
+  "@fxShock": {
+    "description": "Texto flutuante na batalha: uma carta de choque pegou um alvo Molhado."
+  },
+  "fxAnchored": "Ancorado",
+  "@fxAnchored": {
+    "description": "Texto flutuante na batalha: a Ancoragem Quântica deixou um Etéreo sólido."
+  },
+  "fxParried": "Aparado!",
+  "@fxParried": {
+    "description": "Texto flutuante na batalha: o Aparar cancelou um golpe."
+  },
+  "fxCleansed": "Limpo!",
+  "@fxCleansed": {
+    "description": "Texto flutuante na batalha: o Kit de Reparos tirou os status negativos."
+  },
+  "fxError": "ERRO",
+  "@fxError": {
+    "description": "Texto flutuante na batalha: a carta Bug (ou outra que não faz nada) foi usada."
   },
   "relicExtraBatteryName": "Bateria Extra",
   "@relicExtraBatteryName": {
@@ -3201,7 +3287,7 @@
     "description": "Nome de relíquia."
   },
   "relicUnstableReactorDesc": "+1 de Energia base. Não pode descansar na fogueira.",
-  "relicEtCrownName": "Coroa do Rei ET",
+  "relicEtCrownName": "Coroa do Rei da Tribo",
   "@relicEtCrownName": {
     "description": "Nome de relíquia."
   },
@@ -3649,17 +3735,17 @@
   "compendiumEvent": "Evento",
   "compendiumEventText": "Só dadas por eventos: não caem nem são vendidas.",
   "compendiumBoss": "Chefe",
-  "compendiumBossText": "Só nos espólios de um chefe: bônus forte com desvantagem.",
+  "compendiumBossText": "Só nos espólios de um chefe.",
   "compendiumRelicHint": "Toque numa relíquia para ver o que ela faz.",
   "@compendiumRelicHint": {
     "description": "Caixa de 112 px."
   },
-  "compendiumMachineText": "Projétil faz metade; Energia, o dobro.",
+  "compendiumMachineText": "Projétil -50%; Energia +100%.",
   "@compendiumMachineText": {
     "description": "Fraquezas de inimigos do tipo Máquina (Projétil e Energia são famílias de cartas)."
   },
-  "compendiumOrganicText": "Projétil faz +50%; Energia, metade.",
-  "compendiumEtherealText": "Projétil e Corpo-a-corpo o atravessam, e Explosivo faz metade, exceto enquanto ataca.",
+  "compendiumOrganicText": "Projétil +50%; Energia -50%.",
+  "compendiumEtherealText": "Enquanto em fase, Projétil e Corpo-a-corpo o atravessam; Explosivo -50%.",
   "compendiumRegistered": "Registrados: {known}/{total}",
   "@compendiumRegistered": {
     "description": "Quantos inimigos o jogador já registrou no compêndio.",
@@ -3672,9 +3758,9 @@
       }
     }
   },
-  "compendiumMission": "Missão {act}",
+  "compendiumMission": "Ato {act}",
   "@compendiumMission": {
-    "description": "Ato (missão) em que um inimigo aparece.",
+    "description": "Ato em que um inimigo aparece.",
     "placeholders": {
       "act": {
         "type": "int"
@@ -3716,7 +3802,7 @@
   },
   "compendiumTraitUnpushable": "Não pode ser empurrado.",
   "compendiumTraitFrontShield": "Escudo frontal: bloqueia tiros de frente.",
-  "compendiumTraitPrism": "Reflete tiros fora de linha com o parceiro.",
+  "compendiumTraitPrism": "Bloqueia tiros fora de linha com o parceiro.",
   "compendiumTraitLavaImmune": "Imune a Lava.",
   "compendiumStatKind": "Tipo",
   "@compendiumStatKind": {
@@ -3815,7 +3901,7 @@
   "careerUnlocked": "Novas cartas e relíquias entram nas próximas runs.",
   "@careerUnlocked": {"description": "Explica o que a patente nova liberou."},
   "commendationFirstActName": "Primeira Missão",
-  "@commendationFirstActName": {"description": "Condecoração: concluir o Ato 1. Libera o deck Projétil."},
+  "@commendationFirstActName": {"description": "Missão: concluir o Ato 1. Libera o deck Projétil."},
   "commendationFirstActTask": "conclua o Ato 1",
   "commendationEliteHunterName": "Caçadora de Elites",
   "commendationEliteHunterTask": "derrote {count} elites numa run",
@@ -3825,9 +3911,9 @@
   "commendationHighVoltageName": "Alta Voltagem",
   "commendationHighVoltageTask": "use {count} cartas de Energia (somando as runs)",
   "@commendationHighVoltageTask": {"placeholders": {"count": {"type": "int"}}},
-  "deckSelectLocked": "BLOQUEADO · Condecoração {name}: {task} ({done}/{goal})",
+  "deckSelectLocked": "BLOQUEADO · Missão {name}: {task} ({done}/{goal})",
   "@deckSelectLocked": {
-    "description": "No lugar da descrição de um deck bloqueado: a Condecoração que o libera e o progresso.",
+    "description": "No lugar da descrição de um deck bloqueado: a Missão que o libera e o progresso.",
     "placeholders": {
       "name": {"type": "String"},
       "task": {"type": "String"},
@@ -3835,11 +3921,11 @@
       "goal": {"type": "int"}
     }
   },
-  "careerNewCommendation": "NOVA COMENDA",
-  "@careerNewCommendation": {"description": "Título da janela do fim de run quando só comendas foram ganhas, em maiúsculas."},
-  "careerDeckUnlocked": "Comenda {name}: deck {deck} liberado!",
+  "careerNewCommendation": "MISSÃO CUMPRIDA",
+  "@careerNewCommendation": {"description": "Título da janela do fim de run quando só missões foram cumpridas, em maiúsculas."},
+  "careerDeckUnlocked": "Missão {name}: deck {deck} liberado!",
   "@careerDeckUnlocked": {
-    "description": "Uma comenda ganha na run e o deck que ela liberou.",
+    "description": "Uma missão cumprida na run e o deck que ela liberou.",
     "placeholders": {"name": {"type": "String"}, "deck": {"type": "String"}}
   },
   "compendiumLockedRank": "Patente {rank}",

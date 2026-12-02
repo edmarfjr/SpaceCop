@@ -331,7 +331,7 @@ abstract class AppLocalizations {
   /// Nome do inimigo (Enemies.lavaGuard), mostrado no HUD da batalha e no Compêndio.
   ///
   /// In pt, this message translates to:
-  /// **'Guardião de Lava'**
+  /// **'Artilharia Autônoma'**
   String get enemyLavaGuardName;
 
   /// Nome do inimigo (Enemies.colossus), mostrado no HUD da batalha e no Compêndio.
@@ -379,13 +379,13 @@ abstract class AppLocalizations {
   /// Nome do inimigo (Enemies.gruntGrenade), mostrado no HUD da batalha e no Compêndio.
   ///
   /// In pt, this message translates to:
-  /// **'Capanga Granada'**
+  /// **'Capanga Granadeiro'**
   String get enemyGruntGrenadeName;
 
   /// Nome do inimigo (Enemies.gruntArtillery), mostrado no HUD da batalha e no Compêndio.
   ///
   /// In pt, this message translates to:
-  /// **'Capanga Artilharia'**
+  /// **'Capanga de Artilharia'**
   String get enemyGruntArtilleryName;
 
   /// Nome do inimigo (Enemies.sentry), mostrado no HUD da batalha e no Compêndio.
@@ -415,7 +415,7 @@ abstract class AppLocalizations {
   /// Nome do inimigo (Enemies.colonel), mostrado no HUD da batalha e no Compêndio.
   ///
   /// In pt, this message translates to:
-  /// **'Coronel Inimigo'**
+  /// **'Coronel'**
   String get enemyColonelName;
 
   /// Nome do inimigo (Enemies.colonelGuard), mostrado no HUD da batalha e no Compêndio.
@@ -439,25 +439,25 @@ abstract class AppLocalizations {
   /// Nome do inimigo (Enemies.etWarrior), mostrado no HUD da batalha e no Compêndio.
   ///
   /// In pt, this message translates to:
-  /// **'ET Guerreiro'**
+  /// **'Nativo Guerreiro'**
   String get enemyEtWarriorName;
 
   /// Nome do inimigo (Enemies.etGunner), mostrado no HUD da batalha e no Compêndio.
   ///
   /// In pt, this message translates to:
-  /// **'ET Atirador'**
+  /// **'Nativo Atirador'**
   String get enemyEtGunnerName;
 
   /// Nome do inimigo (Enemies.etTrap), mostrado no HUD da batalha e no Compêndio.
   ///
   /// In pt, this message translates to:
-  /// **'ET Emboscador'**
+  /// **'Besta Emboscadora'**
   String get enemyEtTrapName;
 
   /// Nome do inimigo (Enemies.etShaman), mostrado no HUD da batalha e no Compêndio.
   ///
   /// In pt, this message translates to:
-  /// **'ET Xamã'**
+  /// **'Nativo Xamã'**
   String get enemyEtShamanName;
 
   /// Nome do inimigo (Enemies.energySphere), mostrado no HUD da batalha e no Compêndio.
@@ -469,19 +469,19 @@ abstract class AppLocalizations {
   /// Nome do inimigo (Enemies.etRider), mostrado no HUD da batalha e no Compêndio.
   ///
   /// In pt, this message translates to:
-  /// **'ET Montado'**
+  /// **'Nativo Montado'**
   String get enemyEtRiderName;
 
   /// Nome do inimigo (Enemies.etShieldBearer), mostrado no HUD da batalha e no Compêndio.
   ///
   /// In pt, this message translates to:
-  /// **'ET Escudeiro'**
+  /// **'Nativo Escudeiro'**
   String get enemyEtShieldBearerName;
 
   /// Nome do inimigo (Enemies.etHealer), mostrado no HUD da batalha e no Compêndio.
   ///
   /// In pt, this message translates to:
-  /// **'ET Curandeiro'**
+  /// **'Nativo Curandeiro'**
   String get enemyEtHealerName;
 
   /// Nome do inimigo (Enemies.sentinel), mostrado no HUD da batalha e no Compêndio.
@@ -499,7 +499,7 @@ abstract class AppLocalizations {
   /// Nome do inimigo (Enemies.leaper), mostrado no HUD da batalha e no Compêndio.
   ///
   /// In pt, this message translates to:
-  /// **'Saltador'**
+  /// **'Besta Saltadora'**
   String get enemyLeaperName;
 
   /// Nome do inimigo (Enemies.ruinGolem), mostrado no HUD da batalha e no Compêndio.
@@ -511,7 +511,7 @@ abstract class AppLocalizations {
   /// Nome do inimigo (Enemies.priestess), mostrado no HUD da batalha e no Compêndio.
   ///
   /// In pt, this message translates to:
-  /// **'Sacerdotisa ET'**
+  /// **'Sacerdotisa Nativa'**
   String get enemyPriestessName;
 
   /// Nome do inimigo (Enemies.portal), mostrado no HUD da batalha e no Compêndio.
@@ -535,7 +535,7 @@ abstract class AppLocalizations {
   /// Nome do inimigo (Enemies.highPriest), mostrado no HUD da batalha e no Compêndio.
   ///
   /// In pt, this message translates to:
-  /// **'Sacerdote Xul'**
+  /// **'Sacerdote do Deus Serpente'**
   String get enemyHighPriestName;
 
   /// Nome do inimigo (Enemies.serpent), mostrado no HUD da batalha e no Compêndio.
@@ -589,34 +589,34 @@ abstract class AppLocalizations {
   /// Nome do inimigo (Enemies.shadowNest), mostrado no HUD da batalha e no Compêndio.
   ///
   /// In pt, this message translates to:
-  /// **'Ninho'**
+  /// **'Ninho de Sombras'**
   String get enemyShadowNestName;
 
   /// Nome do inimigo (Enemies.shadowTick), mostrado no HUD da batalha e no Compêndio.
   ///
   /// In pt, this message translates to:
-  /// **'Carrapato'**
+  /// **'Carrapato de Sombra'**
   String get enemyShadowTickName;
 
   /// Nome do inimigo (Enemies.predator), mostrado no HUD da batalha e no Compêndio.
   ///
   /// In pt, this message translates to:
-  /// **'Predador'**
+  /// **'Sombra Predadora'**
   String get enemyPredatorName;
 
   /// Nome do inimigo (Enemies.stalker), mostrado no HUD da batalha e no Compêndio.
   ///
   /// In pt, this message translates to:
-  /// **'Espreitador'**
+  /// **'Sombra Espreitadora'**
   String get enemyStalkerName;
 
-  /// Tipo de inimigo: blindado (Projétil faz metade, Energia o dobro).
+  /// Tipo de inimigo: blindado (Projétil -50%, Energia +100%).
   ///
   /// In pt, this message translates to:
   /// **'Máquina'**
   String get enemyKindMachine;
 
-  /// Tipo de inimigo: carne (Projétil faz +50%, Energia metade).
+  /// Tipo de inimigo: carne (Projétil +50%, Energia -50%).
   ///
   /// In pt, this message translates to:
   /// **'Orgânico'**
@@ -670,7 +670,7 @@ abstract class AppLocalizations {
   /// **'Elite'**
   String get bestiaryTierElite;
 
-  /// Categoria de inimigo no Compêndio: chefe da missão.
+  /// Categoria de inimigo no Compêndio: chefe do ato.
   ///
   /// In pt, this message translates to:
   /// **'Chefe'**
@@ -679,223 +679,223 @@ abstract class AppLocalizations {
   /// Compêndio: como o inimigo gruntGun luta. Caixa pequena; números entre parênteses são dano.
   ///
   /// In pt, this message translates to:
-  /// **'Alinha com você e atira (10).'**
+  /// **'Capanga armado com um rifle de assalto.'**
   String get bestiaryGruntGunDesc;
 
   /// Compêndio: como o inimigo gruntDuck luta. Caixa pequena; números entre parênteses são dano.
   ///
   /// In pt, this message translates to:
-  /// **'No fundo, rajadas de 3 tiros de 5.'**
+  /// **'Fica posicionado agachado, disparando rajadas de tiros.'**
   String get bestiaryGruntDuckDesc;
 
   /// Compêndio: como o inimigo gruntMelee luta. Caixa pequena; números entre parênteses são dano.
   ///
   /// In pt, this message translates to:
-  /// **'Avança, corta e volta. Racha os painéis.'**
+  /// **'Treinado no combate corpo-a-corpo.'**
   String get bestiaryGruntMeleeDesc;
 
   /// Compêndio: como o inimigo gruntGrenade luta. Caixa pequena; números entre parênteses são dano.
   ///
   /// In pt, this message translates to:
-  /// **'Granada no seu painel, que vira Lava.'**
+  /// **'Granadeiro, utiliza granadas incendiárias.'**
   String get bestiaryGruntGrenadeDesc;
 
   /// Compêndio: como o inimigo gruntArtillery luta. Caixa pequena; números entre parênteses são dano.
   ///
   /// In pt, this message translates to:
-  /// **'Mísseis no seu painel. O aviso é longo.'**
+  /// **'Opera um morteiro.'**
   String get bestiaryGruntArtilleryDesc;
 
   /// Compêndio: como o inimigo sentry luta. Caixa pequena; números entre parênteses são dano.
   ///
   /// In pt, this message translates to:
-  /// **'Sobe do chão, atira na linha e afunda.'**
+  /// **'Torreta retrátil.'**
   String get bestiarySentryDesc;
 
   /// Compêndio: como o inimigo rooster luta. Caixa pequena; números entre parênteses são dano.
   ///
   /// In pt, this message translates to:
-  /// **'No fundo. Investe (15) se você ficar na linha.'**
+  /// **'Galo ciborgue, avança rapidamente.'**
   String get bestiaryRoosterDesc;
 
   /// Compêndio: como o inimigo brute luta. Caixa pequena; números entre parênteses são dano.
   ///
   /// In pt, this message translates to:
-  /// **'Escudo frontal. Investe pela sua linha.'**
+  /// **'Usa um escudo frontal e está armado com uma escopeta. Espere ele abaixar o escudo para atacar, ou ataque pelos flancos.'**
   String get bestiaryBruteDesc;
 
   /// Compêndio: como o inimigo digger luta. Caixa pequena; números entre parênteses são dano.
   ///
   /// In pt, this message translates to:
-  /// **'Cava, surge e fura seu painel.'**
+  /// **'Engenheiro especialista em túneis.'**
   String get bestiaryDiggerDesc;
 
   /// Compêndio: como o inimigo prism luta. Caixa pequena; números entre parênteses são dano.
   ///
   /// In pt, this message translates to:
-  /// **'Em dupla. Reflete tiros fora de linha.'**
+  /// **'Armado com uma submetralhadora; sempre anda em dupla.'**
   String get bestiaryPrismDesc;
 
   /// Compêndio: como o inimigo lavaGuard luta. Caixa pequena; números entre parênteses são dano.
   ///
   /// In pt, this message translates to:
-  /// **'Espalha Lava e varre sua linha com fogo.'**
+  /// **'Peça de artilharia automática que dispara morteiros e granadas incendiárias.'**
   String get bestiaryLavaGuardDesc;
 
   /// Compêndio: como o inimigo twoHead luta. Caixa pequena; números entre parênteses são dano.
   ///
   /// In pt, this message translates to:
-  /// **'Na linha: rajada de 3. Fora: 2 granadas de Lava.'**
+  /// **'Aberração criada em laboratório, armada com uma submetralhadora e granadas.'**
   String get bestiaryTwoHeadDesc;
 
   /// Compêndio: como o inimigo tank luta. Caixa pequena; números entre parênteses são dano.
   ///
   /// In pt, this message translates to:
-  /// **'2 painéis. Rajadas, morteiros e investidas.'**
+  /// **'Tanque de guerra leve modelo TAURUS-RTX74, armado com lança-mísseis e metralhadora.'**
   String get bestiaryTankDesc;
 
   /// Compêndio: como o inimigo colonel luta. Caixa pequena; números entre parênteses são dano.
   ///
   /// In pt, this message translates to:
-  /// **'Com 2 Guarda-costas. Rajada, tiro de precisão e molotov.'**
+  /// **'Comandante tático de toda a operação, sempre acompanhado de guarda-costas.'**
   String get bestiaryColonelDesc;
 
   /// Compêndio: como o inimigo argos luta. Caixa pequena; números entre parênteses são dano.
   ///
   /// In pt, this message translates to:
-  /// **'A IA da base. Com o núcleo aberto, Energia causa o triplo.'**
+  /// **'Mainframe central da base. Possui uma IA autônoma.'**
   String get bestiaryArgosDesc;
 
   /// Compêndio: como o inimigo etWarrior luta. Caixa pequena; números entre parênteses são dano.
   ///
   /// In pt, this message translates to:
-  /// **'Golpe de alcance 2. Foge depois.'**
+  /// **'Nativo armado com uma espécie de arma de haste, bastante ágil.'**
   String get bestiaryEtWarriorDesc;
 
   /// Compêndio: como o inimigo etGunner luta. Caixa pequena; números entre parênteses são dano.
   ///
   /// In pt, this message translates to:
-  /// **'Atira (10) e foge.'**
+  /// **'Nativo armado com uma espécie de canhão improvisado, bastante ágil.'**
   String get bestiaryEtGunnerDesc;
 
   /// Compêndio: como o inimigo etTrap luta. Caixa pequena; números entre parênteses são dano.
   ///
   /// In pt, this message translates to:
-  /// **'Enterrado: só Explosivo o atinge.'**
+  /// **'Criatura que espreita debaixo da terra; é preciso atraí-la para expô-la.'**
   String get bestiaryEtTrapDesc;
 
   /// Compêndio: como o inimigo etShaman luta. Caixa pequena; números entre parênteses são dano.
   ///
   /// In pt, this message translates to:
-  /// **'Deixa Esferas que soltam morteiros.'**
+  /// **'Espécie de xamã dos nativos, cria esferas de energia.'**
   String get bestiaryEtShamanDesc;
 
   /// Compêndio: como o inimigo etShieldBearer luta. Caixa pequena; números entre parênteses são dano.
   ///
   /// In pt, this message translates to:
-  /// **'Protege um aliado com o escudo.'**
+  /// **'Nativo com uma espécie de escudo de energia frontal rudimentar; costuma proteger outros.'**
   String get bestiaryEtShieldBearerDesc;
 
   /// Compêndio: como o inimigo etHealer luta. Caixa pequena; números entre parênteses são dano.
   ///
   /// In pt, this message translates to:
-  /// **'Cura o aliado mais ferido. Atordoe-o.'**
+  /// **'Espécie de curandeiro dos nativos, elimine-o primeiro.'**
   String get bestiaryEtHealerDesc;
 
   /// Compêndio: como o inimigo sentinel luta. Caixa pequena; números entre parênteses são dano.
   ///
   /// In pt, this message translates to:
-  /// **'Varre suas fileiras com laser.'**
+  /// **'Antiga arma de defesa automática das ruínas, dispara fogo de varredura.'**
   String get bestiarySentinelDesc;
 
   /// Compêndio: como o inimigo scarab luta. Caixa pequena; números entre parênteses são dano.
   ///
   /// In pt, this message translates to:
-  /// **'Em trio. Ao seu lado, pisca e explode em cruz.'**
+  /// **'Espécie de drone explosivo, anda em enxames.'**
   String get bestiaryScarabDesc;
 
   /// Compêndio: como o inimigo leaper luta. Caixa pequena; números entre parênteses são dano.
   ///
   /// In pt, this message translates to:
-  /// **'Salta no seu painel (20). Saia dele.'**
+  /// **'Besta nativa que ataca com longos saltos.'**
   String get bestiaryLeaperDesc;
 
   /// Compêndio: como o inimigo etRider luta. Caixa pequena; números entre parênteses são dano.
   ///
   /// In pt, this message translates to:
-  /// **'2 painéis. Só investe pela sua linha.'**
+  /// **'Nativo que cavalga uma besta de carga, cuidado com suas investidas.'**
   String get bestiaryEtRiderDesc;
 
   /// Compêndio: como o inimigo ruinGolem luta. Caixa pequena; números entre parênteses são dano.
   ///
   /// In pt, this message translates to:
-  /// **'Racha sua coluna. Acerte o punho.'**
+  /// **'Antigo construto das ruínas, demole tudo ao seu redor.'**
   String get bestiaryRuinGolemDesc;
 
   /// Compêndio: como o inimigo priestess luta. Caixa pequena; números entre parênteses são dano.
   ///
   /// In pt, this message translates to:
-  /// **'Teleporta e cria cópias frágeis.'**
+  /// **'Sacerdotisa dos nativos, cria ilusões e se mistura entre elas.'**
   String get bestiaryPriestessDesc;
 
   /// Compêndio: como o inimigo portal luta. Caixa pequena; números entre parênteses são dano.
   ///
   /// In pt, this message translates to:
-  /// **'Solta guerreiros a cada poucos segundos.'**
+  /// **'Antiga tecnologia de portais presente nas ruínas, utilizada pelos nativos.'**
   String get bestiaryPortalDesc;
 
   /// Compêndio: como o inimigo tribeKing luta. Caixa pequena; números entre parênteses são dano.
   ///
   /// In pt, this message translates to:
-  /// **'Invulnerável enquanto houver Totens.'**
+  /// **'Líder tribal dos nativos. Seus totens de energia o mantêm invulnerável.'**
   String get bestiaryTribeKingDesc;
 
   /// Compêndio: como o inimigo highPriest luta. Caixa pequena; números entre parênteses são dano.
   ///
   /// In pt, this message translates to:
-  /// **'Runas no seu lado: pise nelas para apagar.'**
+  /// **'Alto sacerdote dos nativos, interrompa seu ritual antes que seja completado.'**
   String get bestiaryHighPriestDesc;
 
   /// Compêndio: como o inimigo serpent luta. Caixa pequena; números entre parênteses são dano.
   ///
   /// In pt, this message translates to:
-  /// **'Mergulha e surge sob você. Quebre os segmentos.'**
+  /// **'Antigo construto que espreita as ruínas, venerado como deus pelos nativos.'**
   String get bestiarySerpentDesc;
 
   /// Compêndio: como o inimigo shadowGun luta. Caixa pequena; números entre parênteses são dano.
   ///
   /// In pt, this message translates to:
-  /// **'Alinha com você e atira (10).'**
+  /// **'Ser que dispara algum tipo de projétil de energia escura.'**
   String get bestiaryShadowGunDesc;
 
   /// Compêndio: como o inimigo shadowFly luta. Caixa pequena; números entre parênteses são dano.
   ///
   /// In pt, this message translates to:
-  /// **'Teleporta e lança uma bola.'**
+  /// **'Ser flutuante que parece desaparecer e dispara esferas de energia escura.'**
   String get bestiaryShadowFlyDesc;
 
   /// Compêndio: como o inimigo shadowJumper luta. Caixa pequena; números entre parênteses são dano.
   ///
   /// In pt, this message translates to:
-  /// **'Sólida só durante o salto.'**
+  /// **'Besta predadora que se materializa no momento do bote.'**
   String get bestiaryShadowJumperDesc;
 
   /// Compêndio: como o inimigo shadowNest luta. Caixa pequena; números entre parênteses são dano.
   ///
   /// In pt, this message translates to:
-  /// **'Choca Carrapatos que explodem.'**
+  /// **'Ninho de criaturas nefastas.'**
   String get bestiaryShadowNestDesc;
 
   /// Compêndio: como o inimigo predator luta. Caixa pequena; números entre parênteses são dano.
   ///
   /// In pt, this message translates to:
-  /// **'Some e corta sua coluna inteira.'**
+  /// **'Predador que some nas sombras e reaparece para dar um bote certeiro; atraia-o para uma armadilha.'**
   String get bestiaryPredatorDesc;
 
   /// Compêndio: como o inimigo stalker luta. Caixa pequena; números entre parênteses são dano.
   ///
   /// In pt, this message translates to:
-  /// **'Investe pela sua linha, rachando o chão.'**
+  /// **'Ataca com uma rajada de energia escura.'**
   String get bestiaryStalkerDesc;
 
   /// Compêndio: como o inimigo voidEye luta. Caixa pequena; números entre parênteses são dano.
@@ -997,7 +997,7 @@ abstract class AppLocalizations {
   /// No description provided for @deckProjectileTagline.
   ///
   /// In pt, this message translates to:
-  /// **'Encare seus inimigos com puro poder de fogo.'**
+  /// **'Armado até os dentes. Encare seus inimigos com puro poder de fogo.'**
   String get deckProjectileTagline;
 
   /// No description provided for @deckMeleeName.
@@ -1009,7 +1009,7 @@ abstract class AppLocalizations {
   /// No description provided for @deckMeleeTagline.
   ///
   /// In pt, this message translates to:
-  /// **'Enfrente seus inimigos cara a cara.'**
+  /// **'Seja mestre do combate corpo-a-corpo. Enfrente seus inimigos cara a cara.'**
   String get deckMeleeTagline;
 
   /// No description provided for @deckEnergyName.
@@ -1021,7 +1021,7 @@ abstract class AppLocalizations {
   /// No description provided for @deckEnergyTagline.
   ///
   /// In pt, this message translates to:
-  /// **'Cause dano em área e atrapalhe seus inimigos.'**
+  /// **'Equipado com as armas mais avançadas. Cause dano em área e incapacite seus inimigos.'**
   String get deckEnergyTagline;
 
   /// No description provided for @deckExplosiveName.
@@ -1033,7 +1033,7 @@ abstract class AppLocalizations {
   /// No description provided for @deckExplosiveTagline.
   ///
   /// In pt, this message translates to:
-  /// **'Exploda seus problemas.'**
+  /// **'Especialize-se em explosivos. Mande seus problemas pelos ares.'**
   String get deckExplosiveTagline;
 
   /// Botão que fecha a escolha de carta sem escolher.
@@ -3193,7 +3193,7 @@ abstract class AppLocalizations {
   /// Texto do evento Fonte Luminosa.
   ///
   /// In pt, this message translates to:
-  /// **'Um líquido brilhante que os ETs bebem em seus rituais.'**
+  /// **'Um líquido brilhante que os nativos bebem em seus rituais.'**
   String get eventFountainBody;
 
   /// Opção do evento Fonte Luminosa.
@@ -3280,10 +3280,10 @@ abstract class AppLocalizations {
   /// **'Prisioneiro da Tribo'**
   String get eventPrisonerTitle;
 
-  /// Texto do evento Prisioneiro da Tribo (ET = alienígena).
+  /// Texto do evento Prisioneiro da Tribo (nativo = alienígena da tribo).
   ///
   /// In pt, this message translates to:
-  /// **'Um ET de outra tribo, preso numa jaula de energia, pede ajuda.'**
+  /// **'Um nativo de outra tribo, preso numa jaula de energia, pede ajuda.'**
   String get eventPrisonerBody;
 
   /// Opção do evento Prisioneiro da Tribo.
@@ -3463,7 +3463,7 @@ abstract class AppLocalizations {
   /// Texto do evento Oráculo do Totem.
   ///
   /// In pt, this message translates to:
-  /// **'Um totem fala com voz metálica. Os ETs acham que é um deus.'**
+  /// **'Um totem fala com voz metálica. Os nativos acham que é um deus.'**
   String get eventOracleBody;
 
   /// Opção do evento Oráculo do Totem.
@@ -3589,7 +3589,7 @@ abstract class AppLocalizations {
   /// Texto do evento Os Que Fugiram.
   ///
   /// In pt, this message translates to:
-  /// **'Centenas de ETs petrificados no meio da corrida, todos olhando para o mesmo ponto atrás de você.'**
+  /// **'Centenas de nativos petrificados no meio da corrida, todos olhando para o mesmo ponto atrás de você.'**
   String get eventFledBody;
 
   /// Opção do evento Os Que Fugiram.
@@ -3841,7 +3841,7 @@ abstract class AppLocalizations {
   /// Texto do evento Último Sobrevivente.
   ///
   /// In pt, this message translates to:
-  /// **'Um ET velhíssimo, meio fundido à parede, ainda vivo e lúcido.'**
+  /// **'Um nativo velhíssimo, meio fundido à parede, ainda vivo e lúcido.'**
   String get eventSurvivorBody;
 
   /// Opção do evento Último Sobrevivente.
@@ -4033,7 +4033,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualMissionActs.
   ///
   /// In pt, this message translates to:
-  /// **'Cada partida tem *3 Atos*. Em cada uma você sobe um mapa até o chefe no topo.'**
+  /// **'Cada partida tem *3 Atos*. Em cada um você sobe um mapa até o chefe no topo.'**
   String get manualMissionActs;
 
   /// No description provided for @manualMissionDeck.
@@ -4189,19 +4189,19 @@ abstract class AppLocalizations {
   /// No description provided for @manualFoesMachine.
   ///
   /// In pt, this message translates to:
-  /// **'*Máquina*: Projétil causa metade; Energia, o dobro.'**
+  /// **'*Máquina*: Projétil -50%; Energia +100%.'**
   String get manualFoesMachine;
 
   /// No description provided for @manualFoesOrganic.
   ///
   /// In pt, this message translates to:
-  /// **'*Orgânico*: Projétil causa ×1,5; Energia, metade.'**
+  /// **'*Orgânico*: Projétil +50%; Energia -50%.'**
   String get manualFoesOrganic;
 
   /// No description provided for @manualFoesEthereal.
   ///
   /// In pt, this message translates to:
-  /// **'*Etéreo*: Projétil e Corpo-a-corpo o atravessam e Explosivo causa metade, menos quando ele ataca ou por 2 s depois de um Explosivo.'**
+  /// **'*Etéreo*: enquanto em fase, Projétil e Corpo-a-corpo o atravessam e Explosivo causa -50%. Sai de fase quando ataca e por 2 s depois de levar um Explosivo.'**
   String get manualFoesEthereal;
 
   /// No description provided for @manualFoesShields.
@@ -4414,28 +4414,28 @@ abstract class AppLocalizations {
   /// **'Inimigos'**
   String get manualEnemiesTitle;
 
-  /// Manual: grupo de inimigos comuns de uma missão.
+  /// Manual: grupo de inimigos comuns de um ato.
   ///
   /// In pt, this message translates to:
-  /// **'Missão {mission} · Comuns'**
+  /// **'Ato {mission} · Comuns'**
   String manualFoesCommon(int mission);
 
-  /// Manual: grupo de inimigos elite de uma missão.
+  /// Manual: grupo de inimigos elite de um ato.
   ///
   /// In pt, this message translates to:
-  /// **'Missão {mission} · Elites'**
+  /// **'Ato {mission} · Elites'**
   String manualFoesElites(int mission);
 
-  /// Manual: grupo de chefes de uma missão.
+  /// Manual: grupo de chefes de um ato.
   ///
   /// In pt, this message translates to:
-  /// **'Missão {mission} · Chefes'**
+  /// **'Ato {mission} · Chefes'**
   String manualFoesBosses(int mission);
 
-  /// Manual: grupo de elites e chefe de uma missão.
+  /// Manual: grupo de elites e chefe de um ato.
   ///
   /// In pt, this message translates to:
-  /// **'Missão {mission} · Elites e chefe'**
+  /// **'Ato {mission} · Elites e chefe'**
   String manualFoesElitesAndBoss(int mission);
 
   /// Manual: como o inimigo luta. Números entre parênteses são dano.
@@ -4495,7 +4495,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualFoePrism.
   ///
   /// In pt, this message translates to:
-  /// **'Em dupla. Reflete tiros fora de linha.'**
+  /// **'Em dupla. Bloqueia tiros fora de linha.'**
   String get manualFoePrism;
 
   /// No description provided for @manualFoeLavaGuard.
@@ -4645,7 +4645,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualFoeShadowNest.
   ///
   /// In pt, this message translates to:
-  /// **'Choca Carrapatos que explodem.'**
+  /// **'Choca Carrapatos de Sombra que explodem.'**
   String get manualFoeShadowNest;
 
   /// No description provided for @manualFoePredator.
@@ -4725,6 +4725,90 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'+{amount} En. Max'**
   String fxEnergyMax(int amount);
+
+  /// Texto flutuante na batalha: dano extra no próximo ataque (Bala Oca).
+  ///
+  /// In pt, this message translates to:
+  /// **'+{amount} Dano'**
+  String fxDamage(int amount);
+
+  /// Texto flutuante na batalha: a barra de recarga enche mais rápido (Gerador de Energia).
+  ///
+  /// In pt, this message translates to:
+  /// **'+{percent}% Carga'**
+  String fxGauge(int percent);
+
+  /// Texto flutuante e do HUD: dano extra das cartas Projétil até o fim da batalha (Munição Especial). Proj. = Projétil.
+  ///
+  /// In pt, this message translates to:
+  /// **'+{amount} Proj.'**
+  String fxProjectile(int amount);
+
+  /// Texto flutuante na batalha: a Energia que sobrar passa para a próxima mão (Bateria Reserva).
+  ///
+  /// In pt, this message translates to:
+  /// **'Guardar En.'**
+  String get fxCarry;
+
+  /// Texto flutuante na batalha: Energia que passou da mão anterior para a nova (Bateria Reserva).
+  ///
+  /// In pt, this message translates to:
+  /// **'+{amount} En. guardada'**
+  String fxCarried(int amount);
+
+  /// Texto flutuante e do HUD: as cartas da próxima mão custam menos (Estabilizador).
+  ///
+  /// In pt, this message translates to:
+  /// **'-{amount} custo'**
+  String fxDiscount(int amount);
+
+  /// Texto flutuante na batalha: o Coringa fez a carta contar como esta família.
+  ///
+  /// In pt, this message translates to:
+  /// **'= {family}'**
+  String fxWildcard(String family);
+
+  /// Texto flutuante na batalha: o bônus do Tiro de Execução acertou.
+  ///
+  /// In pt, this message translates to:
+  /// **'EXECUÇÃO!'**
+  String get fxExecute;
+
+  /// Texto flutuante na batalha: o bônus do Rifle de Precisão na coluna de trás acertou.
+  ///
+  /// In pt, this message translates to:
+  /// **'Na mosca!'**
+  String get fxFarShot;
+
+  /// Texto flutuante na batalha: uma carta de choque pegou um alvo Molhado.
+  ///
+  /// In pt, this message translates to:
+  /// **'Choque!'**
+  String get fxShock;
+
+  /// Texto flutuante na batalha: a Ancoragem Quântica deixou um Etéreo sólido.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ancorado'**
+  String get fxAnchored;
+
+  /// Texto flutuante na batalha: o Aparar cancelou um golpe.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aparado!'**
+  String get fxParried;
+
+  /// Texto flutuante na batalha: o Kit de Reparos tirou os status negativos.
+  ///
+  /// In pt, this message translates to:
+  /// **'Limpo!'**
+  String get fxCleansed;
+
+  /// Texto flutuante na batalha: a carta Bug (ou outra que não faz nada) foi usada.
+  ///
+  /// In pt, this message translates to:
+  /// **'ERRO'**
+  String get fxError;
 
   /// Nome de relíquia.
   ///
@@ -5149,7 +5233,7 @@ abstract class AppLocalizations {
   /// Nome de relíquia.
   ///
   /// In pt, this message translates to:
-  /// **'Coroa do Rei ET'**
+  /// **'Coroa do Rei da Tribo'**
   String get relicEtCrownName;
 
   /// No description provided for @relicEtCrownDesc.
@@ -5989,7 +6073,7 @@ abstract class AppLocalizations {
   /// No description provided for @compendiumBossText.
   ///
   /// In pt, this message translates to:
-  /// **'Só nos espólios de um chefe: bônus forte com desvantagem.'**
+  /// **'Só nos espólios de um chefe.'**
   String get compendiumBossText;
 
   /// Caixa de 112 px.
@@ -6001,19 +6085,19 @@ abstract class AppLocalizations {
   /// Fraquezas de inimigos do tipo Máquina (Projétil e Energia são famílias de cartas).
   ///
   /// In pt, this message translates to:
-  /// **'Projétil faz metade; Energia, o dobro.'**
+  /// **'Projétil -50%; Energia +100%.'**
   String get compendiumMachineText;
 
   /// No description provided for @compendiumOrganicText.
   ///
   /// In pt, this message translates to:
-  /// **'Projétil faz +50%; Energia, metade.'**
+  /// **'Projétil +50%; Energia -50%.'**
   String get compendiumOrganicText;
 
   /// No description provided for @compendiumEtherealText.
   ///
   /// In pt, this message translates to:
-  /// **'Projétil e Corpo-a-corpo o atravessam, e Explosivo faz metade, exceto enquanto ataca.'**
+  /// **'Enquanto em fase, Projétil e Corpo-a-corpo o atravessam; Explosivo -50%.'**
   String get compendiumEtherealText;
 
   /// Quantos inimigos o jogador já registrou no compêndio.
@@ -6022,10 +6106,10 @@ abstract class AppLocalizations {
   /// **'Registrados: {known}/{total}'**
   String compendiumRegistered(int known, int total);
 
-  /// Ato (missão) em que um inimigo aparece.
+  /// Ato em que um inimigo aparece.
   ///
   /// In pt, this message translates to:
-  /// **'Missão {act}'**
+  /// **'Ato {act}'**
   String compendiumMission(int act);
 
   /// Caixa de 120 px.
@@ -6067,7 +6151,7 @@ abstract class AppLocalizations {
   /// No description provided for @compendiumTraitPrism.
   ///
   /// In pt, this message translates to:
-  /// **'Reflete tiros fora de linha com o parceiro.'**
+  /// **'Bloqueia tiros fora de linha com o parceiro.'**
   String get compendiumTraitPrism;
 
   /// No description provided for @compendiumTraitLavaImmune.
@@ -6256,7 +6340,7 @@ abstract class AppLocalizations {
   /// **'Novas cartas e relíquias entram nas próximas runs.'**
   String get careerUnlocked;
 
-  /// Condecoração: concluir o Ato 1. Libera o deck Projétil.
+  /// Missão: concluir o Ato 1. Libera o deck Projétil.
   ///
   /// In pt, this message translates to:
   /// **'Primeira Missão'**
@@ -6304,22 +6388,22 @@ abstract class AppLocalizations {
   /// **'use {count} cartas de Energia (somando as runs)'**
   String commendationHighVoltageTask(int count);
 
-  /// No lugar da descrição de um deck bloqueado: a Condecoração que o libera e o progresso.
+  /// No lugar da descrição de um deck bloqueado: a Missão que o libera e o progresso.
   ///
   /// In pt, this message translates to:
-  /// **'BLOQUEADO · Condecoração {name}: {task} ({done}/{goal})'**
+  /// **'BLOQUEADO · Missão {name}: {task} ({done}/{goal})'**
   String deckSelectLocked(String name, String task, int done, int goal);
 
-  /// Título da janela do fim de run quando só comendas foram ganhas, em maiúsculas.
+  /// Título da janela do fim de run quando só missões foram cumpridas, em maiúsculas.
   ///
   /// In pt, this message translates to:
-  /// **'NOVA COMENDA'**
+  /// **'MISSÃO CUMPRIDA'**
   String get careerNewCommendation;
 
-  /// Uma comenda ganha na run e o deck que ela liberou.
+  /// Uma missão cumprida na run e o deck que ela liberou.
   ///
   /// In pt, this message translates to:
-  /// **'Comenda {name}: deck {deck} liberado!'**
+  /// **'Missão {name}: deck {deck} liberado!'**
   String careerDeckUnlocked(String name, String deck);
 
   /// Sobre uma carta ou relíquia bloqueada no Compêndio: a patente que a libera.
