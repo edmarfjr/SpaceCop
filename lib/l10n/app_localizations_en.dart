@@ -3552,7 +3552,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get careerUnlocked => 'New cards and relics join your next runs.';
 
   @override
-  String get commendationFirstActName => 'First Mission';
+  String get commendationFirstActName => 'Police Raid';
 
   @override
   String get commendationFirstActTask => 'clear Act 1';

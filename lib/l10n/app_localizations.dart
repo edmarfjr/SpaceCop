@@ -6343,7 +6343,7 @@ abstract class AppLocalizations {
   /// Missão: concluir o Ato 1. Libera o deck Projétil.
   ///
   /// In pt, this message translates to:
-  /// **'Primeira Missão'**
+  /// **'Batida Policial'**
   String get commendationFirstActName;
 
   /// No description provided for @commendationFirstActTask.

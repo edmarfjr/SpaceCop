@@ -3603,7 +3603,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Nuevas cartas y reliquias entran en tus próximas partidas.';
 
   @override
-  String get commendationFirstActName => 'Primera Misión';
+  String get commendationFirstActName => 'Redada Policial';
 
   @override
   String get commendationFirstActTask => 'completa el Acto 1';

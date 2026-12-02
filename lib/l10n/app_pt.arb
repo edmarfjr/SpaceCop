@@ -3900,7 +3900,7 @@
   },
   "careerUnlocked": "Novas cartas e relíquias entram nas próximas runs.",
   "@careerUnlocked": {"description": "Explica o que a patente nova liberou."},
-  "commendationFirstActName": "Primeira Missão",
+  "commendationFirstActName": "Batida Policial",
   "@commendationFirstActName": {"description": "Missão: concluir o Ato 1. Libera o deck Projétil."},
   "commendationFirstActTask": "conclua o Ato 1",
   "commendationEliteHunterName": "Caçadora de Elites",

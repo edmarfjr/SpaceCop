@@ -1040,7 +1040,7 @@
   "careerMaxRank": "Top rank",
   "careerNewRank": "NEW RANK: {rank}",
   "careerUnlocked": "New cards and relics join your next runs.",
-  "commendationFirstActName": "First Mission",
+  "commendationFirstActName": "Police Raid",
   "commendationFirstActTask": "clear Act 1",
   "commendationEliteHunterName": "Elite Hunter",
   "commendationEliteHunterTask": "defeat {count} elites in a run",
