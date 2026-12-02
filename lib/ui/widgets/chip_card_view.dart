@@ -28,6 +28,7 @@ class ChipCardView extends StatefulWidget {
     this.focusable = true,
     this.autofocus = false,
     this.bonusDamage = 0,
+    this.cost,
   });
 
   final ChipDef def;
@@ -35,6 +36,10 @@ class ChipCardView extends StatefulWidget {
   /// Damage the card has gained in this battle (Tiro Contínuo): added to
   /// the damage shown, in green, and stated under the description.
   final int bonusDamage;
+
+  /// What the card costs now, if not its usual cost (Estabilizador): shown
+  /// in green when lower.
+  final int? cost;
   final GameSprites sprites;
   final bool selected;
   final bool dimmed;
@@ -175,7 +180,18 @@ class _ChipCardViewState extends State<ChipCardView> {
                   ),
                 ),
               ),
-              at(_left, Center(child: fitted('${def.cost}', 5 * scale * 0.8))),
+              at(
+                _left,
+                Center(
+                  child: fitted(
+                    '${widget.cost ?? def.cost}',
+                    5 * scale * 0.8,
+                    color: (widget.cost ?? def.cost) < def.cost
+                        ? Pico.green
+                        : null,
+                  ),
+                ),
+              ),
               if (def.damage > 0)
                 at(
                   _right,

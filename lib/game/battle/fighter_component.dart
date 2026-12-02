@@ -13,6 +13,7 @@ import '../sprites.dart';
 import 'damage_text.dart';
 import 'grid_component.dart';
 import 'projectile_layer.dart';
+import 'summon_entrance.dart';
 
 /// Renders one [Fighter] with its cart sprite and glides it toward its
 /// simulated cell.
@@ -160,6 +161,9 @@ class FighterComponent extends PositionComponent with ParentIsA<GridComponent> {
   static final _readyFill = Paint()..color = Pico.orange;
   static final _readyNear = Paint()..color = Pico.red;
 
+  /// A status icon in the faded half of its blink.
+  static final _fadedIcon = Paint()..color = const Color(0x4DFFFFFF);
+
   static final _hpText = TextPaint(
     style: const TextStyle(
       fontFamily: pixelFont,
@@ -229,6 +233,37 @@ class FighterComponent extends PositionComponent with ParentIsA<GridComponent> {
   @override
   void render(Canvas canvas) {
     if (fighter.hidden) return;
+    final f = fighter;
+    if (f is! Obstacle || f.spawnTicks <= 0) {
+      _renderBody(canvas, SummonEntrance.none);
+      return;
+    }
+    // A summon coming in: moved, scaled from its feet, sunk or half drawn,
+    // with what goes with it around.
+    final p = 1 - f.spawnTicks / summonTicks;
+    final entrance = SummonEntrance.of(f.kind, p);
+    canvas
+      ..save()
+      ..translate(
+        entrance.dx * artScale + size.x / 2,
+        entrance.dy * artScale + size.y,
+      )
+      ..scale(entrance.scaleX, entrance.scaleY)
+      ..translate(-size.x / 2, -size.y);
+    _renderBody(canvas, entrance);
+    canvas.restore();
+    SummonEntrance.drawFx(
+      canvas,
+      f.kind,
+      p,
+      size.x,
+      size.y,
+      Random((_clock * 16).floor()),
+      element: f.element,
+    );
+  }
+
+  void _renderBody(Canvas canvas, SummonEntrance entrance) {
     final sprite = switch (fighter) {
       EnemyFighter(:final def, :final stage, :final pose, attackFrame: true) =>
         sprites.enemy(def, attacking: true, stage: stage, pose: pose),
@@ -243,16 +278,18 @@ class FighterComponent extends PositionComponent with ParentIsA<GridComponent> {
     // Digging in or climbing out: the sprite slides below its feet line.
     final buried = switch (fighter) {
       EnemyFighter(:final buried) => buried,
-      _ => 0.0,
+      _ => entrance.sink,
     };
     canvas
       ..save()
-      ..clipRect(Offset.zero & size.toSize());
+      ..clipRect(
+        Rect.fromLTRB(0, size.y * (1 - entrance.reveal), size.x, size.y),
+      );
     sprite.render(
       canvas,
       position: Vector2(0, size.y * buried),
       size: size,
-      overridePaint: _flashing
+      overridePaint: _flashing || entrance.flash
           ? _hurtPaint
           : fighter is EnemyFighter && (fighter as EnemyFighter).phased
           ? _phasedPaint
@@ -414,12 +451,23 @@ class FighterComponent extends PositionComponent with ParentIsA<GridComponent> {
       }
     }
     // Active statuses, in a row above the head.
-    // Aparar shows as one more icon while its window is open.
+    // Aparar and Leitura de Padrão show as one more icon while they last,
+    // and an Etéreo held solid as an anchor.
+    final guard = parent.battle.guardTicks;
     final icons = [
       for (final status in fighter.statuses.keys) sprites.status(status),
       if (fighter is PlayerFighter && parent.battle.parryTicks > 0)
         sprites.parryIcon,
+      if (fighter is PlayerFighter && guard > 0) sprites.guardIcon,
+      if (fighter case EnemyFighter(
+        :final def,
+        :final materialTicks,
+      ) when def.kind == EnemyKind.ethereal && materialTicks > 0)
+        sprites.anchorIcon,
     ];
+    // Leitura de Padrão blinks its last second.
+    final guardFading =
+        guard > 0 && guard <= ticksPerSecond && (guard ~/ 4).isOdd;
     // An enemy's sit one art pixel over the top of its drawing (as drawn
     // now, sunk if digging in); the rest at a fixed height.
     var iconsY = 6.0;
@@ -433,9 +481,17 @@ class FighterComponent extends PositionComponent with ParentIsA<GridComponent> {
       }
     }
     // 8 px per icon, 1 px gap between them.
-    var x = (size.x - (icons.length * 9 - 1)) / 2;
+    final iconCount = icons.length;
+    var x = (size.x - (iconCount * 9 - 1)) / 2;
     for (final icon in icons) {
-      icon.render(canvas, position: Vector2(x, iconsY), size: Vector2.all(8));
+      icon.render(
+        canvas,
+        position: Vector2(x, iconsY),
+        size: Vector2.all(8),
+        overridePaint: guardFading && icon == sprites.guardIcon
+            ? _fadedIcon
+            : null,
+      );
       x += 9;
     }
     // Attack sign over the head, the last half second before an attack:
@@ -449,7 +505,7 @@ class FighterComponent extends PositionComponent with ParentIsA<GridComponent> {
           canvas,
           position: Vector2(
             size.x / 2,
-            icons.isEmpty ? headY : iconsY - artScale,
+            iconCount == 0 ? headY : iconsY - artScale,
           ),
           size: frame.srcSize * artScale,
           anchor: Anchor.bottomCenter,
@@ -463,8 +519,10 @@ class FighterComponent extends PositionComponent with ParentIsA<GridComponent> {
       if (bonus > 0) {
         DamageText.paintText(
           canvas,
-          '+$bonus',
-          Vector2(size.x / 2, icons.isEmpty ? 12 : 5),
+          parent.battle.attackCharges > 0
+              ? '+$bonus x${parent.battle.attackCharges}'
+              : '+$bonus',
+          Vector2(size.x / 2, iconCount == 0 ? 12 : 5),
           Pico.yellow,
           0,
           8,

@@ -8,6 +8,7 @@ import '../domain/meta/career.dart';
 import '../domain/meta/commendations.dart';
 import '../domain/meta/threat.dart';
 import '../domain/run/run_state.dart';
+import 'settings.dart';
 
 /// What one finished run did to the career, for the end-of-run screen.
 class CareerGain {
@@ -83,15 +84,28 @@ class CareerProgress {
   /// The highest Nível de Ameaça a run can be started at.
   int get threatUnlockedUpTo => Threat.unlockedUpTo(_record.highestThreatWon);
 
+  /// Debug mode (in the settings): everything open.
+  bool get _debug => GameSettings.instance.debug.value;
+
   /// Whether [deck] can start a run.
   bool deckUnlocked(StarterDeck deck) =>
-      Commendations.deckUnlocked(deck.id, _record);
+      _debug || Commendations.deckUnlocked(deck.id, _record);
+
+  /// Ids of the cards the career still locks; none in debug mode.
+  Set<String> get lockedCards => _debug ? {} : Career.lockedCards(_xp);
+
+  /// Ids of the relics the career still locks; none in debug mode.
+  Set<String> get lockedRelics => _debug ? {} : Career.lockedRelics(_xp);
+
+  /// Whether the career still locks the item that [rank] unlocks; never in
+  /// debug mode.
+  bool locks(RankDef? rank) => !_debug && rank != null && rank.xp > _xp;
 
   /// The decks shown on the deck selection; the test deck only in debug
-  /// builds.
+  /// builds or debug mode.
   List<StarterDeck> get shownDecks => [
     for (final deck in Chips.starterDecks)
-      if (deck.id != 'test' || kDebugMode) deck,
+      if (deck.id != 'test' || kDebugMode || _debug) deck,
   ];
 
   /// A run [won] or lost ended: adds its XP and record, and saves.

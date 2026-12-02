@@ -260,17 +260,66 @@ enum BattleEventKind {
   noRoom,
   won,
   lost,
+
+  /// Tiro de Execução's bonus landed on [BattleEvent.unit].
+  executed,
+
+  /// Rifle de Precisão's bonus for the back column landed on
+  /// [BattleEvent.unit].
+  farShot,
+
+  /// A shock card found [BattleEvent.unit] Wet (Descarga Estática,
+  /// Condutor).
+  shocked,
+
+  /// Ancoragem Quântica made [BattleEvent.unit], an Etéreo, solid.
+  anchored,
+
+  /// Aparar cancelled a hit on the player and struck back.
+  parried,
+
+  /// Leitura de Padrão halved a hit on the player.
+  guarded,
+
+  /// Kit de Reparos cleared [BattleEvent.amount] harmful statuses.
+  cleansed,
+
+  /// Seringa de Emergência healed its big amount.
+  emergency,
+
+  /// A Sussurro was drawn and hurt the player ([BattleEvent.chip]).
+  whispered,
+
+  /// A card that does nothing was used (Bug, Sussurro).
+  fizzled,
+
+  /// The new hand got [BattleEvent.amount] Energy left from the last one
+  /// (Bateria Reserva).
+  energyCarried,
+
+  /// Coringa turned [BattleEvent.chip] into [BattleEvent.family].
+  wildcard,
+
+  /// Overclock ran [BattleEvent.chip] a second time.
+  repeated,
 }
 
 /// Something that happened during the last [BattleState.tick], for sounds
 /// and effects. Damage dealt is in [BattleState.hits] instead.
 class BattleEvent {
-  const BattleEvent(this.kind, {this.chip, this.unit, this.amount = 0});
+  const BattleEvent(
+    this.kind, {
+    this.chip,
+    this.unit,
+    this.amount = 0,
+    this.family,
+  });
 
   final BattleEventKind kind;
   final ChipDef? chip;
   final Fighter? unit;
   final int amount;
+  final ChipFamily? family;
 }
 
 /// A panel an enemy attack is about to hit, drawn ahead of time.
@@ -586,6 +635,10 @@ class Obstacle extends Fighter {
   /// [ticksLeft] it started with, for the life bar.
   final int lifetime;
   int fireTimer = ticksPerSecond;
+
+  /// Ticks left of its entrance (falling in, rising, materializing) when a
+  /// card or relic summoned it; 0 for the rest. Purely visual.
+  int spawnTicks = 0;
 }
 
 class Projectile {
@@ -760,6 +813,12 @@ class StickyBomb {
 /// How long the Energy bar glows after a card gives Energy.
 const int energyGlowLength = 12;
 
+/// How long a card that joined the hand mid-hand stays lit.
+const int freshCardTicks = ticksPerSecond;
+
+/// How long a summon's entrance lasts, and a new mine blinks.
+const int summonTicks = 12;
+
 /// How long a row strike's beam shows.
 const int rowBeamTicks = 10;
 
@@ -904,6 +963,30 @@ class BattleState {
 
   /// While positive, the Energy bar glows: a card just gave Energy.
   int energyGlowTicks = 0;
+
+  /// While positive, the gauge glows: a card made it fill faster.
+  int gaugeGlowTicks = 0;
+
+  /// Cards that just joined the hand mid-hand (Recarga Tática, Kit de
+  /// Munição, Cápsula de Reciclagem), with the ticks they stay lit.
+  final Map<ChipCard, int> freshCards = {};
+
+  /// The card the Cápsula de Reciclagem brought back, while in the hand.
+  ChipCard? recycledCard;
+
+  /// Starts the entrance of every obstacle and barricade not in [before].
+  void _markSummoned(Set<Fighter> before) {
+    for (final unit in [...obstacles, ...barricades]) {
+      if (!before.contains(unit)) unit.spawnTicks = summonTicks;
+    }
+  }
+
+  /// Marks every card of the hand not in [before] as fresh.
+  void _markFresh(Set<ChipCard> before) {
+    for (final card in hand) {
+      if (!before.contains(card)) freshCards[card] = freshCardTicks;
+    }
+  }
 
   /// Damage dealt during the last [tick], for the renderer's numbers and
   /// the player's hurt feedback.
@@ -1232,13 +1315,23 @@ class BattleState {
       ..discardHand()
       ..draw(hasRelic(Relics.neuralImplant) ? handSize + 1 : handSize);
     for (final card in hand) {
-      if (card.def.effect is WhisperEffect) damage(player, whisperDamage);
+      if (card.def.effect is WhisperEffect) {
+        events.add(
+          BattleEvent(BattleEventKind.whispered, chip: card.def, unit: player),
+        );
+        damage(player, whisperDamage);
+      }
     }
     final carried = carryEnergy
         ? energy
         : hasRelic(Relics.capacitor)
         ? min(energy, capacitorCarry)
         : 0;
+    if (carryEnergy && carried > 0) {
+      events.add(BattleEvent(BattleEventKind.energyCarried, amount: carried));
+    }
+    freshCards.clear();
+    recycledCard = null;
     carryEnergy = false;
     handDiscount = nextHandDiscount;
     nextHandDiscount = 0;
@@ -1349,6 +1442,21 @@ class BattleState {
     rings.removeWhere((r) => r.ticksLeft <= 0);
     if (glitchTicks > 0) glitchTicks--;
     if (energyGlowTicks > 0) energyGlowTicks--;
+    if (gaugeGlowTicks > 0) gaugeGlowTicks--;
+    for (final unit in [...obstacles, ...barricades]) {
+      if (unit.spawnTicks > 0) unit.spawnTicks--;
+    }
+    for (var x = 0; x < gridColumns; x++) {
+      for (var y = 0; y < gridRows; y++) {
+        final panel = panelAt(GridPos(x, y));
+        if (panel.mineFreshTicks > 0) panel.mineFreshTicks--;
+      }
+    }
+    freshCards.updateAll((_, ticks) => ticks - 1);
+    freshCards.removeWhere((card, ticks) => ticks <= 0 || !hand.contains(card));
+    if (recycledCard case final card? when !hand.contains(card)) {
+      recycledCard = null;
+    }
     if (!enemiesMortal) {
       for (final enemy in enemies) {
         if (enemy.hp < 1) enemy.hp = 1;
@@ -1693,6 +1801,7 @@ class BattleState {
     if (twice) {
       schedule(player, const [], overclockGapTicks, () {
         player.attackCooldown = playerAttackCooldown;
+        events.add(BattleEvent(BattleEventKind.repeated, chip: def));
         _activate(def);
       }, telegraph: false);
     }
@@ -1728,7 +1837,12 @@ class BattleState {
     var family = def.family;
     if (wildcard && family.chains) {
       wildcard = false;
-      if (chainCount > 0) family = chainFamily!;
+      if (chainCount > 0) {
+        family = chainFamily!;
+        events.add(
+          BattleEvent(BattleEventKind.wildcard, chip: def, family: family),
+        );
+      }
     }
     // Place of this card in the chain, for Pulso Ressonante.
     final link = min(
@@ -1788,6 +1902,8 @@ class BattleState {
           back ? damage + farBonus : damage,
           pattern: pattern,
           status: status,
+          // Only to tell, on the hit, that the bonus landed.
+          onHit: back && farBonus > 0 ? def.effect : null,
         );
       case GrenadeEffect(
         :final distance,
@@ -1970,6 +2086,7 @@ class BattleState {
         energyGlowTicks = energyGlowLength;
       case GaugeSpeedEffect(:final percent):
         gaugeSpeedBonus += percent;
+        gaugeGlowTicks = energyGlowLength;
       case BurstEffect(:final count, :final gapTicks):
         final from = _homingCell;
         if (def.fx == ChipFx.beam) {
@@ -2032,13 +2149,19 @@ class BattleState {
         }
         _melee(def, melee, damage, status);
       case CleanseEffect(:final heal):
+        final cleared = player.statuses.keys.where((s) => s.harmful).length;
         player.statuses.removeWhere((s, _) => s.harmful);
+        if (cleared > 0) {
+          events.add(BattleEvent(BattleEventKind.cleansed, amount: cleared));
+        }
         this.heal(heal);
       case SelfStatusEffect(:final status, :final ticks):
         player.applyStatus(status, ticks);
       case DrawEffect(:final count):
         // The card used still counts in the hand until it is discarded.
+        final before = {...hand};
         deck.draw(min(count, maxHand + 1 - hand.length));
+        _markFresh(before);
       case PanelChangeEffect(:final state):
         for (var x = 0; x < gridColumns; x++) {
           for (var y = 0; y < gridRows; y++) {
@@ -2057,6 +2180,7 @@ class BattleState {
           tossed: def.pose == ChipPose.toss,
           count: count,
           element: def.tint,
+          chip: def,
         );
       case StatusAllEffect(:final status, :final ticks):
         if (def.fx == ChipFx.glitch) glitchTicks = ticks;
@@ -2124,10 +2248,14 @@ class BattleState {
             final card = ChipCard(added);
             temporary.add(card);
             deck.addToHand(card);
+            freshCards[card] = freshCardTicks;
           }
         }
       case RecycleEffect():
-        if (lastUsed case final card?) deck.takeFromDiscard(card);
+        if (lastUsed case final card? when deck.takeFromDiscard(card)) {
+          freshCards[card] = freshCardTicks;
+          recycledCard = card;
+        }
       case CarryEnergyEffect():
         carryEnergy = true;
       case DiscountNextHandEffect(:final amount):
@@ -2164,10 +2292,13 @@ class BattleState {
       case GuardEffect(:final ticks):
         guardTicks = ticks;
       case EmergencyHealEffect(:final threshold, :final urgent, :final normal):
-        heal(player.hp < player.maxHp * threshold ? urgent : normal);
-      // An empty case would fall through to the next one.
+        final urgentNow = player.hp < player.maxHp * threshold;
+        if (urgentNow) {
+          events.add(BattleEvent(BattleEventKind.emergency, unit: player));
+        }
+        heal(urgentNow ? urgent : normal);
       case NoEffect() || WhisperEffect():
-        break;
+        events.add(BattleEvent(BattleEventKind.fizzled, chip: def));
       case TractorEffect(:final steps):
         final row = player.pos.y;
         final pulled = [
@@ -2360,9 +2491,27 @@ class BattleState {
     bool tossed = false,
     int count = 1,
     Element element = Element.elec,
+    ChipDef? chip,
   }) {
-    void place(GridPos pos, void Function() put) =>
-        tossed ? _toss(pos, put, lob: Lob.none) : put();
+    final before = {...obstacles, ...barricades};
+    // Mines are seen flying to their panels; rocks fall in from above.
+    void place(GridPos pos, void Function() put) {
+      void landed() {
+        final was = {...obstacles, ...barricades};
+        put();
+        _markSummoned(was);
+      }
+
+      tossed
+          ? _toss(
+              pos,
+              landed,
+              lob: kind == ObstacleKind.mine ? Lob.ball : Lob.none,
+              chip: chip,
+            )
+          : landed();
+    }
+
     bool free(GridPos pos) =>
         pos.inBounds && panelAt(pos).walkable && unitAt(pos) == null;
     switch (kind) {
@@ -2469,10 +2618,12 @@ class BattleState {
           place(pos, () {
             if (panelAt(pos).walkable) {
               panelAt(pos).mineDamage = amount ?? mineDamage;
+              panelAt(pos).mineFreshTicks = summonTicks;
             }
           });
         }
     }
+    _markSummoned(before);
   }
 
   /// Melee hit of [def] with [effect]'s shape, for [damage].
@@ -2548,7 +2699,21 @@ class BattleState {
       for (final hit in hits.skip(hitsBefore)) {
         if (hit.target is EnemyFighter) dealt += hit.amount;
       }
-      if (dealt > 0) heal(dealt ~/ 2);
+      if (dealt > 0) {
+        // A red streak from each victim back to the player, before the heal.
+        for (final hit in hits.skip(hitsBefore)) {
+          if (hit.target is! EnemyFighter) continue;
+          zaps.add(
+            Zap(
+              player.pos,
+              from: hit.target.pos,
+              style: ZapStyle.tracer,
+              corFx: Pico.red,
+            ),
+          );
+        }
+        heal(dealt ~/ 2);
+      }
     }
     if (recoil > 0 && !player.has(Status.rooted)) {
       final step = GridPos(-recoil, 0);
@@ -2943,11 +3108,19 @@ class BattleState {
     if (target is EnemyFighter && target.exposedTicks > 0) total *= 2;
     if (target is PlayerFighter && parryTicks > 0 && total > 0 && !terrain) {
       // Every hit while it lasts is parried, so bursts don't get through.
-      events.add(BattleEvent(BattleEventKind.blocked, unit: target));
+      events
+        ..add(BattleEvent(BattleEventKind.blocked, unit: target))
+        ..add(BattleEvent(BattleEventKind.parried, unit: target));
       _counter();
       return;
     }
-    if (target is PlayerFighter && guardTicks > 0) total = (total + 1) ~/ 2;
+    if (target is PlayerFighter && guardTicks > 0 && total > 1) {
+      total = (total + 1) ~/ 2;
+      // Unless the barrier takes the hit anyway.
+      if (target.barrierTicks <= 0) {
+        events.add(BattleEvent(BattleEventKind.guarded, unit: target));
+      }
+    }
     if (target is PlayerFighter && target.barrierTicks > 0) {
       if (--target.barrierCharges <= 0) target.barrierTicks = 0;
       events.add(BattleEvent(BattleEventKind.blocked, unit: target));
@@ -3269,8 +3442,11 @@ class BattleState {
     // panel.
     final flown =
         projectiles.contains(shot) && shot.family != ChipFamily.explosive;
-    HitFlash flashAt(GridPos cell, [FlashKind kind = FlashKind.explosion,
-        Element? element]) => flown
+    HitFlash flashAt(
+      GridPos cell, [
+      FlashKind kind = FlashKind.explosion,
+      Element? element,
+    ]) => flown
         ? HitFlash.atShot(shot, cell, kind, element)
         : HitFlash.ground(cell, kind, element);
     for (final offset in shot.pattern) {
@@ -3299,6 +3475,11 @@ class BattleState {
             bonus,
           _ => 0,
         };
+        if (execute > 0 && !through) {
+          events
+            ..add(BattleEvent(BattleEventKind.executed, unit: target))
+            ..add(const BattleEvent(BattleEventKind.quake));
+        }
         damage(
           target,
           (straight || !shot.halfSplash
@@ -3390,9 +3571,13 @@ class BattleState {
         if (panel != null && panelAt(target.pos).walkable) {
           setPanel(target.pos, panel);
         }
+      case ProjectileEffect(farBonus: > 0):
+        events.add(BattleEvent(BattleEventKind.farShot, unit: target));
       case WetShockEffect(:final stunTicks) when target.has(Status.wet):
+        events.add(BattleEvent(BattleEventKind.shocked, unit: target));
         target.applyStatus(Status.stunned, stunTicks);
       case ConductorEffect() when target.has(Status.wet):
+        events.add(BattleEvent(BattleEventKind.shocked, unit: target));
         for (final enemy in List.of(enemies)) {
           if (enemy == target ||
               enemy.isDead ||
@@ -3412,6 +3597,7 @@ class BattleState {
       case AnchorEffect(:final ticks)
           when target is EnemyFighter && target.def.kind == EnemyKind.ethereal:
         target.materialTicks = max(target.materialTicks, ticks);
+        events.add(BattleEvent(BattleEventKind.anchored, unit: target));
       default:
     }
   }
@@ -3452,6 +3638,8 @@ class BattleState {
       final cell = GridPos(x, player.pos.y);
       if (_targetAt(cell, Team.enemy) == null) continue;
       flashes.add(HitFlash(cell, FlashKind.slash));
+      // The counter flies straight from the guard to its target.
+      zaps.add(Zap(cell, style: ZapStyle.tracer));
       strike(
         cell,
         parryDamage,

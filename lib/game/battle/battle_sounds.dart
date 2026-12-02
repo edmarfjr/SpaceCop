@@ -27,8 +27,21 @@ class BattleSounds {
         BattleEventKind.newHand => Sfx.newHand,
         BattleEventKind.won => Sfx.win,
         BattleEventKind.lost => Sfx.lose,
+        BattleEventKind.fizzled => Sfx.cancel,
+        BattleEventKind.shocked => Sfx.shotElec,
+        BattleEventKind.executed || BattleEventKind.farShot => Sfx.chain3,
+        BattleEventKind.anchored ||
+        BattleEventKind.cleansed ||
+        BattleEventKind.energyCarried ||
+        BattleEventKind.wildcard => Sfx.support,
+        BattleEventKind.emergency => Sfx.heal,
+        // Heard through the hit, the block or the card that causes them.
+        BattleEventKind.parried ||
+        BattleEventKind.guarded ||
+        BattleEventKind.whispered ||
+        BattleEventKind.repeated => null,
       };
-      sounds.add(sfx);
+      if (sfx != null) sounds.add(sfx);
     }
     for (final hit in battle.hits) {
       sounds.add(hit.target is PlayerFighter ? Sfx.hitPlayer : Sfx.hitEnemy);

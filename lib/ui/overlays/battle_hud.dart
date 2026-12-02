@@ -358,8 +358,14 @@ class _PlayerStatusState extends State<_PlayerStatus> {
                     child: PetProgressBar(
                       value: battle.gauge / gaugeTicks,
                       // Full: blinks yellow and white, 4 times a second.
-                      color: !battle.gaugeFull
-                          ? AppColors.danger
+                      // Faster for the battle (Gerador de Energia): orange,
+                      // after a white flash when it starts.
+                      color: battle.gaugeGlowTicks > 0
+                          ? AppColors.text
+                          : !battle.gaugeFull
+                          ? (battle.gaugeSpeedBonus > 0
+                                ? AppColors.warning
+                                : AppColors.danger)
                           : (battle.ticks ~/ _gaugeBlinkTicks).isEven
                           ? AppColors.highlight
                           : AppColors.text,
@@ -483,6 +489,12 @@ class _Info extends StatelessWidget {
         // Named after the cards that cause them.
         if (battle.chainSurge) Chips.overcharge.name,
         if (battle.overclocked) Chips.overclock.name,
+        if (battle.wildcard) Chips.wildcard.name,
+        if (battle.projectileBonus > 0)
+          l10n.fxProjectile(battle.projectileBonus),
+        if (battle.carryEnergy) Chips.reserveBattery.name,
+        if (battle.nextHandDiscount > 0)
+          l10n.fxDiscount(battle.nextHandDiscount),
       ].join(' · '),
       textAlign: TextAlign.center,
       style: GbText.muted,
@@ -511,6 +523,14 @@ class _Hand extends StatelessWidget {
 
   /// The card the tutorial asks for: its copies blink framed in yellow.
   final ChipDef? hint;
+
+  /// [card] just joined the hand mid-hand and is in the lit half of its
+  /// blink.
+  static bool _freshLit(BattleState battle, ChipCard card) =>
+      switch (battle.freshCards[card]) {
+        final ticks? => (ticks ~/ 4).isEven,
+        null => false,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -562,6 +582,14 @@ class _Hand extends StatelessWidget {
                   position: DecorationPosition.foreground,
                   decoration: blink && card.def.id == hint?.id
                       ? outline(AppColors.highlight)
+                      : _freshLit(battle, card)
+                      // Just joined the hand: blinks, green if it came back
+                      // from the discard pile (Reciclagem).
+                      ? outline(
+                          card == battle.recycledCard
+                              ? AppColors.success
+                              : AppColors.highlight,
+                        )
                       : const BoxDecoration(),
                   child: ChipCardView(
                     def: card.def,
@@ -571,6 +599,7 @@ class _Hand extends StatelessWidget {
                     selected: card == selected,
                     dimmed: !battle.canAfford(card),
                     bonusDamage: battle.stackBonus(card.def),
+                    cost: battle.costOf(card),
                   ),
                 ),
               ),
@@ -615,6 +644,7 @@ class _HeldCard extends StatelessWidget {
           focusable: false,
           dimmed: !world.battle.canAfford(card),
           bonusDamage: world.battle.stackBonus(card.def),
+          cost: world.battle.costOf(card),
         ),
       ),
     );

@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../domain/battle/bestiary.dart';
 import '../domain/battle/enemies.dart';
+import 'settings.dart';
 
 /// How many battles the player has fought against each enemy, across runs:
 /// what unlocks its entry in the Compêndio. Saved with shared_preferences;
@@ -36,7 +37,10 @@ class BestiaryProgress {
   /// Battles fought against [entry]'s enemy.
   int fights(FoeEntry entry) => _fights[entry.id] ?? 0;
 
-  bool unlocked(FoeEntry entry) => fights(entry) >= entry.tier.unlockFights;
+  /// Whether [entry] shows in the Compêndio; always in debug mode.
+  bool unlocked(FoeEntry entry) =>
+      GameSettings.instance.debug.value ||
+      fights(entry) >= entry.tier.unlockFights;
 
   /// A battle against [encounter] started: each enemy in it counts once.
   void recordBattle(Encounter encounter) {

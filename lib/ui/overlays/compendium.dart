@@ -265,7 +265,7 @@ class _CompendiumOverlayState extends State<CompendiumOverlay> {
 
   /// [rank] if the career hasn't reached it yet: what still locks an item.
   static RankDef? _lockingRank(RankDef? rank) =>
-      rank != null && rank.xp > CareerProgress.instance.xp ? rank : null;
+      CareerProgress.instance.locks(rank) ? rank : null;
 
   static RankDef? _relicRank(RelicDef relic) =>
       _lockingRank(Career.rankOfRelic(relic.id));

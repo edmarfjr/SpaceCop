@@ -346,7 +346,8 @@ bool _tradeable(ChipDef def) => def.rarity != Rarity.rare;
 /// The picked card becomes a random card of a higher rarity.
 EventFollowUp? _trade(RunState run, ChipCard? picked) {
   if (picked == null) return null;
-  final pool = run.cardsWhere((c) => c.rarity.index > picked.def.rarity.index)
+  final pool = run
+      .cardsWhere((c) => c.rarity.index > picked.def.rarity.index)
       .toList();
   final def = pool[run.random.nextInt(pool.length)];
   run.deck[run.deck.indexOf(picked)] = ChipCard(def);
@@ -461,7 +462,8 @@ EventFollowUp? _drink(RunState run, ChipCard? _) {
 }
 
 EventFollowUp? _fillFlask(RunState run, ChipCard? _) {
-  final pool = run.cardsWhere(
+  final pool = run
+      .cardsWhere(
         (c) => c.family == ChipFamily.consumable && c.rarity == Rarity.rare,
       )
       .toList();

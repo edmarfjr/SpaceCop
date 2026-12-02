@@ -12,7 +12,6 @@ import '../domain/battle/enemies.dart';
 import '../domain/chips/battle_chip.dart';
 import '../domain/chips/chip_library.dart';
 import '../domain/map/run_map.dart';
-import '../domain/meta/career.dart';
 import '../domain/meta/threat.dart';
 import '../domain/run/events.dart';
 import '../domain/run/relics.dart';
@@ -219,13 +218,13 @@ class StarCopGame extends FlameGame with HasKeyboardHandlerComponents {
     savedRun = null;
     abandoned = false;
     RunSave.clear();
-    final xp = CareerProgress.instance.xp;
+    final career = CareerProgress.instance;
     // The chosen deck's own cards are always in its run's pools.
     final deckIds = {for (final (def, _) in deck.cards) def.id};
     run = RunState(
       deck: deck.build(),
-      lockedCards: Career.lockedCards(xp).difference(deckIds),
-      lockedRelics: Career.lockedRelics(xp),
+      lockedCards: career.lockedCards.difference(deckIds),
+      lockedRelics: career.lockedRelics,
       threat: threat.clamp(0, CareerProgress.instance.threatUnlockedUpTo),
     );
     _goTo(GamePhase.map);

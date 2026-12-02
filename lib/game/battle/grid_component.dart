@@ -56,6 +56,10 @@ class GridComponent extends PositionComponent {
   /// Mines are drawn faded: only the player knows where they are.
   static final _mine = Paint()..color = Pico.white.withValues(alpha: 0.6);
 
+  /// A mine just laid: blinks red twice before it settles.
+  static final _freshMine = Paint()
+    ..colorFilter = const ColorFilter.mode(Pico.red, BlendMode.srcATop);
+
   /// Placa de Recarga: a green glow pulsing over its panel.
   static final _pad = Paint()..color = Pico.green;
 
@@ -103,7 +107,9 @@ class GridComponent extends PositionComponent {
                 position: cellCenter(pos),
                 size: Vector2.all(32),
                 anchor: Anchor.center,
-                overridePaint: _mine,
+                overridePaint: (panel.mineFreshTicks ~/ 3).isOdd
+                    ? _freshMine
+                    : _mine,
               );
         }
         if (battle.chargePad == pos) {

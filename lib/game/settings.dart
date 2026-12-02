@@ -38,10 +38,22 @@ class GameSettings {
   /// device's.
   final ValueNotifier<GameLanguage> language = ValueNotifier(GameLanguage.pt);
 
+  /// Debug mode: every card, relic and starter deck open, whatever the
+  /// career. Off, the player's progression decides again.
+  final ValueNotifier<bool> debug = ValueNotifier(false);
+
+  static const _debugKey = 'debug';
+
+  void setDebug(bool value) {
+    debug.value = value;
+    _prefs?.setBool(_debugKey, value);
+  }
+
   Future<void> init() async {
     var value = GameLanguage.fromDevice();
     try {
       final prefs = _prefs = await SharedPreferences.getInstance();
+      debug.value = prefs.getBool(_debugKey) ?? false;
       final code = prefs.getString('language');
       value = GameLanguage.values.firstWhere(
         (l) => l.name == code,

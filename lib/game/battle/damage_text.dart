@@ -97,6 +97,28 @@ abstract final class GainText {
     EnergyMaxEffect(:final amount) => tr.fxEnergyMax(amount),
     _ => null,
   };
+
+  /// What a buff card's [effect] promises, as shown over the player when
+  /// it is used, and in which color; null if it shows nothing of its own.
+  static (String, Color)? buffOf(ChipEffect effect) => switch (effect) {
+    DamageBoostEffect(:final amount) => (tr.fxDamage(amount), Pico.yellow),
+    AttackChargesEffect(:final count, :final amount) => (
+      '+$amount x$count',
+      Pico.yellow,
+    ),
+    GaugeSpeedEffect(:final percent) => (tr.fxGauge(percent), Pico.orange),
+    ProjectileBonusEffect(:final amount) => (
+      tr.fxProjectile(amount),
+      Pico.yellow,
+    ),
+    CarryEnergyEffect() => (tr.fxCarry, energyColor),
+    DiscountNextHandEffect(:final amount) => (
+      tr.fxDiscount(amount),
+      Pico.green,
+    ),
+    RepeatNextEffect() => ('x2', Pico.white),
+    _ => null,
+  };
 }
 
 /// A heal: green "+" [DamageText]s rising over the healed unit's sprite,

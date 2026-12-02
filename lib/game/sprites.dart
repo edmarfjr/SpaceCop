@@ -160,6 +160,9 @@ abstract final class SpriteFiles {
   /// lob their [Lob]'s art.
   static final thrown = <String, String>{
     Chips.tnt.id: obstacles[ObstacleKind.dynamite]!,
+    // Mines are tossed onto their panels.
+    Chips.mine.id: obstacles[ObstacleKind.mine]!,
+    Chips.minefield.id: obstacles[ObstacleKind.mine]!,
     Chips.grenade.id: grenade,
     Chips.incendiaryGrenade.id: 'projeteis/granadaFogo.png',
     Chips.crossFlame.id: 'projeteis/granadaFogo.png',
@@ -210,6 +213,14 @@ abstract final class SpriteFiles {
   static const deckIcon = 'icons/deck.png';
   static const pauseIcon = 'icons/pause.png';
   static const parryIcon = 'icons/parry.png';
+
+  /// Status icons of a card with no [Status]: Leitura de Padrão on the
+  /// player, an Etéreo held solid (Ancoragem Quântica, a blast).
+  static const guardIcon = 'icons/guarda.png';
+  static const anchorIcon = 'icons/ancora.png';
+
+  /// A card, for effects that put cards in the hand (card showcase).
+  static const cardIcon = 'icons/card.png';
 
   /// 32x32 frame every chip card is drawn on.
   static const chipFrame = 'chips/chip.png';
@@ -569,6 +580,9 @@ abstract final class SpriteFiles {
     deckIcon,
     pauseIcon,
     parryIcon,
+    guardIcon,
+    anchorIcon,
+    cardIcon,
     titleFx,
     battleBackground,
     ...enemies.values,
@@ -612,10 +626,7 @@ class GameSprites {
             await _findEnemyGunTip(loaded[path]!)),
     };
     final tops = <Image, List<int>>{
-      for (final path in {
-        ...SpriteFiles.enemies.values,
-        SpriteFiles._fallback,
-      })
+      for (final path in {...SpriteFiles.enemies.values, SpriteFiles._fallback})
         loaded[path]!: ?await _findColumnTops(loaded[path]!),
     };
     return GameSprites._(loaded, tips, tops);
@@ -790,6 +801,9 @@ class GameSprites {
   late final Sprite deckIcon = _file(SpriteFiles.deckIcon);
   late final Sprite pauseIcon = _file(SpriteFiles.pauseIcon);
   late final Sprite parryIcon = _file(SpriteFiles.parryIcon);
+  late final Sprite guardIcon = _file(SpriteFiles.guardIcon);
+  late final Sprite anchorIcon = _file(SpriteFiles.anchorIcon);
+  late final Sprite cardIcon = _file(SpriteFiles.cardIcon);
   late final List<Sprite> titleFx = _sheet(SpriteFiles.titleFx);
   late final Image battleBackground = _images[SpriteFiles.battleBackground]!;
 

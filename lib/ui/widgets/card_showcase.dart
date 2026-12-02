@@ -7,6 +7,7 @@ import '../../domain/battle/battle_state.dart'
     show
         FlashKind,
         HitFlash,
+        Lob,
         ObstacleKind,
         Status,
         Trail,
@@ -14,7 +15,9 @@ import '../../domain/battle/battle_state.dart'
         ZapStyle,
         playerAttackCooldown,
         playerLob,
+        summonTicks,
         ticksPerSecond;
+import '../../domain/battle/panels.dart' show PanelState;
 import '../../domain/chips/battle_chip.dart';
 import '../../domain/chips/chip_library.dart';
 import '../../domain/element.dart' as el;
@@ -23,8 +26,10 @@ import '../../game/battle/chip_fx_layer.dart' show ChipFxLayer;
 import '../../game/battle/damage_text.dart'
     show DamageText, GainText, HealBurst;
 import '../../game/battle/projectile_layer.dart' show ProjectileLayer;
+import '../../game/battle/summon_entrance.dart';
 import '../../game/player_attack_art.dart';
 import '../../game/sprites.dart';
+import '../../l10n/l10n.dart';
 import '../components/components.dart';
 import '../theme.dart';
 import 'chip_card_view.dart';
@@ -268,7 +273,10 @@ class _ShowcasePainter extends CustomPainter {
     final age = (t - 0.5) * 2;
     final def = art.def;
     // Martelo Sísmico and the like shake the picture on the hit.
-    if (def.fx == ChipFx.quake && age >= _hitAt && age < _hitAt + 0.25) {
+    // So does the Tiro de Execução's bonus landing.
+    if ((def.fx == ChipFx.quake || def.effect is ExecuteEffect) &&
+        age >= _hitAt &&
+        age < _hitAt + 0.25) {
       canvas.translate((t * 60).floor().isEven ? 1 : -1, 0);
     }
     canvas.translate(_left, _center);
@@ -281,15 +289,42 @@ class _ShowcasePainter extends CustomPainter {
       ..save()
       ..translate(_start.dx, _start.dy);
     _effects(canvas, age, ticks, shape);
+    _onFoe(canvas, age);
     canvas.restore();
-    _onPlayer(canvas, age);
+    _onPlayer(canvas, age, shape);
     canvas.restore();
   }
 
+  /// Seconds a cue waits after what it explains, as in battle.
+  static const _cueDelay = 0.12;
+
+  /// [text] rising from [at] (battle pixels) like a damage number,
+  /// [seconds] after it showed up; nothing before or after its life.
+  static void _rise(
+    Canvas canvas,
+    String text,
+    Color color,
+    Vector2 at,
+    double seconds,
+  ) {
+    if (seconds < 0 || seconds >= DamageText.lifetime) return;
+    final t = seconds / DamageText.lifetime;
+    DamageText.paintText(
+      canvas,
+      text,
+      at - Vector2(0, DamageText.defaultRise * t),
+      color,
+      t,
+      8,
+    );
+  }
+
   /// What shows over the player in battle: the heal's green crosses and
-  /// amount ("+X"), the Energy a card gives ("+X En.", "+X En. Max"), or
-  /// the attack bonus it leaves for the next attacks ("+X").
-  void _onPlayer(Canvas canvas, double age) {
+  /// amount ("+X"), the Energy a card gives ("+X En.", "+X En. Max"), the
+  /// buff it promises ("+3 Proj.", "x2"...), the attack bonus it leaves for
+  /// the next attacks ("+X"), its status icon, its aura, the cards it puts
+  /// in the hand, and the panels it changes.
+  void _onPlayer(Canvas canvas, double age, Random shape) {
     final effect = art.def.effect;
     final heals = switch (effect) {
       HealEffect() || CleanseEffect() || EmergencyHealEffect() => true,
@@ -297,53 +332,256 @@ class _ShowcasePainter extends CustomPainter {
       MeleeEffect(lifesteal: true) => true,
       _ => false,
     };
-    // The amount, when the card says it (regen and lifesteal vary).
+    // The amount, when the card says it (regen and lifesteal vary). The
+    // Seringa shows its big heal, the one worth seeing.
     final healed = switch (effect) {
       HealEffect(:final amount) => amount,
       CleanseEffect(:final heal) => heal,
-      EmergencyHealEffect(:final normal) => normal,
+      EmergencyHealEffect(:final urgent) => urgent,
       _ => null,
     };
     final energy = GainText.energyOf(effect);
+    final buff = GainText.buffOf(effect);
     final bonus = switch (effect) {
-      DamageBoostEffect(:final amount) => amount,
-      AttackChargesEffect(:final amount) => amount,
-      _ => 0,
+      DamageBoostEffect(:final amount) => '+$amount',
+      AttackChargesEffect(:final count, :final amount) => '+$amount x$count',
+      _ => null,
     };
-    if (!heals && energy == null && bonus == 0) return;
     final seconds = age * _attackSeconds;
+    _panelWave(canvas, effect, seconds);
+    if (effect case BarrierEffect(:final charges)) {
+      _shield(canvas, seconds, charges);
+    }
+    _newCards(canvas, effect, seconds);
     // In the battle's pixels, where the texts are sized: the player's
     // 24px frame is 48 there, its feet's middle at (24, 48).
     _inBattlePixels(canvas, () {
-      // A gain rising from over the head, like a damage number.
-      void gain(String text, Color color) {
-        if (seconds >= DamageText.lifetime) return;
-        final t = seconds / DamageText.lifetime;
-        DamageText.paintText(
-          canvas,
-          text,
-          Vector2(24, -DamageText.defaultRise * t),
-          color,
-          t,
-          8,
-        );
-      }
+      final head = Vector2(24, 0);
+      void gain(String text, Color color, {double delay = 0}) =>
+          _rise(canvas, text, color, head, seconds - delay);
 
       if (heals) {
         HealBurst.paint(canvas, Vector2(24, 48), Vector2.all(48), seconds);
       }
       if (healed != null) gain(GainText.heal(healed), GainText.healColor);
       if (energy != null) gain(energy, GainText.energyColor);
-      if (bonus > 0) {
+      if (buff case (final text, final color)) gain(text, color);
+      switch (effect) {
+        case EmergencyHealEffect():
+          gain('SOS!', Pico.red, delay: _cueDelay);
+        case CleanseEffect():
+          gain(tr.fxCleansed, Pico.white, delay: _cueDelay * 2);
+        case NoEffect() || WhisperEffect():
+          // Bug: static over the player, and nothing else.
+          if (seconds < 0.4) {
+            ChipFxLayer.drawStatic(
+              canvas,
+              const Rect.fromLTWH(8, 4, 32, 44),
+              shape,
+            );
+          }
+          gain(tr.fxError, Pico.lightGray);
+        case WildcardEffect():
+          // It turns into whichever family the chain has: shown going
+          // through them.
+          final families = [
+            for (final family in ChipFamily.values)
+              if (family.chains) family,
+          ];
+          final family = families[(seconds / 0.15).floor() % families.length];
+          gain(tr.fxWildcard(family.label), familyColor(family));
+        case ChainSurgeEffect() || RepeatNextEffect():
+          ChipFxLayer.drawAura(
+            canvas,
+            const Offset(24, 48),
+            48,
+            effect is ChainSurgeEffect ? Pico.yellow : Pico.blue,
+            seconds,
+          );
+        case GuardEffect():
+          sprites.guardIcon.render(
+            canvas,
+            position: Vector2(20, 2),
+            size: Vector2.all(8),
+          );
+        case ParryEffect():
+          sprites.parryIcon.render(
+            canvas,
+            position: Vector2(20, 2),
+            size: Vector2.all(8),
+          );
+        case PushAllEffect():
+          _pushRing(canvas, seconds);
+          final foe = _battle(_cell(_foe));
+          _rise(
+            canvas,
+            '!',
+            Pico.orange,
+            foe - Vector2(0, 16),
+            seconds - _cueDelay,
+          );
+        default:
+      }
+      if (bonus != null) {
         DamageText.paintText(
           canvas,
-          '+$bonus',
+          bonus,
           Vector2(24, 12),
           Pico.yellow,
           0,
           12,
         );
       }
+    });
+  }
+
+  static final _ring = Paint()..style = PaintingStyle.stroke;
+
+  /// Intimidar: a ring of air pushed out of the player, in battle pixels.
+  static void _pushRing(Canvas canvas, double seconds) {
+    const time = 0.3;
+    if (seconds >= time) return;
+    final f = seconds / time;
+    _ring
+      ..color = Pico.orange.withValues(alpha: 1 - f)
+      ..strokeWidth = 4 * (1 - f) + 1;
+    canvas.drawCircle(const Offset(24, 24), 8 + 150 * f, _ring);
+  }
+
+  static final _pip = Paint()..color = Pico.blue;
+
+  /// Seconds the shield takes to swell to its size, and each of its
+  /// frames shows (as the battle's).
+  static const _shieldPop = 0.12;
+  static const _shieldFrameTime = 0.1;
+
+  /// Escudo de Energia, Gerador de Domo: the battle's energy shield over
+  /// the player, swelling in from the middle, with one pip over the head
+  /// per hit it still cancels when it takes more than one ([charges]).
+  void _shield(Canvas canvas, double seconds, int charges) {
+    final frames = sprites.energyShield;
+    final frame = frames[(seconds / _shieldFrameTime).floor() % frames.length];
+    // The middle of the player's 24px frame.
+    const middle = Offset(12, 12);
+    final grow = min(1.0, 0.4 + 0.6 * seconds / _shieldPop);
+    canvas
+      ..save()
+      ..translate(middle.dx, middle.dy)
+      ..scale(grow);
+    _drawCentered(canvas, frame, Offset.zero);
+    canvas.restore();
+    if (charges <= 1) return;
+    // As the battle's: 4 battle pixels a pip, 2 between them.
+    for (var i = 0; i < charges; i++) {
+      final x = middle.dx - (charges * 3 - 1) / 2 + i * 3;
+      canvas.drawRect(Rect.fromLTWH(x, -3, 2, 2), _pip);
+    }
+  }
+
+  static final _flash = Paint();
+
+  /// The panels the card changes flashing one after the other from the
+  /// player, with bits jumping off, like the battle's wave. The player's
+  /// side shows as columns 0 and 1, the enemies' from [_foe] on.
+  void _panelWave(Canvas canvas, ChipEffect effect, double seconds) {
+    final (columns, color) = switch (effect) {
+      PanelChangeEffect(:final state) => (const [0, 1], _panelColor(state)),
+      RepairPanelsEffect() => (const [0, 1], Pico.yellow),
+      EnemyRowPanelEffect(:final state) => (
+        const [2, 3, 4],
+        _panelColor(state),
+      ),
+      AreaStealEffect() => (const [2], Pico.blue),
+      _ => (const <int>[], Pico.white),
+    };
+    // The player's feet line, as [_summon]'s.
+    final floor = CardShowcase.box.height / 2 - 2;
+    for (final column in columns) {
+      final t = (seconds - column * 0.06) / 0.3;
+      if (t < 0 || t >= 1) continue;
+      final x = _cell(GridPos(column, 0)).dx;
+      _flash.color = color.withValues(alpha: 0.6 * (1 - t));
+      canvas.drawRect(Rect.fromLTWH(x - 7, floor - 2, 14, 5), _flash);
+      _flash.color = color.withValues(alpha: 1 - t);
+      for (var i = 0; i < 3; i++) {
+        canvas.drawRect(
+          Rect.fromLTWH(x - 5 + i * 4, floor - 2 - 10 * t - i * 2, 2, 2),
+          _flash,
+        );
+      }
+    }
+  }
+
+  static Color _panelColor(PanelState state) => switch (state) {
+    PanelState.grass => Pico.green,
+    PanelState.ice => Pico.white,
+    PanelState.lava => Pico.orange,
+    _ => Pico.lightGray,
+  };
+
+  static final _card = Paint()..filterQuality = FilterQuality.none;
+
+  /// Size of each card icon, in art pixels.
+  static const _cardSize = 8.0;
+
+  /// Recarga Tática, Kit de Munição, Reciclagem: card icons rising out of
+  /// the player; the one back from the discard pile (Reciclagem) tinted
+  /// green, like its frame in the hand.
+  void _newCards(Canvas canvas, ChipEffect effect, double seconds) {
+    final (count, recycled) = switch (effect) {
+      DrawEffect(:final count) => (count, false),
+      AddCardsEffect(:final count) => (count, false),
+      RecycleEffect() => (1, true),
+      _ => (0, false),
+    };
+    final icon = sprites.cardIcon;
+    for (var i = 0; i < count; i++) {
+      final t = (seconds - i * 0.08) / 0.5;
+      if (t < 0 || t >= 1) continue;
+      final at = Offset(12 + (i - (count - 1) / 2) * 9, 10 - 14 * t);
+      final alpha = t < 0.7 ? 1.0 : (1 - t) / 0.3;
+      _card
+        ..color = Pico.white.withValues(alpha: alpha)
+        ..colorFilter = recycled
+            ? ColorFilter.mode(
+                Pico.green.withValues(alpha: 0.6),
+                BlendMode.srcATop,
+              )
+            : null;
+      canvas.drawImageRect(
+        icon.image,
+        icon.src,
+        Rect.fromCenter(center: at, width: _cardSize, height: _cardSize),
+        _card,
+      );
+    }
+  }
+
+  /// What the card's hit tells over the imagined enemy in battle, once its
+  /// shot gets there: "EXECUÇÃO!", "Na mosca!", "Choque!", "Ancorado" and
+  /// the anchor icon.
+  void _onFoe(Canvas canvas, double age) {
+    final effect = art.def.effect;
+    final cue = switch (effect) {
+      ExecuteEffect() => (tr.fxExecute, Pico.red),
+      ProjectileEffect(farBonus: > 0) => (tr.fxFarShot, Pico.yellow),
+      WetShockEffect() || ConductorEffect() => (tr.fxShock, Pico.yellow),
+      AnchorEffect() => (tr.fxAnchored, Pico.blue),
+      _ => null,
+    };
+    if (cue == null || age < _arrival) return;
+    final (text, color) = cue;
+    final seconds = (age - _arrival) * _attackSeconds;
+    _inBattlePixels(canvas, () {
+      final head = _battle(_cell(_foe)) - Vector2(0, 16);
+      if (effect is AnchorEffect) {
+        sprites.anchorIcon.render(
+          canvas,
+          position: head - Vector2(4, 8),
+          size: Vector2.all(8),
+        );
+      }
+      _rise(canvas, text, color, head, seconds - _cueDelay);
     });
   }
 
@@ -461,8 +699,26 @@ class _ShowcasePainter extends CustomPainter {
     if (def.fx == ChipFx.beam) _beam(canvas, hand, age, effect);
 
     switch (effect) {
-      case MeleeEffect(:final pattern, :final slash, :final slashH):
+      case MeleeEffect(
+        :final pattern,
+        :final slash,
+        :final slashH,
+        :final lifesteal,
+      ):
         _melee(canvas, pattern, slash: slash, slashH: slashH, ticks: ticks);
+        // Lâmina Vampírica: a red streak from the victim back to the
+        // player, as the heal comes.
+        if (_meleeFoe(pattern) case final victim?
+            when lifesteal && ticks < Zap.lifetime) {
+          _zap(
+            canvas,
+            ZapStyle.tracer,
+            _cell(victim),
+            const Offset(12, 12),
+            shape,
+            Pico.red,
+          );
+        }
       case DashEffect(
         melee: MeleeEffect(:final pattern, :final slash, :final slashH),
       ):
@@ -491,7 +747,7 @@ class _ShowcasePainter extends CustomPainter {
           _blast(canvas, _cell(GridPos(_foe.x, row)), ticks, onFoe: true);
         }
       case SpawnObstacleEffect(:final kind):
-        _summon(canvas, kind);
+        _summon(canvas, kind, hand, age, shape);
       default:
         if (def.lobs) {
           _lob(canvas, hand, age, shape);
@@ -524,31 +780,108 @@ class _ShowcasePainter extends CustomPainter {
     ..filterQuality = FilterQuality.none
     ..color = Pico.white.withValues(alpha: 0.6);
 
-  /// What the card lays, standing on the panel ahead as the battle draws
-  /// it once there; nothing is drawn flying to it. A mine lies on the
-  /// floor, the size of a panel's mark.
-  void _summon(Canvas canvas, ObstacleKind kind) {
+  /// A mine blinking red, just laid.
+  static final _freshMine = Paint()
+    ..filterQuality = FilterQuality.none
+    ..colorFilter = const ColorFilter.mode(Pico.red, BlendMode.srcATop);
+
+  /// Switching on: all white.
+  static final _switchOn = Paint()
+    ..filterQuality = FilterQuality.none
+    ..colorFilter = const ColorFilter.mode(Pico.white, BlendMode.srcATop);
+
+  /// What the card lays on the panel ahead, coming in as in battle (see
+  /// [SummonEntrance]). A mine is tossed there, lies on the floor the size
+  /// of a panel's mark and blinks red twice.
+  void _summon(
+    Canvas canvas,
+    ObstacleKind kind,
+    Offset hand,
+    double age,
+    Random shape,
+  ) {
     final x = _cell(_foe).dx;
     if (kind == ObstacleKind.mine) {
-      final mine = sprites.chip(Chips.mine);
-      canvas.drawImageRect(
-        mine.image,
-        mine.src,
-        Rect.fromCenter(center: Offset(x, 16), width: 16, height: 16),
-        _mine,
-      );
+      _mineToss(canvas, hand, age);
       return;
     }
     final sprite = sprites.obstacle(kind, element: art.def.tint);
-    // Feet on the player's feet line, the box's bottom.
-    _draw(
-      canvas,
-      sprite,
-      Offset(
-        x - sprite.src.width / 2,
-        CardShowcase.box.height / 2 - sprite.src.height - 2,
-      ),
-      paint: kind == ObstacleKind.decoy ? _hologram : null,
+    final p = min(1.0, age * _attackSeconds * ticksPerSecond / summonTicks);
+    final entrance = SummonEntrance.of(kind, p);
+    // In the battle's pixels; feet on the player's feet line.
+    final width = sprite.src.width * 2;
+    final height = sprite.src.height * 2;
+    final topLeft = Offset(
+      x * 2 - width / 2,
+      (CardShowcase.box.height / 2 - 2) * 2 - height,
+    );
+    _inBattlePixels(canvas, () {
+      canvas
+        ..save()
+        ..translate(
+          topLeft.dx + entrance.dx * 2 + width / 2,
+          topLeft.dy + entrance.dy * 2 + height,
+        )
+        ..scale(entrance.scaleX, entrance.scaleY)
+        ..translate(-width / 2, -height)
+        ..clipRect(
+          Rect.fromLTRB(0, height * (1 - entrance.reveal), width, height),
+        );
+      canvas.drawImageRect(
+        sprite.image,
+        sprite.src,
+        Rect.fromLTWH(0, height * entrance.sink, width, height),
+        entrance.flash
+            ? _switchOn
+            : kind == ObstacleKind.decoy
+            ? _hologram
+            : _pixel,
+      );
+      canvas
+        ..restore()
+        ..save()
+        ..translate(topLeft.dx, topLeft.dy);
+      SummonEntrance.drawFx(
+        canvas,
+        kind,
+        p,
+        width,
+        height,
+        shape,
+        element: art.def.tint,
+      );
+      canvas.restore();
+    });
+  }
+
+  /// Mina, Campo Minado: the mine flies in an arc to the panel ahead, as
+  /// in battle, then lies there blinking red twice.
+  void _mineToss(Canvas canvas, Offset hand, double age) {
+    final landing = _cell(_foe);
+    if (age < _arrival) {
+      final f = age / _arrival;
+      final at =
+          Offset.lerp(hand, landing, f)! -
+          Offset(0, _lobHeight * 4 * f * (1 - f));
+      canvas
+        ..save()
+        ..translate(at.dx, at.dy)
+        ..rotate(f * pi * 2);
+      _drawCentered(
+        canvas,
+        sprites.lobbed(Lob.ball, chip: art.def),
+        Offset.zero,
+      );
+      canvas.restore();
+      return;
+    }
+    final since = _ticks(age - _arrival);
+    final mine = sprites.chip(Chips.mine);
+    canvas.drawImageRect(
+      mine.image,
+      mine.src,
+      Rect.fromCenter(center: Offset(landing.dx, 16), width: 16, height: 16),
+      since < summonTicks && (since ~/ 3).isOdd ? _freshMine : _mine,
     );
   }
 

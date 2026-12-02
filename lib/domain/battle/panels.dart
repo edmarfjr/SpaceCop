@@ -37,6 +37,9 @@ class Panel {
 
   bool get mine => mineDamage > 0;
 
+  /// Ticks the mine just laid here keeps blinking. Purely visual.
+  int mineFreshTicks = 0;
+
   /// Ticks left of a smoke cloud here. Whoever stands in it can't attack,
   /// but anyone may walk in.
   int smokeTicks = 0;

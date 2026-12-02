@@ -262,6 +262,24 @@ class _SettingsOverlayState extends State<SettingsOverlay> {
                 ),
               ),
             ),
+            // DEBUG: on, every card, relic and deck is open.
+            Row(
+              children: [
+                const _RowLabel('DEBUG'),
+                PetButton(
+                  label: l10n.settingsOn,
+                  selected: _settings.debug.value,
+                  onPressed: () => setState(() => _settings.setDebug(true)),
+                ),
+                const SizedBox(width: Space.sm),
+                PetButton(
+                  label: l10n.settingsOff,
+                  selected: !_settings.debug.value,
+                  onPressed: () => setState(() => _settings.setDebug(false)),
+                ),
+              ],
+            ),
+            const SizedBox(height: Space.sm),
             // "Tutorial": on, the next run starts with the combat tutorial.
             Row(
               children: [

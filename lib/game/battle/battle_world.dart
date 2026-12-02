@@ -8,6 +8,7 @@ import '../../domain/battle/battle_state.dart';
 import '../../domain/battle/combat_tutorial.dart';
 import '../../domain/chips/battle_chip.dart';
 import '../../domain/grid.dart';
+import '../../l10n/l10n.dart';
 import '../star_cop_game.dart';
 import '../tutorial_progress.dart';
 import '../../ui/feedback.dart';
@@ -47,6 +48,7 @@ class BattleWorld extends World
   static const double _endDelay = 1;
 
   late final GridComponent _grid;
+  late final ChipFxLayer _fx;
   final Map<Fighter, FighterComponent> _views = {};
   double _accumulator = 0;
   double _endTimer = 0;
@@ -145,7 +147,7 @@ class BattleWorld extends World
           row,
         ),
       ShieldLinkLayer(battle, (fighter) => _views[fighter]),
-      ChipFxLayer(battle, game.sprites, (fighter) => _views[fighter]),
+      _fx = ChipFxLayer(battle, game.sprites, (fighter) => _views[fighter]),
     ]);
     _syncViews();
   }
@@ -177,7 +179,12 @@ class BattleWorld extends World
   }
 
   /// [text] rising from over [target]'s head (a damage number, a gain).
-  void _floatOver(Fighter target, String text, Color color) {
+  void _floatOver(
+    Fighter target,
+    String text,
+    Color color, {
+    double delay = 0,
+  }) {
     final view = _views[target];
     final head = view == null
         ? _grid.cellCenter(target.pos)
@@ -187,9 +194,13 @@ class BattleWorld extends World
         text,
         position: head + Vector2(_random.nextDouble() * 8 - 4, 0),
         color: color,
+        delay: delay,
       ),
     );
   }
+
+  /// Seconds a cue waits, so it rises after the damage number it explains.
+  static const double _cueDelay = 0.12;
 
   /// Each fighter's HP after the last tick: a rise is a heal.
   final Map<Fighter, int> _lastHp = {};
@@ -227,6 +238,73 @@ class BattleWorld extends World
       final text = chip == null ? null : GainText.energyOf(chip.effect);
       if (text != null) {
         _floatOver(battle.player, text, GainText.energyColor);
+      }
+    }
+  }
+
+  /// What a card did that has no look of its own, as a word over whoever
+  /// it concerns: a buff's promise, a bonus that landed, a hit parried.
+  void _showCues() {
+    final player = battle.player;
+    for (final event in battle.events) {
+      final unit = event.unit ?? player;
+      switch (event.kind) {
+        case BattleEventKind.chipUsed:
+          final effect = event.chip?.effect;
+          if (effect == null) break;
+          if (GainText.buffOf(effect) case (final text, final color)) {
+            _floatOver(player, text, color);
+          }
+          // Intimidar: a "!" over everyone it pushed.
+          if (effect is PushAllEffect) {
+            for (final enemy in battle.enemies) {
+              if (enemy.isDead || enemy.hidden) continue;
+              _floatOver(enemy, '!', Pico.orange, delay: _cueDelay);
+            }
+          }
+        case BattleEventKind.executed:
+          _floatOver(unit, tr.fxExecute, Pico.red, delay: _cueDelay);
+        case BattleEventKind.farShot:
+          _floatOver(unit, tr.fxFarShot, Pico.yellow, delay: _cueDelay);
+        case BattleEventKind.shocked:
+          _floatOver(unit, tr.fxShock, Pico.yellow, delay: _cueDelay);
+        case BattleEventKind.anchored:
+          _floatOver(unit, tr.fxAnchored, Pico.blue, delay: _cueDelay);
+        case BattleEventKind.parried:
+          _floatOver(unit, tr.fxParried, Pico.white);
+        case BattleEventKind.guarded:
+          _floatOver(unit, '1/2', Pico.lightGray, delay: _cueDelay);
+        case BattleEventKind.cleansed:
+          _floatOver(unit, tr.fxCleansed, Pico.white);
+        case BattleEventKind.emergency:
+          _floatOver(unit, 'SOS!', Pico.red, delay: _cueDelay);
+        case BattleEventKind.whispered:
+          _floatOver(
+            unit,
+            event.chip?.name ?? '',
+            Pico.lavender,
+            delay: _cueDelay,
+          );
+        case BattleEventKind.fizzled:
+          _floatOver(player, tr.fxError, Pico.lightGray);
+        case BattleEventKind.energyCarried:
+          _floatOver(
+            player,
+            tr.fxCarried(event.amount),
+            GainText.energyColor,
+            delay: _cueDelay,
+          );
+        case BattleEventKind.wildcard:
+          if (event.family case final family?) {
+            _floatOver(
+              player,
+              tr.fxWildcard(family.label),
+              familyColor(family),
+            );
+          }
+        case BattleEventKind.repeated:
+          _floatOver(player, 'x2', Pico.white);
+        default:
       }
     }
   }
@@ -280,6 +358,8 @@ class BattleWorld extends World
       }
       _showHeals();
       _showEnergy();
+      _showCues();
+      _fx.afterTick();
       _sounds.afterTick(battle);
       if (battle.events.any((e) => e.kind == BattleEventKind.quake)) {
         _shake = _shakeTime;
