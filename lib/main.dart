@@ -1,4 +1,5 @@
 import 'package:flame/game.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -65,6 +66,11 @@ class _StarCopAppState extends State<StarCopApp> {
     localizationsDelegates: L10n.delegates,
     onGenerateTitle: (context) => context.l10n.appTitle,
     theme: ThemeData(brightness: Brightness.dark, fontFamily: pixelFont),
+    // Mouse drags scroll too, like touch: on desktop and web the rows that
+    // scroll sideways (Compêndio filters, relics) have no other way.
+    scrollBehavior: const MaterialScrollBehavior().copyWith(
+      dragDevices: PointerDeviceKind.values.toSet(),
+    ),
     home: Scaffold(
       backgroundColor: Pico.black,
       body: SafeArea(

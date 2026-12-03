@@ -1,5 +1,4 @@
 import 'dart:math';
-import 'dart:ui';
 
 import 'package:flame/components.dart' show Sprite;
 import 'package:flutter/material.dart';
@@ -245,11 +244,9 @@ class _MapOverlayState extends State<MapOverlay> {
                 ),
               },
               child: ScrollConfiguration(
-                // Mouse drags scroll too (desktop and web).
-                behavior: ScrollConfiguration.of(context).copyWith(
-                  dragDevices: PointerDeviceKind.values.toSet(),
-                  scrollbars: false,
-                ),
+                behavior: ScrollConfiguration.of(
+                  context,
+                ).copyWith(scrollbars: false),
                 child: SingleChildScrollView(
                   controller: _scroll,
                   child: SizedBox(
