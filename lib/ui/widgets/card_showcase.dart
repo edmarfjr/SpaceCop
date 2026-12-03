@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flame/components.dart' show Sprite, Vector2;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../domain/battle/battle_state.dart'
     show
@@ -99,21 +100,41 @@ class _CardShowcaseState extends State<CardShowcase>
 
 /// A card zoomed in: shown big beside its [CardShowcase], over a dimmed
 /// screen. A tap anywhere (or Esc) calls [onClose]. Shared by the Compêndio
-/// and the run's deck view, so each only keeps which card is open.
+/// and the run's deck view, so each only keeps which card is open. With
+/// [onPrevious] / [onNext], arrows on the sides (and the arrow keys) step
+/// to the card before or after it.
 class CardPreview extends StatelessWidget {
   const CardPreview({
     super.key,
     required this.def,
     required this.sprites,
     required this.onClose,
+    this.onPrevious,
+    this.onNext,
   });
 
   final ChipDef def;
   final GameSprites sprites;
   final VoidCallback onClose;
+  final VoidCallback? onPrevious;
+  final VoidCallback? onNext;
 
   /// The big card's width.
   static const cardWidth = 96.0;
+
+  KeyEventResult _onKey(FocusNode _, KeyEvent event) {
+    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+      return KeyEventResult.ignored;
+    }
+    final action = switch (event.logicalKey) {
+      LogicalKeyboardKey.arrowLeft => onPrevious,
+      LogicalKeyboardKey.arrowRight => onNext,
+      _ => null,
+    };
+    if (action == null) return KeyEventResult.ignored;
+    action();
+    return KeyEventResult.handled;
+  }
 
   @override
   Widget build(BuildContext context) => Actions(
@@ -127,30 +148,113 @@ class CardPreview extends StatelessWidget {
     },
     child: Focus(
       autofocus: true,
+      onKeyEvent: _onKey,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onClose,
         child: ColoredBox(
           color: AppColors.scrimStrong,
-          child: Center(
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ChipCardView(
-                  def: def,
-                  sprites: sprites,
-                  width: cardWidth,
-                  focusable: false,
+          child: Stack(
+            children: [
+              Center(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ChipCardView(
+                      def: def,
+                      sprites: sprites,
+                      width: cardWidth,
+                      focusable: false,
+                    ),
+                    const SizedBox(width: 8),
+                    CardShowcase(sprites: sprites, def: def),
+                  ],
                 ),
-                const SizedBox(width: 8),
-                CardShowcase(sprites: sprites, def: def),
-              ],
-            ),
+              ),
+              if (onPrevious case final previous?)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: _PreviewArrow(left: true, onTap: previous),
+                ),
+              if (onNext case final next?)
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: _PreviewArrow(left: false, onTap: next),
+                ),
+            ],
           ),
         ),
       ),
     ),
   );
+}
+
+/// A side arrow of [CardPreview]: the game's button ([PetButton]) with a
+/// pixel triangle pointing [left] or right. Its tap doesn't reach the
+/// preview's close; the keys stay with the preview.
+class _PreviewArrow extends StatelessWidget {
+  const _PreviewArrow({required this.left, required this.onTap});
+
+  final bool left;
+  final VoidCallback onTap;
+
+  /// Tall, to be easy to hit beside the big card.
+  static const size = Size(22, 44);
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: Space.sm),
+    child: PetButton.custom(
+      size: PetButtonSize.icon,
+      fixedSize: size,
+      focusable: false,
+      // The caller gives its own feedback.
+      feedback: false,
+      onPressed: onTap,
+      child: Builder(
+        builder: (context) => CustomPaint(
+          size: _ArrowPainter.artSize * _ArrowPainter.pixel,
+          painter: _ArrowPainter(
+            left: left,
+            color: IconTheme.of(context).color ?? AppColors.text,
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// A solid triangle in art pixels, in the button's text color.
+class _ArrowPainter extends CustomPainter {
+  _ArrowPainter({required this.left, required this.color});
+
+  final bool left;
+  final Color color;
+
+  /// The triangle, in art pixels, and the size of one on screen.
+  static const artSize = Size(5, 9);
+  static const pixel = 2.0;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..isAntiAlias = false;
+    final rows = artSize.height.toInt();
+    final middle = rows ~/ 2;
+    for (var y = 0; y < rows; y++) {
+      final width = artSize.width.toInt() - (y - middle).abs();
+      final x = left ? artSize.width - width : 0.0;
+      canvas.drawRect(
+        Rect.fromLTWH(x * pixel, y * pixel, width * pixel, pixel),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_ArrowPainter old) =>
+      old.left != left || old.color != color;
 }
 
 /// Draws the showcase in art pixels. What the card puts on screen follows
@@ -253,6 +357,7 @@ class _ShowcasePainter extends CustomPainter {
 
   /// When the card's hits land, as a share of the attack.
   double get _hitAt => switch (art.def) {
+    ChipDef(effect: StickyBombEffect()) => _c4Blast,
     ChipDef(lobs: true) => _arrival,
     final ChipDef def when def.firesShots => _arrival,
     _ => 0,
@@ -349,6 +454,7 @@ class _ShowcasePainter extends CustomPainter {
     };
     final seconds = age * _attackSeconds;
     _panelWave(canvas, effect, seconds);
+    if (effect is ChargePadEffect) _chargePad(canvas, seconds);
     if (effect case BarrierEffect(:final charges)) {
       _shield(canvas, seconds, charges);
     }
@@ -512,6 +618,37 @@ class _ShowcasePainter extends CustomPainter {
     }
   }
 
+  static final _pad = Paint()..isAntiAlias = false;
+
+  /// Placa de Recarga: its green ring under the player and the column of
+  /// energy shooting up from it, as in battle.
+  void _chargePad(Canvas canvas, double seconds) {
+    if (seconds < 0) return;
+    // In battle pixels; the ring's middle a bit over the feet line.
+    final base = Offset(
+      _cell(const GridPos(0, 0)).dx * 2,
+      (CardShowcase.box.height / 2 - 2) * 2 - 6,
+    );
+    _inBattlePixels(canvas, () {
+      final ring = Rect.fromCenter(center: base, width: 30, height: 18);
+      canvas
+        ..drawOval(
+          ring,
+          _pad
+            ..style = PaintingStyle.fill
+            ..color = Pico.green.withValues(alpha: 0.3),
+        )
+        ..drawOval(
+          ring,
+          _pad
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2
+            ..color = Pico.green,
+        );
+      ChipFxLayer.drawChargeColumn(canvas, base, seconds, charging: true);
+    });
+  }
+
   static Color _panelColor(PanelState state) => switch (state) {
     PanelState.grass => Pico.green,
     PanelState.ice => Pico.white,
@@ -522,7 +659,7 @@ class _ShowcasePainter extends CustomPainter {
   static final _card = Paint()..filterQuality = FilterQuality.none;
 
   /// Size of each card icon, in art pixels.
-  static const _cardSize = 8.0;
+  static const _cardSize = 12.0;
 
   /// Recarga Tática, Kit de Munição, Reciclagem: card icons rising out of
   /// the player; the one back from the discard pile (Reciclagem) tinted
@@ -748,6 +885,8 @@ class _ShowcasePainter extends CustomPainter {
         }
       case SpawnObstacleEffect(:final kind):
         _summon(canvas, kind, hand, age, shape);
+      case StickyBombEffect():
+        _c4(canvas, hand, age);
       default:
         if (def.lobs) {
           _lob(canvas, hand, age, shape);
@@ -1040,13 +1179,12 @@ class _ShowcasePainter extends CustomPainter {
       if (def.fx == ChipFx.smoke) _smokeTrail(canvas, hand, to, f);
       // The beam covers its own shots.
       if (def.fx != ChipFx.beam && def.fx != ChipFx.bolt) {
-        _drawCentered(
-          canvas,
-          def.fx == ChipFx.spear
-              ? sprites.spear
-              : sprites.shot[(age * 10).floor() % 2],
-          at,
-        );
+        _drawCentered(canvas, switch (def.fx) {
+          ChipFx.spear => sprites.spear,
+          // Míssil: its own rocket, as in battle.
+          ChipFx.smoke => sprites.missile,
+          _ => sprites.shot[(age * 10).floor() % 2],
+        }, at);
       }
       // Arco Voltaico: lightning from the hand to the shot.
       if (def.fx == ChipFx.bolt) {
@@ -1067,6 +1205,8 @@ class _ShowcasePainter extends CustomPainter {
     final ticks = _ticks(age - _arrival);
     final foe = _cell(_foe);
     final next = _cell(_nextFoe);
+    // Lança: it sticks in the ground where it hit, as in battle.
+    if (def.fx == ChipFx.spear) _plantedSpear(canvas, foe.dx, ticks);
     final pattern = switch (def.effect) {
       ProjectileEffect(:final pattern) => pattern,
       _ => const [GridPos(0, 0)],
@@ -1095,6 +1235,64 @@ class _ShowcasePainter extends CustomPainter {
         _blast(canvas, next, ticks, onFoe: true);
       default:
         break;
+    }
+  }
+
+  /// When the C4 sticks on the enemy and when it blows, as shares of the
+  /// attack.
+  static const _c4Stick = 0.2;
+  static const _c4Blast = 0.6;
+
+  /// Carga C4, as in battle: thrown from the hand, stuck on the enemy
+  /// with its light blinking faster and faster, then the blast in a cross.
+  void _c4(Canvas canvas, Offset hand, double age) {
+    final foe = _cell(_foe) + const Offset(0, -3);
+    if (age < _c4Blast) {
+      _inBattlePixels(
+        canvas,
+        () => ChipFxLayer.drawC4(
+          canvas,
+          sprites.c4,
+          hand * 2,
+          foe * 2,
+          age / _c4Stick,
+          _ticks(_c4Blast - age),
+        ),
+      );
+      return;
+    }
+    final ticks = _ticks(age - _c4Blast);
+    for (final cell in const GrenadeEffect().pattern) {
+      _blast(
+        canvas,
+        _cell(_foe + cell) + const Offset(0, -3),
+        ticks,
+        onFoe: cell == const GridPos(0, 0),
+      );
+    }
+  }
+
+  /// The Lança stuck in the panel at [x], [ticks] after it hit: it drops
+  /// into the ground with a puff of dust.
+  void _plantedSpear(Canvas canvas, double x, int ticks) {
+    final spear = sprites.obstacle(ObstacleKind.spear);
+    final floor = CardShowcase.box.height / 2 - 2;
+    // Falls its last 4 px in 2 ticks.
+    final drop = max(0, 2 - ticks) * 2.0;
+    _draw(
+      canvas,
+      spear,
+      Offset(x - spear.src.width / 2, floor - spear.src.height - drop),
+    );
+    if (ticks >= 2 && ticks < 8) {
+      final t = (ticks - 2) / 6;
+      _smoke.color = Pico.lightGray.withValues(alpha: 0.7 * (1 - t));
+      for (final side in const [-1, 1]) {
+        canvas.drawRect(
+          Rect.fromLTWH(x + side * (3 + 4 * t) - 1, floor - 2 - t, 2, 2),
+          _smoke,
+        );
+      }
     }
   }
 

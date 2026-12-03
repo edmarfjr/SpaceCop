@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import '../../l10n/l10n.dart';
 import '../element.dart';
 import '../grid.dart';
 import 'battle_state.dart';
@@ -39,6 +40,12 @@ abstract class EnemyBehavior {
     return (1 - enemy.timer / total).clamp(0, 1).toDouble();
   }
 
+  /// The attacks it hurts the player with and their base damage, for the
+  /// Compêndio; empty when it never does. [def] gives the shot damage of
+  /// the behaviors that fire [BattleState.enemyShot]. Built from the same
+  /// constants [tick] uses, so the numbers can't drift.
+  List<EnemyAttack> attacks(EnemyDef def) => const [];
+
   /// Called after the player takes column [x] with Roubo de Área.
   void onAreaStolen(EnemyFighter enemy, BattleState battle, int x) {}
 
@@ -50,6 +57,50 @@ abstract class EnemyBehavior {
       ..state = EnemyState.idle
       ..attackTimer = 0;
   }
+}
+
+/// The form of an enemy attack, which names it in the Compêndio.
+enum AttackKind {
+  shot,
+  lob,
+  melee,
+  charge,
+  grenade,
+  missile,
+  explosion,
+  beam,
+  area,
+  fire,
+  leap,
+  ambush,
+  snipe,
+  rune;
+
+  /// Name shown in game.
+  String get label => switch (this) {
+    AttackKind.shot => tr.attackKindShot,
+    AttackKind.lob => tr.attackKindLob,
+    AttackKind.melee => tr.attackKindMelee,
+    AttackKind.charge => tr.attackKindCharge,
+    AttackKind.grenade => tr.attackKindGrenade,
+    AttackKind.missile => tr.attackKindMissile,
+    AttackKind.explosion => tr.attackKindExplosion,
+    AttackKind.beam => tr.attackKindBeam,
+    AttackKind.area => tr.attackKindArea,
+    AttackKind.fire => tr.attackKindFire,
+    AttackKind.leap => tr.attackKindLeap,
+    AttackKind.ambush => tr.attackKindAmbush,
+    AttackKind.snipe => tr.attackKindSnipe,
+    AttackKind.rune => tr.attackKindRune,
+  };
+}
+
+/// One of an enemy's attacks and its base damage, before boosts.
+class EnemyAttack {
+  const EnemyAttack(this.kind, this.damage);
+
+  final AttackKind kind;
+  final int damage;
 }
 
 /// Cells in [enemy]'s row between it and the left edge.
@@ -108,6 +159,11 @@ class MobileCannonBehavior extends EnemyBehavior {
   const MobileCannonBehavior();
 
   @override
+  List<EnemyAttack> attacks(EnemyDef def) => [
+    EnemyAttack(AttackKind.shot, def.shotDamage),
+  ];
+
+  @override
   void onBattleStart(EnemyFighter enemy) =>
       enemy.moveTimer = enemy.def.moveTicks ~/ 2;
 
@@ -153,6 +209,11 @@ class MobileCannonBehavior extends EnemyBehavior {
 class RootBehavior extends EnemyBehavior {
   const RootBehavior();
 
+  @override
+  List<EnemyAttack> attacks(EnemyDef def) => const [
+    EnemyAttack(AttackKind.area, damage),
+  ];
+
   static const cycleTicks = 3 * ticksPerSecond;
   static const damage = 15;
 
@@ -179,6 +240,11 @@ class RootBehavior extends EnemyBehavior {
 /// which freezes into ice.
 class BubblerBehavior extends EnemyBehavior {
   const BubblerBehavior();
+
+  @override
+  List<EnemyAttack> attacks(EnemyDef def) => const [
+    EnemyAttack(AttackKind.lob, damage),
+  ];
 
   static const moveTicks = 45;
   static const cycleTicks = 3 * ticksPerSecond;
@@ -221,6 +287,11 @@ class BubblerBehavior extends EnemyBehavior {
 /// hits the first thing in the way. A rock soaks it.
 class CannonBehavior extends EnemyBehavior {
   const CannonBehavior();
+
+  @override
+  List<EnemyAttack> attacks(EnemyDef def) => const [
+    EnemyAttack(AttackKind.beam, damage),
+  ];
 
   static const aimTicks = ticksPerSecond;
   static const cooldownTicks = 2 * ticksPerSecond;
@@ -266,6 +337,11 @@ class CannonBehavior extends EnemyBehavior {
 /// charge leaves its front shield down for a while: the window to hit it.
 class BruteBehavior extends EnemyBehavior {
   const BruteBehavior();
+
+  @override
+  List<EnemyAttack> attacks(EnemyDef def) => const [
+    EnemyAttack(AttackKind.charge, damage),
+  ];
 
   static const chargeEvery = 4 * ticksPerSecond;
   static const warnTicks = 45;
@@ -319,6 +395,11 @@ class BruteBehavior extends EnemyBehavior {
 /// can be hit meanwhile ([EnemyFighter.buried] drives the animation).
 class DiggerBehavior extends EnemyBehavior {
   const DiggerBehavior();
+
+  @override
+  List<EnemyAttack> attacks(EnemyDef def) => const [
+    EnemyAttack(AttackKind.lob, pickaxeDamage),
+  ];
 
   static const underTicks = 2 * ticksPerSecond;
   static const upTicks = ticksPerSecond;
@@ -413,6 +494,11 @@ class DiggerBehavior extends EnemyBehavior {
 class PrismBehavior extends EnemyBehavior {
   const PrismBehavior();
 
+  @override
+  List<EnemyAttack> attacks(EnemyDef def) => [
+    EnemyAttack(AttackKind.shot, def.shotDamage),
+  ];
+
   static const moveTicks = 45;
   static const cycleTicks = 3 * ticksPerSecond;
 
@@ -468,6 +554,11 @@ class PrismBehavior extends EnemyBehavior {
 /// lava (burns them), and sweeps columns 1-2 of the player's row with fire.
 class LavaGuardBehavior extends EnemyBehavior {
   const LavaGuardBehavior();
+
+  @override
+  List<EnemyAttack> attacks(EnemyDef def) => const [
+    EnemyAttack(AttackKind.fire, damage),
+  ];
 
   static const lavaEvery = 3 * ticksPerSecond;
   static const flameEvery = 4 * ticksPerSecond;
@@ -525,6 +616,11 @@ class LavaGuardBehavior extends EnemyBehavior {
 /// faster.
 class ColossusBehavior extends EnemyBehavior {
   const ColossusBehavior();
+
+  @override
+  List<EnemyAttack> attacks(EnemyDef def) => const [
+    EnemyAttack(AttackKind.area, damage),
+  ];
 
   static const hammerEvery = 3 * ticksPerSecond;
   static const fistTicks = 2 * ticksPerSecond;
@@ -597,6 +693,12 @@ class FistBehavior extends EnemyBehavior {
 /// behind two Notes that strike 6 of the player's 9 panels in sequence.
 class MaestroBehavior extends EnemyBehavior {
   const MaestroBehavior();
+
+  @override
+  List<EnemyAttack> attacks(EnemyDef def) => const [
+    EnemyAttack(AttackKind.lob, attackDamage),
+    EnemyAttack(AttackKind.area, noteDamage),
+  ];
 
   static const switchEvery = 10 * ticksPerSecond;
   static const switchWarn = 2 * ticksPerSecond;
@@ -785,6 +887,11 @@ void _flee(EnemyFighter enemy, BattleState battle, int moveTicks) {
 class GruntGunBehavior extends EnemyBehavior {
   const GruntGunBehavior({this.wanderTicks = moveTicks, this.flee = false});
 
+  @override
+  List<EnemyAttack> attacks(EnemyDef def) => [
+    EnemyAttack(AttackKind.shot, def.shotDamage),
+  ];
+
   static const moveTicks = 40;
   static const cycleTicks = 3 * ticksPerSecond;
 
@@ -821,6 +928,11 @@ class GruntGunBehavior extends EnemyBehavior {
 /// Capanga Atirador Agachado: never moves; fires a burst of 3 shots.
 class GruntDuckBehavior extends EnemyBehavior {
   const GruntDuckBehavior();
+
+  @override
+  List<EnemyAttack> attacks(EnemyDef def) => [
+    EnemyAttack(AttackKind.shot, def.shotDamage),
+  ];
 
   static const cycleTicks = 4 * ticksPerSecond;
 
@@ -870,6 +982,11 @@ class GruntMeleeBehavior extends EnemyBehavior {
   /// Tried again this soon when there is no panel right of the player.
   static const retryTicks = ticksPerSecond ~/ 2;
   static const damage = 20;
+
+  @override
+  List<EnemyAttack> attacks(EnemyDef def) => const [
+    EnemyAttack(AttackKind.melee, damage),
+  ];
 
   /// Ticks per panel while walking to the player.
   static const walkStepTicks = 3;
@@ -986,6 +1103,11 @@ class GruntMeleeBehavior extends EnemyBehavior {
 class GruntGrenadeBehavior extends EnemyBehavior {
   const GruntGrenadeBehavior();
 
+  @override
+  List<EnemyAttack> attacks(EnemyDef def) => const [
+    EnemyAttack(AttackKind.grenade, damage),
+  ];
+
   static const moveTicks = 40;
   static const cycleTicks = 7 * ticksPerSecond ~/ 2;
   static const damage = 10;
@@ -1015,6 +1137,12 @@ class GruntGrenadeBehavior extends EnemyBehavior {
 /// catch fire (lava). Drawn by pose: 0 idle, [shootPose], [tossPose].
 class TwoHeadBehavior extends EnemyBehavior {
   const TwoHeadBehavior();
+
+  @override
+  List<EnemyAttack> attacks(EnemyDef def) => [
+    EnemyAttack(AttackKind.shot, def.shotDamage),
+    const EnemyAttack(AttackKind.grenade, grenadeDamage),
+  ];
 
   static const moveTicks = 40;
   static const cycleTicks = 3 * ticksPerSecond;
@@ -1073,6 +1201,11 @@ class TwoHeadBehavior extends EnemyBehavior {
 class GruntArtilleryBehavior extends EnemyBehavior {
   const GruntArtilleryBehavior();
 
+  @override
+  List<EnemyAttack> attacks(EnemyDef def) => const [
+    EnemyAttack(AttackKind.missile, damage),
+  ];
+
   static const cycleTicks = 4 * ticksPerSecond;
   static const warnTicks = 3 * ticksPerSecond ~/ 2;
   static const damage = 25;
@@ -1109,6 +1242,11 @@ class GruntArtilleryBehavior extends EnemyBehavior {
 /// animation ([EnemyFighter.buried]).
 class SentryBehavior extends EnemyBehavior {
   const SentryBehavior();
+
+  @override
+  List<EnemyAttack> attacks(EnemyDef def) => [
+    EnemyAttack(AttackKind.shot, def.shotDamage),
+  ];
 
   static const hiddenTicks = 2 * ticksPerSecond;
   static const riseTicks = DiggerBehavior.digTicks;
@@ -1218,6 +1356,15 @@ class TankBehavior extends EnemyBehavior {
 
   /// Whatever it runs over, the player included.
   final int chargeDamage;
+
+  @override
+  List<EnemyAttack> attacks(EnemyDef def) => [
+    if (!chargeOnly) ...[
+      EnemyAttack(AttackKind.shot, def.shotDamage),
+      const EnemyAttack(AttackKind.missile, missileDamage),
+    ],
+    EnemyAttack(AttackKind.charge, chargeDamage),
+  ];
 
   static const moveTicks = 45;
 
@@ -1416,6 +1563,11 @@ int _steps(GridPos a, GridPos b) => (a.x - b.x).abs() + (a.y - b.y).abs();
 class ShieldBearerBehavior extends EnemyBehavior {
   const ShieldBearerBehavior();
 
+  @override
+  List<EnemyAttack> attacks(EnemyDef def) => [
+    EnemyAttack(AttackKind.shot, def.shotDamage),
+  ];
+
   static const moveTicks = 40;
   static const cycleTicks = 4 * ticksPerSecond;
 
@@ -1514,6 +1666,11 @@ class HealerBehavior extends EnemyBehavior {
 class SentinelBehavior extends EnemyBehavior {
   const SentinelBehavior();
 
+  @override
+  List<EnemyAttack> attacks(EnemyDef def) => const [
+    EnemyAttack(AttackKind.beam, damage),
+  ];
+
   static const cycleTicks = 3 * ticksPerSecond;
   static const warnTicks = ticksPerSecond;
   static const damage = 15;
@@ -1548,6 +1705,11 @@ class SentinelBehavior extends EnemyBehavior {
 /// Copies die to any hit without hurting her.
 class PriestessBehavior extends EnemyBehavior {
   const PriestessBehavior();
+
+  @override
+  List<EnemyAttack> attacks(EnemyDef def) => const [
+    EnemyAttack(AttackKind.lob, damage),
+  ];
 
   static const cycleTicks = 4 * ticksPerSecond;
   static const illusions = 2;
@@ -1642,6 +1804,12 @@ class PortalBehavior extends EnemyBehavior {
 /// column 2, attacks faster, sends two crescents and his totems are tougher.
 class TribeKingBehavior extends EnemyBehavior {
   const TribeKingBehavior();
+
+  @override
+  List<EnemyAttack> attacks(EnemyDef def) => const [
+    EnemyAttack(AttackKind.area, crescentDamage),
+    EnemyAttack(AttackKind.beam, lightningDamage),
+  ];
 
   static const moveTicks = 60;
   static const attackEvery = 3 * ticksPerSecond;
@@ -1773,6 +1941,11 @@ class TribeKingBehavior extends EnemyBehavior {
 class ShadowFlyBehavior extends EnemyBehavior {
   const ShadowFlyBehavior();
 
+  @override
+  List<EnemyAttack> attacks(EnemyDef def) => const [
+    EnemyAttack(AttackKind.lob, damage),
+  ];
+
   static const cycleTicks = 3 * ticksPerSecond;
   static const damage = 10;
 
@@ -1821,6 +1994,11 @@ class ShadowJumperBehavior extends GruntMeleeBehavior {
 /// jumps back home.
 class LeaperBehavior extends EnemyBehavior {
   const LeaperBehavior();
+
+  @override
+  List<EnemyAttack> attacks(EnemyDef def) => const [
+    EnemyAttack(AttackKind.leap, damage),
+  ];
 
   static const moveTicks = 40;
   static const cycleTicks = 4 * ticksPerSecond;
@@ -1954,6 +2132,11 @@ class NestBehavior extends EnemyBehavior {
 class TickBehavior extends EnemyBehavior {
   const TickBehavior();
 
+  @override
+  List<EnemyAttack> attacks(EnemyDef def) => const [
+    EnemyAttack(AttackKind.explosion, damage),
+  ];
+
   static const stepTicks = ticksPerSecond;
   static const fuseTicks = ticksPerSecond;
   static const damage = 15;
@@ -2036,6 +2219,11 @@ class TickBehavior extends EnemyBehavior {
 class PredatorBehavior extends EnemyBehavior {
   const PredatorBehavior();
 
+  @override
+  List<EnemyAttack> attacks(EnemyDef def) => const [
+    EnemyAttack(AttackKind.melee, damage),
+  ];
+
   static const visibleTicks = 2 * ticksPerSecond;
   static const hiddenTicks = 2 * ticksPerSecond;
   static const recoverTicks = ticksPerSecond;
@@ -2100,6 +2288,11 @@ class PredatorBehavior extends EnemyBehavior {
 class StalkerBehavior extends EnemyBehavior {
   const StalkerBehavior();
 
+  @override
+  List<EnemyAttack> attacks(EnemyDef def) => const [
+    EnemyAttack(AttackKind.charge, damage),
+  ];
+
   static const chargeEvery = 4 * ticksPerSecond;
   static const warnTicks = 45;
   static const recoverTicks = ticksPerSecond;
@@ -2144,6 +2337,11 @@ class StalkerBehavior extends EnemyBehavior {
 /// home.
 class TrapBehavior extends EnemyBehavior {
   const TrapBehavior();
+
+  @override
+  List<EnemyAttack> attacks(EnemyDef def) => const [
+    EnemyAttack(AttackKind.ambush, damage),
+  ];
 
   static const moveTicks = 30;
   static const cycleTicks = 4 * ticksPerSecond;
@@ -2258,6 +2456,11 @@ class ShamanBehavior extends EnemyBehavior {
 class SphereBehavior extends EnemyBehavior {
   const SphereBehavior();
 
+  @override
+  List<EnemyAttack> attacks(EnemyDef def) => const [
+    EnemyAttack(AttackKind.lob, damage),
+  ];
+
   static const shots = 3;
   static const gapTicks = 20;
   static const damage = 10;
@@ -2294,6 +2497,12 @@ class SphereBehavior extends EnemyBehavior {
 /// faster, and every gaze comes with a second one.
 class VoidEyeBehavior extends EnemyBehavior {
   const VoidEyeBehavior();
+
+  @override
+  List<EnemyAttack> attacks(EnemyDef def) => const [
+    EnemyAttack(AttackKind.beam, gazeDamage),
+    EnemyAttack(AttackKind.lob, shardDamage),
+  ];
 
   static const moveTicks = 60;
   static const attackEvery = 3 * ticksPerSecond;
@@ -2413,6 +2622,11 @@ class VoidEyeBehavior extends EnemyBehavior {
 class HemisphereBehavior extends EnemyBehavior {
   const HemisphereBehavior();
 
+  @override
+  List<EnemyAttack> attacks(EnemyDef def) => [
+    EnemyAttack(AttackKind.shot, def.shotDamage),
+  ];
+
   static const cycleTicks = 3 * ticksPerSecond;
 
   @override
@@ -2446,6 +2660,13 @@ class HemisphereBehavior extends EnemyBehavior {
 /// and the Contrato marks a second panel.
 class ColonelBehavior extends EnemyBehavior {
   const ColonelBehavior();
+
+  @override
+  List<EnemyAttack> attacks(EnemyDef def) => const [
+    EnemyAttack(AttackKind.area, sweepDamage),
+    EnemyAttack(AttackKind.snipe, contractDamage),
+    EnemyAttack(AttackKind.fire, molotovDamage),
+  ];
 
   static const moveTicks = 50;
   static const attackEvery = 3 * ticksPerSecond;
@@ -2633,6 +2854,11 @@ class ColonelBehavior extends EnemyBehavior {
 class ArgosBehavior extends EnemyBehavior {
   const ArgosBehavior();
 
+  @override
+  List<EnemyAttack> attacks(EnemyDef def) => const [
+    EnemyAttack(AttackKind.beam, laserDamage),
+  ];
+
   static const attackEvery = 3 * ticksPerSecond;
   static const laserWarn = ticksPerSecond;
   static const laserDamage = 20;
@@ -2771,6 +2997,11 @@ class ArgosBehavior extends EnemyBehavior {
 /// them moves every [runeMoveTicks].
 class HighPriestBehavior extends EnemyBehavior {
   const HighPriestBehavior();
+
+  @override
+  List<EnemyAttack> attacks(EnemyDef def) => const [
+    EnemyAttack(AttackKind.rune, runeDamage),
+  ];
 
   static const blinkTicks = 4 * ticksPerSecond;
   static const attackEvery = 105;
@@ -2946,6 +3177,12 @@ class HighPriestBehavior extends EnemyBehavior {
 /// Below [furyAt] of its HP it moves faster and dives twice.
 class SerpentBehavior extends EnemyBehavior {
   const SerpentBehavior();
+
+  @override
+  List<EnemyAttack> attacks(EnemyDef def) => const [
+    EnemyAttack(AttackKind.ambush, diveDamage),
+    EnemyAttack(AttackKind.beam, beamDamage),
+  ];
 
   static const segments = 4;
   static const moveTicks = 30;

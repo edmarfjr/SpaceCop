@@ -3357,6 +3357,8 @@ class BattleState {
     for (var x = coil.pos.x + 1; x < gridColumns; x++) {
       final cell = GridPos(x, coil.pos.y);
       if (_targetAt(cell, Team.enemy) == null) continue;
+      // A bolt from the coil's top to its target.
+      zaps.add(Zap(cell, from: coil.pos));
       strike(
         cell,
         teslaZapDamage,

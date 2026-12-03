@@ -257,10 +257,24 @@ class _CompendiumOverlayState extends State<CompendiumOverlay> {
               def: def,
               sprites: game.sprites,
               onClose: withTap(() => setState(() => _zoomed = null))!,
+              onPrevious: withTap(() => _step(cards, def, -1)),
+              onNext: withTap(() => _step(cards, def, 1)),
             ),
           ),
       ],
     );
+  }
+
+  /// Zooms the card [by] places from [from] in [cards] (as listed), past
+  /// the locked ones, wrapping around the ends.
+  void _step(List<ChipDef> cards, ChipDef from, int by) {
+    final open = [
+      for (final def in cards)
+        if (_lockingRank(Career.rankOfCard(def.id)) == null) def,
+    ];
+    final at = open.indexOf(from);
+    if (open.isEmpty || at < 0) return;
+    setState(() => _zoomed = open[(at + by) % open.length]);
   }
 
   /// [rank] if the career hasn't reached it yet: what still locks an item.
@@ -603,8 +617,8 @@ class _CompendiumOverlayState extends State<CompendiumOverlay> {
         stat('HP', '${def.hp}', color: AppColors.success),
         stat(l10n.compendiumStatKind, def.kind.label),
         stat(l10n.compendiumStatElement, def.element.label),
-        if (def.shotDamage > 0)
-          stat(l10n.compendiumStatShot, l10n.compendiumDamage(def.shotDamage)),
+        for (final attack in def.attacks)
+          stat(attack.kind.label, l10n.compendiumDamage(attack.damage)),
         const SizedBox(height: Space.xs),
         Text(
           _kindText(l10n, def.kind),

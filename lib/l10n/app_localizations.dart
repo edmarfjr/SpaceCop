@@ -6172,11 +6172,89 @@ abstract class AppLocalizations {
   /// **'Elemento'**
   String get compendiumStatElement;
 
-  /// Dano do tiro do inimigo.
+  /// Nome de um tipo de ataque inimigo, no Compêndio, seguido do dano.
   ///
   /// In pt, this message translates to:
   /// **'Tiro'**
-  String get compendiumStatShot;
+  String get attackKindShot;
+
+  /// No description provided for @attackKindLob.
+  ///
+  /// In pt, this message translates to:
+  /// **'Arremesso'**
+  String get attackKindLob;
+
+  /// No description provided for @attackKindMelee.
+  ///
+  /// In pt, this message translates to:
+  /// **'Golpe'**
+  String get attackKindMelee;
+
+  /// No description provided for @attackKindCharge.
+  ///
+  /// In pt, this message translates to:
+  /// **'Investida'**
+  String get attackKindCharge;
+
+  /// No description provided for @attackKindGrenade.
+  ///
+  /// In pt, this message translates to:
+  /// **'Granada'**
+  String get attackKindGrenade;
+
+  /// No description provided for @attackKindMissile.
+  ///
+  /// In pt, this message translates to:
+  /// **'Míssil'**
+  String get attackKindMissile;
+
+  /// No description provided for @attackKindExplosion.
+  ///
+  /// In pt, this message translates to:
+  /// **'Explosão'**
+  String get attackKindExplosion;
+
+  /// No description provided for @attackKindBeam.
+  ///
+  /// In pt, this message translates to:
+  /// **'Raio'**
+  String get attackKindBeam;
+
+  /// No description provided for @attackKindArea.
+  ///
+  /// In pt, this message translates to:
+  /// **'Área'**
+  String get attackKindArea;
+
+  /// No description provided for @attackKindFire.
+  ///
+  /// In pt, this message translates to:
+  /// **'Chamas'**
+  String get attackKindFire;
+
+  /// No description provided for @attackKindLeap.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salto'**
+  String get attackKindLeap;
+
+  /// No description provided for @attackKindAmbush.
+  ///
+  /// In pt, this message translates to:
+  /// **'Emboscada'**
+  String get attackKindAmbush;
+
+  /// No description provided for @attackKindSnipe.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tiro certeiro'**
+  String get attackKindSnipe;
+
+  /// No description provided for @attackKindRune.
+  ///
+  /// In pt, this message translates to:
+  /// **'Runa (cada)'**
+  String get attackKindRune;
 
   /// No description provided for @compendiumDamage.
   ///

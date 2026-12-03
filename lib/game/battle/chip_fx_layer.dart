@@ -131,6 +131,17 @@ class ChipFxLayer extends Component with ParentIsA<GridComponent> {
   /// Rings of air pushed out of the player (Intimidar), by start time.
   final _shocks = <double>[];
 
+  /// Card icons rising out of the player (Recarga Tática, Kit de Munição,
+  /// Reciclagem): when they started, how many, and whether green (back
+  /// from the discard pile).
+  final _cardPops = <(double, int, bool)>[];
+
+  /// Seconds a card icon rises, and between one icon and the next.
+  static const _cardPopTime = 0.5;
+  static const _cardPopStagger = 0.08;
+
+  static final _cardPaint = Paint()..filterQuality = FilterQuality.none;
+
   /// Until when static covers the player (Bug, Sussurro used).
   double _fizzleUntil = -1;
 
@@ -143,16 +154,41 @@ class ChipFxLayer extends Component with ParentIsA<GridComponent> {
   /// Seconds a ring pushed out by Intimidar grows.
   static const _shockTime = 0.3;
 
+  /// The Placa de Recarga's panel, and since when it stands there.
+  GridPos? _padAt;
+  double _padSince = 0;
+
+  /// Zaps already seen, so each one sparks once.
+  final _seenZaps = <Zap>{};
+
+  static final _column = Paint()..isAntiAlias = false;
+
   /// Reads what the last battle tick did. Called by the battle once per
   /// tick, so nothing is seen twice or missed.
   void afterTick() {
     final player = battle.player;
+    // Panels a card turned into something else or took this tick.
+    final changed = {
+      for (final MapEntry(key: pos, value: was) in _panelsBefore.entries)
+        if (was != _panelLook(pos)) pos,
+    };
     for (final event in battle.events) {
       switch (event.kind) {
         case BattleEventKind.chipUsed:
           final effect = event.chip?.effect;
           if (effect is PushAllEffect) _shocks.add(_time);
-          if (_waveOf(effect) case final wave?) _waves.add(wave);
+          if (_waveOf(effect, changed) case final wave?) _waves.add(wave);
+          if (effect is DrawEffect ||
+              effect is AddCardsEffect ||
+              effect is RecycleEffect) {
+            // As many as actually joined the hand this tick.
+            final joined = battle.freshCards.values
+                .where((ticks) => ticks >= freshCardTicks - 1)
+                .length;
+            if (joined > 0) {
+              _cardPops.add((_time, joined, effect is RecycleEffect));
+            }
+          }
         case BattleEventKind.fizzled:
           _fizzleUntil = _time + 0.4;
         case BattleEventKind.parried:
@@ -168,11 +204,58 @@ class ChipFxLayer extends Component with ParentIsA<GridComponent> {
         default:
       }
     }
+    // Bobina Tesla: sparks off its sphere and off what it zaps.
+    for (final zap in battle.zaps) {
+      if (!_seenZaps.add(zap)) continue;
+      final from = zap.from;
+      if (from == null) continue;
+      if (battle.unitAt(from) case final Obstacle coil
+          when coil.kind == ObstacleKind.tesla) {
+        if (viewOf(coil) case final view?) {
+          final top = _coilTop(view);
+          final hit = _body(zap.to);
+          for (var i = 0; i < 4; i++) {
+            _particles
+              ..add(
+                _Particle.spark(top, _random, color: Pico.yellow, spread: true),
+              )
+              ..add(
+                _Particle.spark(
+                  hit,
+                  _random,
+                  color: i.isEven ? Pico.yellow : Pico.white,
+                  spread: true,
+                ),
+              );
+          }
+        }
+      }
+    }
+    _seenZaps.retainAll(battle.zaps);
+    _panelsBefore = {
+      for (var x = 0; x < gridColumns; x++)
+        for (var y = 0; y < gridRows; y++)
+          GridPos(x, y): _panelLook(GridPos(x, y)),
+    };
   }
 
-  /// The panels [effect] just changed and the color they flash, if it
-  /// changes any.
-  _Wave? _waveOf(ChipEffect? effect) {
+  /// Who owns each panel and what it is, after the last tick: what a card
+  /// changes shows against it.
+  var _panelsBefore = <GridPos, (Team, PanelState)>{};
+
+  (Team, PanelState) _panelLook(GridPos pos) =>
+      (battle.ownerAt(pos), battle.panelAt(pos).state);
+
+  /// The panels [effect] just changed ([changed], when it changed any of
+  /// their owner or look; else the ones it would change, already as it
+  /// leaves them) and the color they flash.
+  _Wave? _waveOf(ChipEffect? effect, Set<GridPos> changed) {
+    if (effect is! PanelChangeEffect &&
+        effect is! EnemyRowPanelEffect &&
+        effect is! RepairPanelsEffect &&
+        effect is! AreaStealEffect) {
+      return null;
+    }
     final player = battle.player.pos;
     Iterable<GridPos> where(bool Function(GridPos pos) test) sync* {
       for (var x = 0; x < gridColumns; x++) {
@@ -197,14 +280,14 @@ class ChipFxLayer extends Component with ParentIsA<GridComponent> {
         where((p) => mine(p) && battle.panelAt(p).walkable),
         Pico.yellow,
       ),
-      // The stolen column: the player's panels past the middle.
+      // The stolen panels: the player's off their own side.
       AreaStealEffect() => (
-        where((p) => mine(p) && p.x >= gridColumns ~/ 2),
+        where((p) => mine(p) && p.homeSide != Team.player),
         Pico.blue,
       ),
       _ => (const <GridPos>[], Pico.white),
     };
-    final list = cells.toList();
+    final list = changed.isNotEmpty ? changed.toList() : cells.toList();
     if (list.isEmpty) return null;
     return _Wave(list, color, _time, player.x);
   }
@@ -232,6 +315,22 @@ class ChipFxLayer extends Component with ParentIsA<GridComponent> {
   @override
   void update(double dt) {
     _time += dt;
+    if (battle.chargePad != _padAt) {
+      _padAt = battle.chargePad;
+      _padSince = _time;
+      // A burst of energy as the column shoots up.
+      if (_padAt case final pad?) {
+        for (var i = 0; i < 10; i++) {
+          _particles.add(
+            _Particle.rise(
+              _padBase(pad) + Vector2(_random.nextDouble() * 24 - 12, 0),
+              _random,
+              color: i.isEven ? Pico.lime : Pico.white,
+            ),
+          );
+        }
+      }
+    }
     for (final enemy in battle.enemies) {
       if (enemy.has(Status.marked) && !enemy.hidden) {
         _markedSince.putIfAbsent(enemy, () => _time);
@@ -263,6 +362,9 @@ class ChipFxLayer extends Component with ParentIsA<GridComponent> {
     }
     _waves.removeWhere((w) => _time > w.end);
     _shocks.removeWhere((start) => _time - start > _shockTime);
+    _cardPops.removeWhere(
+      (pop) => _time - pop.$1 > _cardPopTime + _cardPopStagger * (pop.$2 - 1),
+    );
     _emit += dt;
     if (_emit >= _emitEvery) {
       _emit = 0;
@@ -283,7 +385,19 @@ class ChipFxLayer extends Component with ParentIsA<GridComponent> {
     for (final wave in _waves) {
       _drawWave(canvas, wave);
     }
+    if (_padAt case final pad?) {
+      final base = _padBase(pad);
+      drawChargeColumn(
+        canvas,
+        Offset(base.x, base.y),
+        _time - _padSince,
+        charging: battle.player.pos == pad,
+      );
+    }
     _drawAura(canvas);
+    for (final pop in _cardPops) {
+      _drawCardPop(canvas, pop);
+    }
     for (final start in _shocks) {
       final t = (_time - start) / _shockTime;
       final at = _body(battle.player.pos);
@@ -333,7 +447,7 @@ class ChipFxLayer extends Component with ParentIsA<GridComponent> {
     }
     for (final zap in battle.zaps) {
       final from = switch (zap.from) {
-        final GridPos pos => _body(pos),
+        final GridPos pos => _zapFrom(pos),
         null => hand,
       };
       var to = _body(zap.to);
@@ -382,9 +496,45 @@ class ChipFxLayer extends Component with ParentIsA<GridComponent> {
       }
     }
     for (final bomb in battle.stickies) {
-      _drawBomb(canvas, bomb);
+      _drawBomb(canvas, bomb, hand);
     }
     _drawCharges(canvas);
+  }
+
+  /// The card icons of [pop] rising out of the player one after the other
+  /// and fading at the top, like the card showcase's; tinted green when
+  /// back from the discard pile.
+  void _drawCardPop(Canvas canvas, (double, int, bool) pop) {
+    final (start, count, recycled) = pop;
+    final icon = sprites.cardIcon;
+    final body = _body(battle.player.pos);
+    // 12 art pixels a side, as in the showcase.
+    const size = 24.0;
+    _cardPaint.colorFilter = recycled
+        ? ColorFilter.mode(Pico.green.withValues(alpha: 0.6), BlendMode.srcATop)
+        : null;
+    for (var i = 0; i < count; i++) {
+      final t = (_time - start - i * _cardPopStagger) / _cardPopTime;
+      if (t < 0 || t >= 1) continue;
+      final x = body.x + (i - (count - 1) / 2) * 18;
+      final y = body.y - 12 - 28 * t;
+      _cardPaint.color = Pico.white.withValues(
+        alpha: t < 0.7 ? 1.0 : (1 - t) / 0.3,
+      );
+      canvas.drawImageRect(
+        icon.image,
+        icon.src,
+        Rect.fromCenter(
+          center: Offset(
+            (x / 2).roundToDouble() * 2,
+            (y / 2).roundToDouble() * 2,
+          ),
+          width: size,
+          height: size,
+        ),
+        _cardPaint,
+      );
+    }
   }
 
   /// Each panel of [wave] flashes its color as the wave reaches it.
@@ -452,15 +602,29 @@ class ChipFxLayer extends Component with ParentIsA<GridComponent> {
   void _emitParticles() {
     for (final shot in battle.projectiles) {
       if (shot.team != Team.player) continue;
-      final at = parent.cellCenter(shot.pos);
+      final at = _shotAt(shot);
       if (shot.fx == ChipFx.smoke) {
-        _particles.add(_Particle.smoke(at, _random));
+        _particles.add(_Particle.smoke(at - Vector2(10, 0), _random));
+      } else if (shot.element == Element.fire && shot.shooter is Obstacle) {
+        // Torre Incendiária: flames licking off its fireball.
+        for (var i = 0; i < 2; i++) {
+          _particles.add(_Particle.flame(at - Vector2(6, 0), _random));
+        }
       } else if (shot.element == Element.fire) {
         _particles.add(_Particle.spark(at, _random));
       } else if (shot.family == ChipFamily.projectile &&
           battle.projectileBonus > 0) {
         _particles.add(_Particle.spark(at, _random, color: Pico.yellow));
       }
+    }
+    if (_padAt case final pad? when _random.nextInt(3) == 0) {
+      _particles.add(
+        _Particle.rise(
+          _padBase(pad) + Vector2(_random.nextDouble() * 20 - 10, 0),
+          _random,
+          color: _random.nextBool() ? Pico.lime : Pico.green,
+        ),
+      );
     }
     if (battle.attackBonus > 0 && _random.nextInt(4) == 0) {
       if (_hand() case final hand?) {
@@ -640,14 +804,82 @@ class ChipFxLayer extends Component with ParentIsA<GridComponent> {
     }
   }
 
-  /// A red light on the C4's victim, blinking faster as it runs out.
-  void _drawBomb(Canvas canvas, StickyBomb bomb) {
+  /// When each C4 was stuck on, for its flight from the hand.
+  final _bombSince = Expando<double>();
+
+  /// Seconds the C4 flies from the hand to its victim.
+  static const bombFlight = 0.15;
+
+  /// The C4: thrown from [hand], then stuck on its victim with a red light
+  /// over it, blinking faster as it runs out.
+  void _drawBomb(Canvas canvas, StickyBomb bomb, Vector2 hand) {
     final view = viewOf(bomb.victim);
-    final at = view == null
+    final body = view == null
         ? parent.cellCenter(bomb.victim.pos)
         : view.position - Vector2(0, view.size.y / 2);
-    final period = (bomb.ticksLeft ~/ 6).clamp(2, 10);
-    if ((bomb.ticksLeft ~/ period).isOdd) return;
+    final flown = (_time - (_bombSince[bomb] ??= _time)) / bombFlight;
+    drawC4(
+      canvas,
+      sprites.c4,
+      Offset(hand.x, hand.y),
+      Offset(body.x, body.y),
+      flown,
+      bomb.ticksLeft,
+    );
+  }
+
+  static final _c4Paint = Paint()..filterQuality = FilterQuality.none;
+
+  /// The C4 [flown] of its way from [from] to [to] (1 and over: stuck
+  /// there, squashing flat as it lands), in battle px; once stuck, its red
+  /// light blinks by [ticksLeft] of its fuse.
+  static void drawC4(
+    Canvas canvas,
+    Sprite c4,
+    Offset from,
+    Offset to,
+    double flown,
+    int ticksLeft,
+  ) {
+    final size = c4.srcSize * 2;
+    if (flown < 1) {
+      // A low arc, spinning.
+      final at =
+          Offset.lerp(from, to, flown)! -
+          Offset(0, 12 * 4 * flown * (1 - flown));
+      canvas
+        ..save()
+        ..translate(at.dx, at.dy)
+        ..rotate(flown * pi);
+      c4.render(
+        canvas,
+        size: size,
+        anchor: Anchor.center,
+        overridePaint: _c4Paint,
+      );
+      canvas.restore();
+      return;
+    }
+    // Stuck: wider and flatter for a moment.
+    final squash = max(0.0, 1 - (flown - 1) * 3) * 0.25;
+    canvas
+      ..save()
+      ..translate(to.dx, to.dy)
+      ..scale(1 + squash, 1 - squash);
+    c4.render(
+      canvas,
+      size: size,
+      anchor: Anchor.center,
+      overridePaint: _c4Paint,
+    );
+    canvas.restore();
+    drawBombLight(canvas, Vector2(to.dx, to.dy), ticksLeft);
+  }
+
+  /// The C4's red light at [at], blinking faster as [ticksLeft] runs out.
+  static void drawBombLight(Canvas canvas, Vector2 at, int ticksLeft) {
+    final period = (ticksLeft ~/ 6).clamp(2, 10);
+    if ((ticksLeft ~/ period).isOdd) return;
     canvas
       ..drawRect(
         Rect.fromCenter(center: Offset(at.x, at.y), width: 6, height: 6),
@@ -757,6 +989,111 @@ class ChipFxLayer extends Component with ParentIsA<GridComponent> {
     if (view != null) return view.position - Vector2(0, view.size.y / 2);
     return parent.cellFeet(pos) - Vector2(0, 20);
   }
+
+  /// The middle of the Placa de Recarga's ring on [pos] (see
+  /// [GridComponent]), where its column rises from.
+  Vector2 _padBase(GridPos pos) => parent.cellCenter(pos) - Vector2(0, 6);
+
+  /// Height of the Placa de Recarga's column, in battle px.
+  static const double _columnHeight = 84;
+
+  /// The Placa de Recarga's column of green energy, risen [age] seconds
+  /// ago from [base] (the middle of its ring), in battle px: it shoots up,
+  /// then hums with bands climbing it, brighter while [charging] (the
+  /// player stands in it).
+  static void drawChargeColumn(
+    Canvas canvas,
+    Offset base,
+    double age, {
+    bool charging = false,
+  }) {
+    final grow = (age / 0.2).clamp(0.0, 1.0);
+    final height = (_columnHeight * grow / 4).roundToDouble() * 4;
+    if (height <= 0) return;
+    final pulse = (sin(age * 8) + 1) / 2;
+    final width = 22 + (pulse * 2).roundToDouble() * 2;
+    final glow = charging ? 0.15 : 0.0;
+    // In 4 px slices, fading out toward the top.
+    for (var y = 0.0; y < height; y += 4) {
+      final fade = 1 - y / height;
+      final top = base.dy - y - 4;
+      _column.color = Pico.green.withValues(
+        alpha: (0.2 + 0.1 * pulse + glow) * fade,
+      );
+      canvas.drawRect(
+        Rect.fromLTWH(base.dx - width / 2, top, width, 4),
+        _column,
+      );
+      _column.color = Pico.lime.withValues(alpha: (0.35 + glow) * fade);
+      canvas.drawRect(Rect.fromLTWH(base.dx - 4, top, 8, 4), _column);
+      _column.color = Pico.green.withValues(alpha: 0.8 * fade);
+      canvas
+        ..drawRect(Rect.fromLTWH(base.dx - width / 2, top, 2, 4), _column)
+        ..drawRect(Rect.fromLTWH(base.dx + width / 2 - 2, top, 2, 4), _column);
+    }
+    // Bands of energy climbing it.
+    for (var i = 0; i < 3; i++) {
+      final up = (age * 60 + i * height / 3) % height;
+      _column.color = Pico.lime.withValues(alpha: 0.7 * (1 - up / height));
+      canvas.drawRect(
+        Rect.fromLTWH(
+          base.dx - width / 2,
+          ((base.dy - up) / 2).roundToDouble() * 2 - 2,
+          width,
+          2,
+        ),
+        _column,
+      );
+    }
+    // A white flash as it shoots up.
+    if (age < 0.2) {
+      _column.color = Pico.white.withValues(alpha: 0.6 * (1 - age / 0.2));
+      canvas.drawRect(
+        Rect.fromLTWH(base.dx - width / 2, base.dy - height, width, height),
+        _column,
+      );
+    }
+  }
+
+  /// Where a zap from [pos] starts: the sphere atop a Bobina Tesla, else
+  /// the body there.
+  Vector2 _zapFrom(GridPos pos) {
+    if (battle.unitAt(pos) case final Obstacle coil
+        when coil.kind == ObstacleKind.tesla) {
+      if (viewOf(coil) case final view?) return _coilTop(view);
+    }
+    return _body(pos);
+  }
+
+  /// The sphere atop a Bobina Tesla's art (row 3 of 16), at its right side.
+  static Vector2 _coilTop(FighterComponent view) =>
+      view.position + Vector2(6, -view.size.y * 0.78);
+
+  /// Where the particles behind [shot] come from: level with the gun that
+  /// fired it, like the shot itself (see [ProjectileLayer]).
+  Vector2 _shotAt(Projectile shot) {
+    final center = parent.cellCenter(shot.pos);
+    return Vector2(center.x, center.y - (_lifts[shot] ??= _liftOf(shot)));
+  }
+
+  final _lifts = Expando<double>();
+
+  double _liftOf(Projectile shot) {
+    final center = parent.cellCenter(GridPos(0, shot.pos.y)).y;
+    switch (shot.shooter) {
+      case final Obstacle turret:
+        // The barrel is a quarter down the art, like its muzzle flash.
+        if (viewOf(turret) case final view?) {
+          return center - (view.position.y - view.size.y * 0.75);
+        }
+      case null || PlayerFighter():
+        if (_hand() case final hand? when battle.player.pos.y == shot.pos.y) {
+          return parent.cellCenter(battle.player.pos).y - hand.y;
+        }
+      default:
+    }
+    return 0;
+  }
 }
 
 /// Panels changed by a card ([cells]), flashing [color] one column after
@@ -803,7 +1140,8 @@ class _Particle {
              )
            : Vector2(-10, -12),
        life = 0.45,
-       grows = true;
+       grows = true,
+       base = 4;
 
   _Particle.spark(
     Vector2 at,
@@ -822,7 +1160,36 @@ class _Particle {
              ),
        life = 0.25,
        color = color ?? (random.nextBool() ? Pico.orange : Pico.yellow),
-       grows = false;
+       grows = false,
+       base = 4;
+
+  /// A tongue of fire trailing a fireball and licking up (Torre
+  /// Incendiária).
+  _Particle.flame(Vector2 at, Random random)
+    : position =
+          at +
+          Vector2(random.nextDouble() * 6 - 3, random.nextDouble() * 6 - 3),
+      velocity = Vector2(
+        -20 - random.nextDouble() * 30,
+        -10 - random.nextDouble() * 30,
+      ),
+      life = 0.3,
+      color = const [
+        Pico.yellow,
+        Pico.orange,
+        Pico.orange,
+        Pico.red,
+      ][random.nextInt(4)],
+      grows = false,
+      base = 6;
+
+  /// A mote of energy rising straight up (Placa de Recarga).
+  _Particle.rise(Vector2 at, Random random, {required this.color})
+    : position = at,
+      velocity = Vector2(0, -50 - random.nextDouble() * 40),
+      life = 0.5,
+      grows = false,
+      base = 4;
 
   final Vector2 position;
   final Vector2 velocity;
@@ -831,6 +1198,9 @@ class _Particle {
 
   /// Smoke swells as it fades; sparks shrink.
   final bool grows;
+
+  /// Size at birth, in battle px.
+  final double base;
   double age = 0;
 
   static final _paint = Paint();
@@ -838,7 +1208,7 @@ class _Particle {
   void render(Canvas canvas) {
     final t = age / life;
     final at = position + velocity * age;
-    final size = (grows ? 4 + 6 * t : 4 * (1 - t)).roundToDouble();
+    final size = (grows ? base + 6 * t : base * (1 - t)).roundToDouble();
     if (size <= 0) return;
     _paint.color = color.withValues(alpha: 1 - t);
     canvas.drawRect(

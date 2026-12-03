@@ -487,7 +487,7 @@ class FighterComponent extends PositionComponent with ParentIsA<GridComponent> {
       icon.render(
         canvas,
         position: Vector2(x, iconsY),
-        size: Vector2.all(8),
+        size: Vector2.all(12),
         overridePaint: guardFading && icon == sprites.guardIcon
             ? _fadedIcon
             : null,

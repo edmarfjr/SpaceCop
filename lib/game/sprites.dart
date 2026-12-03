@@ -123,6 +123,9 @@ abstract final class SpriteFiles {
   static const pickaxe = 'projeteis/picareta.png';
   static const molotov = 'projeteis/molotov.png';
   static const missile = 'projeteis/missil.png';
+
+  /// The Carga C4 in flight and stuck on its victim (one frame).
+  static const c4 = 'projeteis/c4.png';
   static const mortarShell = 'projeteis/morteiro.png';
   static const grenade = 'projeteis/granada.png';
 
@@ -171,7 +174,7 @@ abstract final class SpriteFiles {
     Chips.smokeGrenade.id: 'projeteis/granadaFumaca.png',
     Chips.fragGrenade.id: 'projeteis/granadaFrag.png',
     Chips.gravityGrenade.id: 'projeteis/granaGrav.png',
-    Chips.emp.id: grenade,
+    Chips.emp.id: 'projeteis/emp.png',
     Chips.fissureBomb.id: grenade,
     Chips.mortar.id: mortarShell,
   };
@@ -565,6 +568,7 @@ abstract final class SpriteFiles {
     chipRaroFrameUpgraded,
     shot,
     spear,
+    c4,
     ...lobs.values,
     ...thrown.values,
     ...enemyLobs.values,
@@ -764,6 +768,8 @@ class GameSprites {
     for (var i = 0; i < 2; i++) _frame(SpriteFiles.shot, i, 16),
   ];
   late final Sprite spear = _file(SpriteFiles.spear);
+  late final Sprite missile = _file(SpriteFiles.missile);
+  late final Sprite c4 = _file(SpriteFiles.c4);
   late final Sprite ball = _file(SpriteFiles.ball);
   late final Sprite chipFrame = _file(SpriteFiles.chipFrame);
   late final Sprite chipIncFrame = _file(SpriteFiles.chipIncFrame);

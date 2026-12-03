@@ -70,6 +70,9 @@ class EnemyDef {
   /// The AI. Stateless; per-unit state lives on the `EnemyFighter`.
   final EnemyBehavior behavior;
 
+  /// Its attacks and their base damage, for the Compêndio.
+  List<EnemyAttack> get attacks => behavior.attacks(this);
+
   /// Cells occupied, relative to the unit's position.
   final List<GridPos> footprint;
   final bool pushable;

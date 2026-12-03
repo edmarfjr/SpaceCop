@@ -3498,7 +3498,46 @@ class AppLocalizationsEs extends AppLocalizations {
   String get compendiumStatElement => 'Elemento';
 
   @override
-  String get compendiumStatShot => 'Disparo';
+  String get attackKindShot => 'Disparo';
+
+  @override
+  String get attackKindLob => 'Lanzamiento';
+
+  @override
+  String get attackKindMelee => 'Golpe';
+
+  @override
+  String get attackKindCharge => 'Embestida';
+
+  @override
+  String get attackKindGrenade => 'Granada';
+
+  @override
+  String get attackKindMissile => 'Misil';
+
+  @override
+  String get attackKindExplosion => 'Explosión';
+
+  @override
+  String get attackKindBeam => 'Rayo';
+
+  @override
+  String get attackKindArea => 'Área';
+
+  @override
+  String get attackKindFire => 'Llamas';
+
+  @override
+  String get attackKindLeap => 'Salto';
+
+  @override
+  String get attackKindAmbush => 'Emboscada';
+
+  @override
+  String get attackKindSnipe => 'Disparo certero';
+
+  @override
+  String get attackKindRune => 'Runa (cada una)';
 
   @override
   String compendiumDamage(int damage) {

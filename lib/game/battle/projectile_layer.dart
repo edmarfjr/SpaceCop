@@ -157,13 +157,29 @@ class ProjectileLayer extends Component with ParentIsA<GridComponent> {
       // The beam covers its own shots.
       // The beam covers its own shots; the Gancho's hook is its chain.
       if (shot.pos.y != row || shot.fx == ChipFx.beam || shot.hooked) continue;
+      final at = parent.cellCenter(shot.pos) - Vector2(0, _liftOf(shot));
+      // Torre Incendiária: a fireball out of its nozzle.
+      if (shot.element == Element.fire && shot.shooter is Obstacle) {
+        drawFireball(canvas, Offset(at.x, at.y), _frame ~/ 3);
+        continue;
+      }
+      // Míssil: its own rocket, pointing ahead (2x like the lobs).
+      if (shot.fx == ChipFx.smoke) {
+        final missile = sprites.missile;
+        canvas
+          ..save()
+          ..translate(at.x, at.y);
+        if (shot.dir < 0) canvas.scale(-1, 1);
+        missile.render(
+          canvas,
+          size: missile.srcSize * 2,
+          anchor: Anchor.center,
+        );
+        canvas.restore();
+        continue;
+      }
       (shot.fx == ChipFx.spear ? sprites.spear : sprites.shot[_frame ~/ 6 % 2])
-          .render(
-            canvas,
-            position: parent.cellCenter(shot.pos) - Vector2(0, _liftOf(shot)),
-            size: _size,
-            anchor: Anchor.center,
-          );
+          .render(canvas, position: at, size: _size, anchor: Anchor.center);
     }
     for (final lob in battle.lobs) {
       if (lob.to.y != row || lob.lob == Lob.self) continue;
@@ -291,6 +307,38 @@ class ProjectileLayer extends Component with ParentIsA<GridComponent> {
         anchor: Anchor.center,
         overridePaint: tint,
       );
+    }
+  }
+
+  static final _fire = Paint()..isAntiAlias = false;
+
+  /// A flickering fireball flying right, centered on [at], in battle px
+  /// (2 per art pixel): a yellow heart in orange flames, a red tail
+  /// behind. [flicker] picks its shape.
+  static void drawFireball(Canvas canvas, Offset at, int flicker) {
+    // Art pixels of each layer, from the ball's heart: (x, y, w, h).
+    final tail = flicker.isEven ? 4.0 : 5.0;
+    final layers = [
+      (Pico.red, [(-2 - tail, -1.0, tail + 2, 2.0), (-3.0, -3.0, 4.0, 6.0)]),
+      (
+        Pico.orange,
+        [
+          (-3.0, -2.0, 6.0, 4.0),
+          (-2.0, -3.0, 4.0, 6.0),
+          (-tail, flicker.isEven ? -2.0 : 0.0, tail - 2, 2.0),
+        ],
+      ),
+      (Pico.yellow, [(-1.0, -1.0, 3.0, 2.0)]),
+      (Pico.white, [(1.0, -1.0, 1.0, 1.0)]),
+    ];
+    for (final (color, rects) in layers) {
+      _fire.color = color;
+      for (final (x, y, w, h) in rects) {
+        canvas.drawRect(
+          Rect.fromLTWH(at.dx + x * 2, at.dy + y * 2, w * 2, h * 2),
+          _fire,
+        );
+      }
     }
   }
 

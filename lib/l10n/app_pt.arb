@@ -3809,10 +3809,23 @@
     "description": "Tipo do inimigo (Máquina, Orgânico, Etéreo)."
   },
   "compendiumStatElement": "Elemento",
-  "compendiumStatShot": "Tiro",
-  "@compendiumStatShot": {
-    "description": "Dano do tiro do inimigo."
+  "attackKindShot": "Tiro",
+  "@attackKindShot": {
+    "description": "Nome de um tipo de ataque inimigo, no Compêndio, seguido do dano."
   },
+  "attackKindLob": "Arremesso",
+  "attackKindMelee": "Golpe",
+  "attackKindCharge": "Investida",
+  "attackKindGrenade": "Granada",
+  "attackKindMissile": "Míssil",
+  "attackKindExplosion": "Explosão",
+  "attackKindBeam": "Raio",
+  "attackKindArea": "Área",
+  "attackKindFire": "Chamas",
+  "attackKindLeap": "Salto",
+  "attackKindAmbush": "Emboscada",
+  "attackKindSnipe": "Tiro certeiro",
+  "attackKindRune": "Runa (cada)",
   "compendiumDamage": "{damage} de dano",
   "@compendiumDamage": {
     "placeholders": {

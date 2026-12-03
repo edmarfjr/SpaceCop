@@ -1716,13 +1716,13 @@ abstract final class Chips {
     /*  StarterDeck(
       id: 'test',
       cards: [
+        (c4, 2),
         (teslaCoil, 2),
-        (medicDrone, 2),
         (fireTurret, 2),
-        (laserSight, 1),
-        (neuralVine, 1),
-        (mortar, 1),
-        (seismicHammer, 1),
+        (areaSteal, 1),
+        (retreatOrder, 2),
+        (resonance, 1),
+        (combatScan, 1),
       ],
     ),
 */
