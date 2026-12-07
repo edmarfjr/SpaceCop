@@ -49,8 +49,8 @@ enum Sfx {
   String get path => 'audio/sfx/$file.wav';
 }
 
-/// Looping tracks in `assets/audio/music/` (placeholders from the same
-/// script).
+/// Seamless looping tracks in `assets/audio/music/`, from the same
+/// script.
 enum Music {
   map,
   battle,

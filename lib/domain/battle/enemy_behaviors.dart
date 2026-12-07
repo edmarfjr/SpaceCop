@@ -341,7 +341,7 @@ class BruteBehavior extends EnemyBehavior {
 
   @override
   List<EnemyAttack> attacks(EnemyDef def) => const [
-    EnemyAttack(AttackKind.charge, damage),
+    EnemyAttack(AttackKind.shot, damage),
   ];
 
   static const chargeEvery = 4 * ticksPerSecond;
