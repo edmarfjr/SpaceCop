@@ -292,7 +292,7 @@ abstract final class Enemies {
     shotStepTicks: 6,
     pushable: false,
     footprint: [GridPos(0, 0), GridPos(1, 0)],
-    behavior: TankBehavior(),
+    behavior: TankBehavior(overHoles: true),
   );
 
   /// Another boss of the first mission.

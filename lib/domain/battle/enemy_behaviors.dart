@@ -333,8 +333,9 @@ class CannonBehavior extends EnemyBehavior {
   }
 }
 
-/// Brute: follows the player's row and, every 4 s, charges down it. The
-/// charge leaves its front shield down for a while: the window to hit it.
+/// Brute: follows the player's row and, every 4 s, charges down it. Its
+/// front shield drops as it winds up and stays down a while after the
+/// charge: the window to hit it.
 class BruteBehavior extends EnemyBehavior {
   const BruteBehavior();
 
@@ -363,9 +364,12 @@ class BruteBehavior extends EnemyBehavior {
       enemy.stage = 0;
     }
     if (++enemy.timer >= chargeEvery) {
+      // Like the ET Escudeiro, the shield drops for the wind-up already,
+      // and stays down a while after the charge.
       enemy
         ..timer = 0
-        ..stage = 1;
+        ..stage = 1
+        ..shieldDown = warnTicks + shieldDownTicks;
       final cells = _rowAhead(enemy);
       battle.schedule(enemy, cells, warnTicks, () {
         for (final cell in cells) {
@@ -551,7 +555,8 @@ class PrismBehavior extends EnemyBehavior {
 }
 
 /// Guardião de Lava: every 3 s turns one panel of the player's side into
-/// lava (burns them), and sweeps columns 1-2 of the player's row with fire.
+/// lava (burns them), and lobs fire on the player's panel and the one in
+/// front of it.
 class LavaGuardBehavior extends EnemyBehavior {
   const LavaGuardBehavior();
 
@@ -599,8 +604,17 @@ class LavaGuardBehavior extends EnemyBehavior {
     }
     if (enemy.moveTimer-- > 0) return;
     enemy.moveTimer = flameEvery;
-    final y = battle.aimPos.y;
-    final cells = [GridPos(1, y), GridPos(2, y)];
+    // Follows the player: their panel and the one in front of it (behind
+    // it when the front one isn't theirs), on their row.
+    final aim = battle.aimPos;
+    final ahead = aim + const GridPos(1, 0);
+    final cells = [
+      aim,
+      if (ahead.x < gridColumns && _inPlayerZone(battle, ahead))
+        ahead
+      else if (aim.x > 0)
+        aim + const GridPos(-1, 0),
+    ];
     battle.schedule(enemy, cells, ticksPerSecond, lob: Lob.ball, () {
       final amount = battle.boosted(enemy, damage);
       for (final cell in cells) {
@@ -1327,7 +1341,8 @@ class SentryBehavior extends EnemyBehavior {
 /// charge are only triggered lined up with the player: it moves to the
 /// player's row first, and fires missiles instead if it can't get there.
 /// The charge is a real move: it cracks panels, sets off mines and falls
-/// into holes (which ends the charge). The charge runs
+/// into holes (which ends the charge), unless [overHoles] (the Tanque de
+/// Guerra), which rolls over them. The charge runs
 /// over obstacles, hits the player and pushes them 1 panel back (a wall,
 /// unit or hole behind them adds the usual collision or fall), leaves the
 /// arena on the left and comes back on the right.
@@ -1344,9 +1359,13 @@ class TankBehavior extends EnemyBehavior {
     this.wait = false,
     this.push = true,
     this.chargeDamage = 30,
+    this.overHoles = false,
   });
 
   final bool chargeOnly;
+
+  /// The charge rolls over holes instead of falling into them.
+  final bool overHoles;
 
   /// Ready but not lined up: keeps patrolling instead of seeking the row.
   final bool wait;
@@ -1501,7 +1520,7 @@ class TankBehavior extends EnemyBehavior {
       return;
     }
     final cell = enemy.pos + const GridPos(-1, 0);
-    if (!battle.panelAt(cell).walkable) {
+    if (!overHoles && !battle.panelAt(cell).walkable) {
       battle.fall(enemy);
       _leave(enemy);
       return;
