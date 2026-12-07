@@ -6382,7 +6382,7 @@ abstract class AppLocalizations {
   /// **'Comandante'**
   String get rankCommander;
 
-  /// Patente atual da carreira (menu e fim de run).
+  /// Patente atual da carreira (fim de run).
   ///
   /// In pt, this message translates to:
   /// **'Patente: {rank}'**
@@ -6399,6 +6399,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{xp} XP para {rank}'**
   String careerToNext(int xp, String rank);
+
+  /// Nível de progressão da carreira (posição da patente), na seleção de deck.
+  ///
+  /// In pt, this message translates to:
+  /// **'NÍV. {level}'**
+  String careerLevel(int level);
 
   /// Já está na última patente.
   ///
@@ -6451,7 +6457,7 @@ abstract class AppLocalizations {
   /// No description provided for @commendationCloseQuartersTask.
   ///
   /// In pt, this message translates to:
-  /// **'vença uma batalha usando só cartas Corpo-a-corpo'**
+  /// **'vença uma batalha só no Corpo-a-corpo'**
   String get commendationCloseQuartersTask;
 
   /// No description provided for @commendationHighVoltageName.
@@ -6463,7 +6469,7 @@ abstract class AppLocalizations {
   /// No description provided for @commendationHighVoltageTask.
   ///
   /// In pt, this message translates to:
-  /// **'use {count} cartas de Energia (somando as runs)'**
+  /// **'use {count} cartas de Energia'**
   String commendationHighVoltageTask(int count);
 
   /// No lugar da descrição de um deck bloqueado: a Missão que o libera e o progresso.

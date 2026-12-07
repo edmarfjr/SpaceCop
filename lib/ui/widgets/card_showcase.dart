@@ -49,7 +49,7 @@ class CardShowcase extends StatefulWidget {
   static const scale = 2.0;
 
   /// The box, in art pixels: room past the player for the weapon and beam.
-  static const box = Size(80, 52);
+  static const box = Size(80, 48);
 
   @override
   State<CardShowcase> createState() => _CardShowcaseState();

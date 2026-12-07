@@ -3630,6 +3630,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String careerLevel(int level) {
+    return 'NIV. $level';
+  }
+
+  @override
   String get careerMaxRank => 'Rango máximo';
 
   @override
@@ -3660,14 +3665,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get commendationCloseQuartersTask =>
-      'gana una batalla usando solo cartas Cuerpo a cuerpo';
+      'gana una batalla solo con Cuerpo a cuerpo';
 
   @override
   String get commendationHighVoltageName => 'Alto Voltaje';
 
   @override
   String commendationHighVoltageTask(int count) {
-    return 'usa $count cartas de Energía (sumando partidas)';
+    return 'usa $count cartas de Energía';
   }
 
   @override

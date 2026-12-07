@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../../domain/chips/battle_chip.dart';
 import '../../domain/chips/chip_library.dart';
+import '../../domain/meta/career.dart';
 import '../../domain/meta/commendations.dart';
 import '../../domain/meta/threat.dart';
 import '../../game/career_progress.dart';
@@ -72,11 +73,6 @@ class MenuOverlay extends StatelessWidget {
           children: [
             for (final (i, (label, action)) in buttons.indexed)
               PetButton(label: label, autofocus: i == 0, onPressed: action),
-            Text(
-              l10n.careerRank(CareerProgress.instance.rank.name),
-              textAlign: TextAlign.center,
-              style: GbText.highlight,
-            ),
           ],
         ),
       ],
@@ -163,6 +159,8 @@ class _DeckSelectOverlayState extends State<DeckSelectOverlay> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        _CareerStatus(xp: career.xp),
+                        const SizedBox(height: Space.sm),
                         ScreenTitle(deck.name, expand: true),
                         const SizedBox(height: Space.sm),
                         if (locked && commendation != null)
@@ -210,7 +208,7 @@ class _DeckSelectOverlayState extends State<DeckSelectOverlay> {
                             ),
                           ),
                         ],
-                        const SizedBox(height: 7),
+                        const SizedBox(height: 6),
                         FittedBox(
                           fit: BoxFit.contain,
                           child: Center(
@@ -323,6 +321,50 @@ class _DeckSelectOverlayState extends State<DeckSelectOverlay> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Above the deck's name: the career's rank, and under it a bar of the XP
+/// between this rank and the next, between the current level (the rank's
+/// place in [Career.ranks]) and the next one.
+class _CareerStatus extends StatelessWidget {
+  const _CareerStatus({required this.xp});
+
+  final int xp;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final rank = Career.rankOf(xp);
+    final next = Career.nextRank(xp);
+    final progress = next == null ? 1.0 : (xp - rank.xp) / (next.xp - rank.xp);
+    final level = Career.rankIndex(xp) + 1;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(rank.name.toUpperCase(), style: GbText.highlight),
+        const SizedBox(height: Space.xs),
+        Row(
+          children: [
+            Text(l10n.careerLevel(level), style: GbText.small),
+            const SizedBox(width: Space.md),
+            Expanded(
+              child: PetProgressBar(
+                value: progress,
+                color: AppColors.xp,
+                track: AppColors.backgroundInset,
+                border: AppColors.frame,
+              ),
+            ),
+            // At the last rank the bar is full and nothing follows it.
+            if (next != null) ...[
+              const SizedBox(width: Space.md),
+              Text(l10n.careerLevel(level + 1), style: GbText.muted),
+            ],
+          ],
+        ),
+      ],
     );
   }
 }

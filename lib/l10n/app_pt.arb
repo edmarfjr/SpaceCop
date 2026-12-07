@@ -3891,7 +3891,7 @@
   "rankCommander": "Comandante",
   "careerRank": "Patente: {rank}",
   "@careerRank": {
-    "description": "Patente atual da carreira (menu e fim de run).",
+    "description": "Patente atual da carreira (fim de run).",
     "placeholders": {"rank": {"type": "String"}}
   },
   "careerXpGain": "+{xp} XP",
@@ -3903,6 +3903,11 @@
   "@careerToNext": {
     "description": "Quanto falta para a próxima patente.",
     "placeholders": {"xp": {"type": "int"}, "rank": {"type": "String"}}
+  },
+  "careerLevel": "NÍV. {level}",
+  "@careerLevel": {
+    "description": "Nível de progressão da carreira (posição da patente), na seleção de deck.",
+    "placeholders": {"level": {"type": "int"}}
   },
   "careerMaxRank": "Patente máxima",
   "@careerMaxRank": {"description": "Já está na última patente."},
@@ -3920,9 +3925,9 @@
   "commendationEliteHunterTask": "derrote {count} elites numa run",
   "@commendationEliteHunterTask": {"placeholders": {"count": {"type": "int"}}},
   "commendationCloseQuartersName": "Mão Pesada",
-  "commendationCloseQuartersTask": "vença uma batalha usando só cartas Corpo-a-corpo",
+  "commendationCloseQuartersTask": "vença uma batalha só no Corpo-a-corpo",
   "commendationHighVoltageName": "Alta Voltagem",
-  "commendationHighVoltageTask": "use {count} cartas de Energia (somando as runs)",
+  "commendationHighVoltageTask": "use {count} cartas de Energia",
   "@commendationHighVoltageTask": {"placeholders": {"count": {"type": "int"}}},
   "deckSelectLocked": "BLOQUEADO · Missão {name}: {task} ({done}/{goal})",
   "@deckSelectLocked": {
