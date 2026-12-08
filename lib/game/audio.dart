@@ -52,6 +52,7 @@ enum Sfx {
 /// Seamless looping tracks in `assets/audio/music/`, from the same
 /// script.
 enum Music {
+  menu,
   map,
   battle,
   boss,

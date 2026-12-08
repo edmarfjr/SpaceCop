@@ -595,9 +595,8 @@ class StarCopGame extends FlameGame with HasKeyboardHandlerComponents {
       GamePhase.menu ||
       GamePhase.deckSelect ||
       GamePhase.compendium ||
-      GamePhase.manual ||
-      GamePhase.map ||
-      GamePhase.reward => Music.map,
+      GamePhase.manual => Music.menu,
+      GamePhase.map || GamePhase.reward => Music.map,
       GamePhase.battle =>
         run.current?.type == NodeType.boss ? Music.boss : Music.battle,
       GamePhase.rest || GamePhase.shop || GamePhase.event => Music.shop,
