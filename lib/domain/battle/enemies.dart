@@ -426,7 +426,7 @@ abstract final class Enemies {
   static const ruinGolem = EnemyDef(
     nameId: EnemyName.ruinGolem,
     kind: EnemyKind.machine,
-    hp: 200,
+    hp: 100,
     footprint: [GridPos(0, 0), GridPos(0, 1)],
     pushable: false,
     behavior: ColossusBehavior(),
@@ -449,7 +449,7 @@ abstract final class Enemies {
   static const portal = EnemyDef(
     nameId: EnemyName.portal,
     kind: EnemyKind.machine,
-    hp: 225,
+    hp: 150,
     pushable: false,
     behavior: PortalBehavior(),
   );

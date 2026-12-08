@@ -616,7 +616,7 @@ class _CompendiumOverlayState extends State<CompendiumOverlay> {
         const SizedBox(height: Space.md),
         stat('HP', '${def.hp}', color: AppColors.success),
         stat(l10n.compendiumStatKind, def.kind.label),
-        stat(l10n.compendiumStatElement, def.element.label),
+        // stat(l10n.compendiumStatElement, def.element.label),
         for (final attack in def.attacks)
           stat(attack.kind.label, l10n.compendiumDamage(attack.damage)),
         const SizedBox(height: Space.xs),

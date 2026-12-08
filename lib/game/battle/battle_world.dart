@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:ui' show FilterQuality, Paint;
 
 import 'package:flame/components.dart';
 import 'package:flutter/foundation.dart';
@@ -125,11 +126,31 @@ class BattleWorld extends World
 
   @override
   Future<void> onLoad() async {
-    await add(ScrollingBackground(game.sprites.battleBackground));
+    final act = game.run.act;
+    // Act 3: the scrolling data grid shows through the backdrop's
+    // transparent pixels.
+    if (act >= 3) {
+      await add(ScrollingBackground(game.sprites.battleBackground));
+    }
+    await add(
+      SpriteComponent(
+        // One backdrop per act.
+        sprite: switch (act) {
+          1 => game.sprites.battleBackdrop,
+          2 => game.sprites.battleBackdrop2,
+          _ => game.sprites.battleBackdrop3,
+        },
+        size: Vector2(StarCopGame.viewWidth, StarCopGame.viewHeight),
+        paint: Paint()..filterQuality = FilterQuality.none,
+        // Over the data grid (-100), under everything else.
+        priority: -99,
+      ),
+    );
     _grid = GridComponent(
       battle: battle,
       sprites: game.sprites,
       tutorial: tutorial,
+      lateActs: game.run.act >= 2,
       position: GridComponent.origin,
     );
     await add(_grid);

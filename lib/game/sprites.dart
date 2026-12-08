@@ -212,6 +212,17 @@ abstract final class SpriteFiles {
   /// Battle background, a seamless tile scrolled diagonally.
   static const battleBackground = 'backgrounds/bg_dataGrid.png';
 
+  /// Battle background, a still image at half the view's size (192x96),
+  /// drawn at 2x over the whole view.
+  static const battleBackdrop = 'panels/panel_background.png';
+
+  /// Battle background for acts 2 and 3, same size as [battleBackdrop].
+  static const battleBackdrop2 = 'panels/panel_background2.png';
+
+  /// Battle background for act 3, drawn over the scrolling
+  /// [battleBackground] grid, which shows through its transparent pixels.
+  static const battleBackdrop3 = 'panels/panel_background3.png';
+
   /// Battle buttons, top right: 8x8 icons.
   static const deckIcon = 'icons/deck.png';
   static const pauseIcon = 'icons/pause.png';
@@ -425,6 +436,9 @@ abstract final class SpriteFiles {
     Team.neutral: 'panels/panel_panelNeutro.png',
   };
 
+  /// Normal panel for acts 2 and 3, in place of [panels]' normal one.
+  static const panel2 = 'panels/panel2_panel2_0.png';
+
   static const panels = <PanelState, String>{
     PanelState.normal: 'panels/panel_panel.png',
     PanelState.cracked: 'panels/panel_panelRachado.png',
@@ -589,11 +603,15 @@ abstract final class SpriteFiles {
     cardIcon,
     titleFx,
     battleBackground,
+    battleBackdrop,
+    battleBackdrop2,
+    battleBackdrop3,
     ...enemies.values,
     ...obstacles.values,
     ...chips.values,
     ...held.values,
     ...panels.values,
+    panel2,
     ...panelFrames.values,
     ...statuses.values,
     ...relics.values,
@@ -812,6 +830,9 @@ class GameSprites {
   late final Sprite cardIcon = _file(SpriteFiles.cardIcon);
   late final List<Sprite> titleFx = _sheet(SpriteFiles.titleFx);
   late final Image battleBackground = _images[SpriteFiles.battleBackground]!;
+  late final Sprite battleBackdrop = _file(SpriteFiles.battleBackdrop);
+  late final Sprite battleBackdrop2 = _file(SpriteFiles.battleBackdrop2);
+  late final Sprite battleBackdrop3 = _file(SpriteFiles.battleBackdrop3);
 
   /// Hits and area attacks, 4 frames played once.
   /// Energy shield loop; frame size read from the file's height.
@@ -943,6 +964,7 @@ class GameSprites {
       _barrelTips[SpriteFiles.enemies[def] ?? SpriteFiles._fallback];
 
   Sprite panel(PanelState state) => _file(SpriteFiles.panels[state]!);
+  late final Sprite panel2 = _file(SpriteFiles.panel2);
 
   Sprite panelFrame(Team side) => _file(SpriteFiles.panelFrames[side]!);
 

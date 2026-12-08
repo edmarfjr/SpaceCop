@@ -636,7 +636,7 @@ class ColossusBehavior extends EnemyBehavior {
     EnemyAttack(AttackKind.area, damage),
   ];
 
-  static const hammerEvery = 3 * ticksPerSecond;
+  static const hammerEvery = 4 * ticksPerSecond;
   static const fistTicks = 2 * ticksPerSecond;
   static const damage = 20;
   static const ragingHoleTicks = 20 * ticksPerSecond;

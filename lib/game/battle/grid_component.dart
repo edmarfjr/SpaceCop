@@ -4,6 +4,7 @@ import 'package:flame/components.dart';
 
 import '../../domain/battle/battle_state.dart';
 import '../../domain/battle/combat_tutorial.dart';
+import '../../domain/battle/panels.dart';
 import '../../domain/grid.dart';
 import '../../ui/theme.dart';
 import '../sprites.dart';
@@ -18,6 +19,7 @@ class GridComponent extends PositionComponent {
     required this.battle,
     required this.sprites,
     this.tutorial,
+    this.lateActs = false,
     super.position,
   }) : super(
          size: Vector2(
@@ -33,6 +35,9 @@ class GridComponent extends PositionComponent {
   /// drawn with the panels, so the fighters stand over it.
   final CombatTutorial? tutorial;
 
+  /// Acts 2 and 3: normal panels use [GameSprites.panel2].
+  final bool lateActs;
+
   /// The tutorial's frame, inside the cell like a selection frame.
   static final _target = Paint()
     ..color = AppColors.highlight
@@ -41,7 +46,7 @@ class GridComponent extends PositionComponent {
 
   /// Top-left of the grid in the battle screen: centered horizontally
   /// ((384 - 240) / 2), between the status and the hand.
-  static final Vector2 origin = Vector2(72, 40);
+  static final Vector2 origin = Vector2(72, 47);
 
   /// Cart cells are 20x14 at 128px; doubled for a 256px-wide view.
   static final Vector2 cellSize = Vector2(40, 32);
@@ -93,8 +98,9 @@ class GridComponent extends PositionComponent {
         final topLeft = cellTopLeft(pos);
         final panel = battle.panelAt(pos);
         // The panel's state, then the owner's frame over it.
-        sprites
-            .panel(panel.state)
+        (lateActs && panel.state == PanelState.normal
+                ? sprites.panel2
+                : sprites.panel(panel.state))
             .render(canvas, position: topLeft, size: panelSize);
         sprites
             .panelFrame(battle.ownerAt(pos))
