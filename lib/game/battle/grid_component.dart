@@ -46,7 +46,7 @@ class GridComponent extends PositionComponent {
 
   /// Top-left of the grid in the battle screen: centered horizontally
   /// ((384 - 240) / 2), between the status and the hand.
-  static final Vector2 origin = Vector2(72, 47);
+  static final Vector2 origin = Vector2(72, 48);
 
   /// Cart cells are 20x14 at 128px; doubled for a 256px-wide view.
   static final Vector2 cellSize = Vector2(40, 32);

@@ -1021,7 +1021,7 @@ abstract class AppLocalizations {
   /// No description provided for @deckEnergyTagline.
   ///
   /// In pt, this message translates to:
-  /// **'Equipado com as armas mais avançadas. Cause dano em área e incapacite seus inimigos.'**
+  /// **'Usando as armas mais avançadas. Cause dano em área e incapacite seus inimigos.'**
   String get deckEnergyTagline;
 
   /// No description provided for @deckExplosiveName.
@@ -5239,7 +5239,7 @@ abstract class AppLocalizations {
   /// No description provided for @relicEtCrownDesc.
   ///
   /// In pt, this message translates to:
-  /// **'+1 de Energia base. Recompensas de batalha oferecem 2 cartas em vez de 3.'**
+  /// **'+1 de Energia base. Recompensas de batalha oferecem 2 cartas a menos.'**
   String get relicEtCrownDesc;
 
   /// Nome de relíquia.

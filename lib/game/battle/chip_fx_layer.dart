@@ -932,7 +932,7 @@ class ChipFxLayer extends Component with ParentIsA<GridComponent> {
       final h = snap(half * swell);
       if (h <= 0) return;
       canvas.drawCircle(Offset(hand.x, snap(y)), h * 1.25, paint);
-      canvas.drawCircle(Offset(hand.x, end), h * 1.25, paint);
+      canvas.drawCircle(Offset(end, snap(y)), h * 1.25, paint);
       canvas.drawRect(
         Rect.fromLTRB(hand.x, snap(y) - h, end, snap(y) + h),
         paint,

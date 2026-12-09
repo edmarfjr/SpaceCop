@@ -508,7 +508,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deckEnergyTagline =>
-      'Equipped with the most advanced weapons. Deal area damage and disable your enemies.';
+      'Using the most advanced weapons. Deal area damage and disable your enemies.';
 
   @override
   String get deckExplosiveName => 'Explosives';
@@ -2908,7 +2908,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get relicEtCrownDesc =>
-      '+1 base Energy. Battle rewards offer 2 cards instead of 3.';
+      '+1 base Energy. Battle rewards offer 2 less cards.';
 
   @override
   String get relicHeavyExoskeletonName => 'Heavy Exoskeleton';

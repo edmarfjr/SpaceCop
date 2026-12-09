@@ -510,7 +510,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get deckEnergyTagline =>
-      'Equipado com as armas mais avançadas. Cause dano em área e incapacite seus inimigos.';
+      'Usando as armas mais avançadas. Cause dano em área e incapacite seus inimigos.';
 
   @override
   String get deckExplosiveName => 'Explosivos';
@@ -2935,7 +2935,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get relicEtCrownDesc =>
-      '+1 de Energia base. Recompensas de batalha oferecem 2 cartas em vez de 3.';
+      '+1 de Energia base. Recompensas de batalha oferecem 2 cartas a menos.';
 
   @override
   String get relicHeavyExoskeletonName => 'Exoesqueleto Pesado';

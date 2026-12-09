@@ -541,7 +541,7 @@
   "deckMeleeName": "Corpo-a-corpo",
   "deckMeleeTagline": "Seja mestre do combate corpo-a-corpo. Enfrente seus inimigos cara a cara.",
   "deckEnergyName": "Energia",
-  "deckEnergyTagline": "Equipado com as armas mais avançadas. Cause dano em área e incapacite seus inimigos.",
+  "deckEnergyTagline": "Usando as armas mais avançadas. Cause dano em área e incapacite seus inimigos.",
   "deckExplosiveName": "Explosivos",
   "deckExplosiveTagline": "Especialize-se em explosivos. Mande seus problemas pelos ares.",
   "cardViewCancel": "Cancelar",
@@ -3291,7 +3291,7 @@
   "@relicEtCrownName": {
     "description": "Nome de relíquia."
   },
-  "relicEtCrownDesc": "+1 de Energia base. Recompensas de batalha oferecem 2 cartas em vez de 3.",
+  "relicEtCrownDesc": "+1 de Energia base. Recompensas de batalha oferecem 2 cartas a menos.",
   "relicHeavyExoskeletonName": "Exoesqueleto Pesado",
   "@relicHeavyExoskeletonName": {
     "description": "Nome de relíquia."

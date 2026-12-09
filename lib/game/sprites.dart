@@ -214,14 +214,14 @@ abstract final class SpriteFiles {
 
   /// Battle background, a still image at half the view's size (192x96),
   /// drawn at 2x over the whole view.
-  static const battleBackdrop = 'panels/panel_background.png';
+  static const battleBackdrop = 'backgrounds/panel_background.png';
 
   /// Battle background for acts 2 and 3, same size as [battleBackdrop].
-  static const battleBackdrop2 = 'panels/panel_background2.png';
+  static const battleBackdrop2 = 'backgrounds/panel_background2.png';
 
   /// Battle background for act 3, drawn over the scrolling
   /// [battleBackground] grid, which shows through its transparent pixels.
-  static const battleBackdrop3 = 'panels/panel_background3.png';
+  static const battleBackdrop3 = 'backgrounds/panel_background3.png';
 
   /// Battle buttons, top right: 8x8 icons.
   static const deckIcon = 'icons/deck.png';

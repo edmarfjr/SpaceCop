@@ -511,7 +511,7 @@ class RunState {
       if (relic != null) RelicSpoil(relic),
       CardSpoil(
         rollRewards(
-          hasRelic(Relics.etCrown) ? 2 : 3,
+          hasRelic(Relics.etCrown) ? 1 : 3,
           elite: elite || boss,
           boss: boss,
         ),
