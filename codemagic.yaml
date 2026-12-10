@@ -5,12 +5,16 @@ definitions:
   environment: &environment
     flutter: 3.38.9
     java: 17
+  # Both workflows share this trigger, so a push to main starts Android and Web
+  # together. Needs the repository webhook (Codemagic app > Webhooks) installed.
   triggering: &triggering
     events:
       - push
     branch_patterns:
       - pattern: main
         include: true
+        source: true
+    cancel_previous_builds: true
   scripts:
     - &get_packages
       name: Get packages
@@ -57,9 +61,20 @@ workflows:
     scripts:
       - *get_packages
       - *tests
+      # itch.io serves the game from a sub-path (html-classic.itch.zone/html/<id>/),
+      # so the default <base href="/"> makes every asset 404. Use a relative base,
+      # bundle CanvasKit locally (no gstatic CDN) and skip the service worker.
       - name: Build web
         script: |
-          flutter build web --release
-          cd build/web && zip -r ../web.zip .
+          flutter build web --release --no-web-resources-cdn --pwa-strategy=none
+          perl -pi -e 's|<base href="/">|<base href="./">|' build/web/index.html
+          grep -q '<base href="./">' build/web/index.html
+      # itch.io only accepts a zip with index.html at its root (no wrapping folder).
+      - name: Package for itch.io
+        script: |
+          cd build/web
+          rm -f "$CM_BUILD_DIR/starcop-web.zip"
+          zip -r -X "$CM_BUILD_DIR/starcop-web.zip" . -x ".*" -x "*/.*"
+          unzip -l "$CM_BUILD_DIR/starcop-web.zip" | grep -qE '[[:space:]]index\.html$'
     artifacts:
-      - build/web.zip
+      - starcop-web.zip
