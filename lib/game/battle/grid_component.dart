@@ -78,10 +78,10 @@ class GridComponent extends PositionComponent {
       cellTopLeft(pos) + Vector2(cellSize.x / 2, footOffset);
 
   Rect cellRect(GridPos pos) => Rect.fromLTWH(
-    pos.x * cellSize.x,
-    pos.y * cellSize.y,
-    cellSize.x,
-    cellSize.y,
+    3 + (pos.x * cellSize.x),
+    3 + (pos.y * cellSize.y),
+    cellSize.x - 4,
+    cellSize.y - 4,
   );
 
   @override

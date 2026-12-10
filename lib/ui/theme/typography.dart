@@ -13,6 +13,7 @@ abstract final class GbText {
     fontSize: 7,
     color: AppColors.text,
     height: 1.1,
+    //shadows: pixelOutline(size: 0.5),
   );
 
   /// Running text and buttons.
@@ -52,6 +53,10 @@ List<Shadow> pixelOutline({
 }) => [
   for (final (dx, dy) in _outlineOffsets)
     Shadow(offset: Offset(dx, dy) * size, color: color, blurRadius: blur),
+];
+
+const List<Shadow> pixelOutlineConst = [
+  Shadow(offset: Offset(1.0, 1.0), color: Pico.black, blurRadius: 0),
 ];
 
 /// Every direction around the glyph, at full and half a step.

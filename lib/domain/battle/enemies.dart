@@ -170,6 +170,7 @@ abstract final class Enemies {
 
   static const lavaGuard = EnemyDef(
     nameId: EnemyName.lavaGuard,
+    kind: EnemyKind.machine,
     hp: 90,
     element: Element.fire,
     behavior: LavaGuardBehavior(),

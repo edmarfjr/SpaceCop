@@ -88,10 +88,13 @@ class BattleHud extends StatelessWidget {
             width: _gridWidth,
             child: IgnorePointer(
               child: battle.waitingForPlayer
-                  ? Text(
-                      context.l10n.hudWaiting,
-                      textAlign: TextAlign.center,
-                      style: GbText.highlight,
+                  ? Container(
+                      decoration: petWindow,
+                      child: Text(
+                        context.l10n.hudWaiting,
+                        textAlign: TextAlign.center,
+                        style: GbText.highlight,
+                      ),
                     )
                   : _Info(battle: battle),
             ),
@@ -481,25 +484,28 @@ class _Info extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Text(
-      [
-        if (battle.damageBonus > 0) '+${battle.damageBonus}',
-        if (battle.chainCount > 0)
-          l10n.hudChain(battle.chainFamily!.label, battle.chainCount),
-        // Named after the cards that cause them.
-        if (battle.chainSurge) Chips.overcharge.name,
-        if (battle.overclocked) Chips.overclock.name,
-        if (battle.wildcard) Chips.wildcard.name,
-        if (battle.projectileBonus > 0)
-          l10n.fxProjectile(battle.projectileBonus),
-        if (battle.carryEnergy) Chips.reserveBattery.name,
-        if (battle.nextHandDiscount > 0)
-          l10n.fxDiscount(battle.nextHandDiscount),
-      ].join(' · '),
-      textAlign: TextAlign.center,
-      style: GbText.muted,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
+
+    String txt = [
+      if (battle.damageBonus > 0) '+${battle.damageBonus}',
+      if (battle.chainCount > 0)
+        l10n.hudChain(battle.chainFamily!.label, battle.chainCount),
+      // Named after the cards that cause them.
+      if (battle.chainSurge) Chips.overcharge.name,
+      if (battle.overclocked) Chips.overclock.name,
+      if (battle.wildcard) Chips.wildcard.name,
+      if (battle.projectileBonus > 0) l10n.fxProjectile(battle.projectileBonus),
+      if (battle.carryEnergy) Chips.reserveBattery.name,
+      if (battle.nextHandDiscount > 0) l10n.fxDiscount(battle.nextHandDiscount),
+    ].join(' · ');
+    return Container(
+      decoration: txt != '' ? petWindow : null,
+      child: Text(
+        txt,
+        textAlign: TextAlign.center,
+        style: GbText.muted,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
     );
   }
 }
