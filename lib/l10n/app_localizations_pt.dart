@@ -2249,7 +2249,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get manualMissionDeck =>
-      'Você luta com um *deck de cartas* que cresce a cada vitória. ';
+      'Você luta com um *deck de cartas* que cresce a cada vitória.';
 
   @override
   String get manualControlsTitle => 'Controles';
@@ -2263,7 +2263,8 @@ class AppLocalizationsPt extends AppLocalizations {
       '*Continue arrastando* sem soltar para andar mais.';
 
   @override
-  String get manualControlsTap => '*Toque numa carta* para usá-la.';
+  String get manualControlsTap =>
+      '*Toque numa carta* para usá-la. *Segure* para lê-la: a luta pausa.';
 
   @override
   String get manualControlsTwoFingers =>
@@ -2286,7 +2287,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get manualBattleGrid =>
-      'Grade de *6×3*. As 3 colunas da esquerda (moldura vermelha) são suas; você só anda por elas.';
+      'Grade de *6×3*: 2 colunas suas (vermelhas), 2 neutras (cinza) e 2 dos inimigos (azuis). Você anda pelas suas e pelas neutras.';
 
   @override
   String get manualBattleFacing =>
@@ -2347,7 +2348,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get manualFoesEthereal =>
-      '*Etéreo*: enquanto em fase, Projétil e Corpo-a-corpo o atravessam e Explosivo causa -50%. Sai de fase quando ataca e por 2 s depois de levar um Explosivo.';
+      '*Etéreo*: em fase, Projétil e Corpo-a-corpo o atravessam e Explosivo causa -50%. Fica sólido ao atacar, Enraizado e por 2 s depois de levar um Explosivo.';
 
   @override
   String get manualFoesShields =>
@@ -2357,7 +2358,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get manualStatusBurning => '*Queimando*: 3 de dano por segundo.';
 
   @override
-  String get manualStatusWet => '*Molhado*: age na metade da velocidade.';
+  String get manualStatusWet =>
+      '*Molhado*: metade da velocidade. Algumas cartas de choque o atordoam.';
 
   @override
   String get manualStatusStunned => '*Atordoado*: não anda, não ataca.';
@@ -2415,7 +2417,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get manualMapBattle => '*Combate*: 20 Créditos e uma carta.';
 
   @override
-  String get manualMapElite => '*Elite*: 40 Créditos e uma relíquia.';
+  String get manualMapElite =>
+      '*Elite*: 40 Créditos, uma carta e uma relíquia.';
 
   @override
   String get manualMapEvent => '*Evento*: escolhas. Pode ter luta.';
@@ -2427,7 +2430,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get manualMapShop => '*Loja*: compre ou remova cartas.';
 
   @override
-  String get manualMapBoss => '*Chefe*: escolha 1 entre 3 relíquias.';
+  String get manualMapBoss =>
+      '*Chefe*: 40 Créditos, uma carta rara e 1 de 3 relíquias.';
 
   @override
   String get manualMapFloors =>
@@ -2439,7 +2443,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get manualMapBossHeal =>
-      'Vencido o chefe, você recupera *75%* do HP que faltava.';
+      'Ao começar um novo ato, você recupera *75%* do HP que faltava.';
 
   @override
   String get manualRestShopTitle => 'Fogueira e loja';
@@ -2628,6 +2632,25 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get manualTipsLeanDeck =>
       'Deck enxuto bate forte: remova cartas fracas na loja.';
+
+  @override
+  String get manualCareerTitle => 'Carreira';
+
+  @override
+  String get manualCareerXp =>
+      'Toda run dá *XP*, vencida ou não: andares, batalhas, elites, chefes e a vitória.';
+
+  @override
+  String get manualCareerRanks =>
+      'O XP soma entre as runs. Cada *patente*, de Recruta a Comandante, libera cartas e relíquias novas.';
+
+  @override
+  String get manualCareerDecks =>
+      'Um deck bloqueado mostra uma *missão*: cumpra-a para liberá-lo.';
+
+  @override
+  String get manualCareerThreat =>
+      'Com a missão principal cumprida, escolha o nível de *Ameaça* da run: mais difícil, mais XP.';
 
   @override
   String get gameJackInBattle => 'BATTLE';

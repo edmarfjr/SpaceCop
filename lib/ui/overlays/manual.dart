@@ -10,6 +10,7 @@ import '../../domain/grid.dart';
 import '../../domain/map/run_map.dart';
 import '../../domain/run/events.dart';
 import '../../domain/run/relics.dart';
+import '../../domain/run/run_state.dart' show actCount;
 import '../../game/sprites.dart';
 import '../../game/star_cop_game.dart';
 import '../../l10n/l10n.dart';
@@ -555,17 +556,6 @@ List<(String, List<(EnemyDef, String)>)> _foes(AppLocalizations l) => [
   ),
 ];
 
-final _events = [
-  Events.armory,
-  Events.informant,
-  Events.securityTerminal,
-  Events.vault,
-  Events.shootingRange,
-  Events.undercoverAgent,
-  Events.clinic,
-  Events.hangar,
-];
-
 List<_Chapter> _book() => [
   _Chapter((l) => l.manualIndex, [(_, _) => const SizedBox.shrink()]),
   _Chapter((l) => l.manualMissionTitle, [
@@ -636,8 +626,7 @@ List<_Chapter> _book() => [
       l.manualFoesEthereal,
       l.manualFoesShields,
     ]),
-    (s, l) => Column(
-      children: [
+    (s, l) => _grid([
         for (final (status, text) in [
           (Status.burning, l.manualStatusBurning),
           (Status.wet, l.manualStatusWet),
@@ -647,8 +636,7 @@ List<_Chapter> _book() => [
           (Status.regen, l.manualStatusRegen),
         ])
           _item(SheetSprite(sprite: s.status(status)), text),
-      ],
-    ),
+    ]),
   ]),
   _Chapter((l) => l.manualTerrainTitle, [
     (s, l) => _grid([
@@ -711,8 +699,19 @@ List<_Chapter> _book() => [
     ),
   ]),
   _Chapter((l) => l.manualEventsTitle, [
-    for (final page in _chunks(_events, 4))
-      (s, l) => _grid([for (final e in page) _eventEntry(s, e)]),
+    for (var act = 1; act <= actCount; act++)
+      for (final page in _chunks(Events.of(act), 4))
+        (s, l) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l.compendiumMission(act),
+              style: GbText.body.copyWith(color: Pico.orange),
+            ),
+            const SizedBox(height: 3),
+            _grid([for (final e in page) _eventEntry(s, e)]),
+          ],
+        ),
   ]),
   /*  _Chapter((l) => l.manualCardsTitle, [
     for (final page in _chunks(Chips.all, 4))
@@ -746,6 +745,14 @@ List<_Chapter> _book() => [
         },
   ]),
   */
+  _Chapter((l) => l.manualCareerTitle, [
+    (s, l) => _spread(SheetSprite(sprite: s.playerIdle, scale: 3), [
+      l.manualCareerXp,
+      l.manualCareerRanks,
+      l.manualCareerDecks,
+      l.manualCareerThreat,
+    ]),
+  ]),
   _Chapter((l) => l.manualTipsTitle, [
     (s, l) => _spread(SheetSprite(sprite: s.playerAttack, scale: 3), [
       l.manualTipsDodge,

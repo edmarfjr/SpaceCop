@@ -4039,7 +4039,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualMissionDeck.
   ///
   /// In pt, this message translates to:
-  /// **'Você luta com um *deck de cartas* que cresce a cada vitória. '**
+  /// **'Você luta com um *deck de cartas* que cresce a cada vitória.'**
   String get manualMissionDeck;
 
   /// Manual: título de capítulo.
@@ -4063,7 +4063,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualControlsTap.
   ///
   /// In pt, this message translates to:
-  /// **'*Toque numa carta* para usá-la.'**
+  /// **'*Toque numa carta* para usá-la. *Segure* para lê-la: a luta pausa.'**
   String get manualControlsTap;
 
   /// No description provided for @manualControlsTwoFingers.
@@ -4099,7 +4099,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualBattleGrid.
   ///
   /// In pt, this message translates to:
-  /// **'Grade de *6×3*. As 3 colunas da esquerda (moldura vermelha) são suas; você só anda por elas.'**
+  /// **'Grade de *6×3*: 2 colunas suas (vermelhas), 2 neutras (cinza) e 2 dos inimigos (azuis). Você anda pelas suas e pelas neutras.'**
   String get manualBattleGrid;
 
   /// No description provided for @manualBattleFacing.
@@ -4201,7 +4201,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualFoesEthereal.
   ///
   /// In pt, this message translates to:
-  /// **'*Etéreo*: enquanto em fase, Projétil e Corpo-a-corpo o atravessam e Explosivo causa -50%. Sai de fase quando ataca e por 2 s depois de levar um Explosivo.'**
+  /// **'*Etéreo*: em fase, Projétil e Corpo-a-corpo o atravessam e Explosivo causa -50%. Fica sólido ao atacar, Enraizado e por 2 s depois de levar um Explosivo.'**
   String get manualFoesEthereal;
 
   /// No description provided for @manualFoesShields.
@@ -4219,7 +4219,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualStatusWet.
   ///
   /// In pt, this message translates to:
-  /// **'*Molhado*: age na metade da velocidade.'**
+  /// **'*Molhado*: metade da velocidade. Algumas cartas de choque o atordoam.'**
   String get manualStatusWet;
 
   /// No description provided for @manualStatusStunned.
@@ -4327,7 +4327,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualMapElite.
   ///
   /// In pt, this message translates to:
-  /// **'*Elite*: 40 Créditos e uma relíquia.'**
+  /// **'*Elite*: 40 Créditos, uma carta e uma relíquia.'**
   String get manualMapElite;
 
   /// No description provided for @manualMapEvent.
@@ -4351,7 +4351,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualMapBoss.
   ///
   /// In pt, this message translates to:
-  /// **'*Chefe*: escolha 1 entre 3 relíquias.'**
+  /// **'*Chefe*: 40 Créditos, uma carta rara e 1 de 3 relíquias.'**
   String get manualMapBoss;
 
   /// No description provided for @manualMapFloors.
@@ -4369,7 +4369,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualMapBossHeal.
   ///
   /// In pt, this message translates to:
-  /// **'Vencido o chefe, você recupera *75%* do HP que faltava.'**
+  /// **'Ao começar um novo ato, você recupera *75%* do HP que faltava.'**
   String get manualMapBossHeal;
 
   /// Manual: título de capítulo.
@@ -4701,6 +4701,36 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Deck enxuto bate forte: remova cartas fracas na loja.'**
   String get manualTipsLeanDeck;
+
+  /// Manual: título de capítulo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Carreira'**
+  String get manualCareerTitle;
+
+  /// Manual, capítulo Carreira: de onde vem o XP.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toda run dá *XP*, vencida ou não: andares, batalhas, elites, chefes e a vitória.'**
+  String get manualCareerXp;
+
+  /// Manual, capítulo Carreira: patentes liberam cartas e relíquias.
+  ///
+  /// In pt, this message translates to:
+  /// **'O XP soma entre as runs. Cada *patente*, de Recruta a Comandante, libera cartas e relíquias novas.'**
+  String get manualCareerRanks;
+
+  /// Manual, capítulo Carreira: as missões (comendas) liberam decks.
+  ///
+  /// In pt, this message translates to:
+  /// **'Um deck bloqueado mostra uma *missão*: cumpra-a para liberá-lo.'**
+  String get manualCareerDecks;
+
+  /// Manual, capítulo Carreira: Nível de Ameaça.
+  ///
+  /// In pt, this message translates to:
+  /// **'Com a missão principal cumprida, escolha o nível de *Ameaça* da run: mais difícil, mais XP.'**
+  String get manualCareerThreat;
 
   /// Palavra grande da animação de entrada numa batalha comum.
   ///

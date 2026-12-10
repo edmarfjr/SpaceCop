@@ -2258,7 +2258,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get manualMissionDeck =>
-      'Luchas con un *mazo de cartas* que crece con cada victoria. ';
+      'Luchas con un *mazo de cartas* que crece con cada victoria.';
 
   @override
   String get manualControlsTitle => 'Controles';
@@ -2272,7 +2272,8 @@ class AppLocalizationsEs extends AppLocalizations {
       '*Sigue arrastrando* sin soltar para moverte más.';
 
   @override
-  String get manualControlsTap => '*Toca una carta* para usarla.';
+  String get manualControlsTap =>
+      '*Toca una carta* para usarla. *Mantenla* para leerla: el combate se pausa.';
 
   @override
   String get manualControlsTwoFingers =>
@@ -2295,7 +2296,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get manualBattleGrid =>
-      'Cuadrícula de *6×3*. Las 3 columnas de la izquierda (marco rojo) son tuyas; solo te mueves por ellas.';
+      'Cuadrícula de *6×3*: 2 columnas tuyas (rojas), 2 neutrales (grises) y 2 de los enemigos (azules). Te mueves por las tuyas y las neutrales.';
 
   @override
   String get manualBattleFacing =>
@@ -2356,7 +2357,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get manualFoesEthereal =>
-      '*Etéreo*: mientras está en fase, Proyectil y Cuerpo a cuerpo lo atraviesan y Explosivo causa -50%. Sale de fase al atacar y durante 2 s tras recibir un Explosivo.';
+      '*Etéreo*: en fase, Proyectil y Cuerpo a cuerpo lo atraviesan y Explosivo causa -50%. Se vuelve sólido al atacar, Enraizado y durante 2 s tras recibir un Explosivo.';
 
   @override
   String get manualFoesShields =>
@@ -2366,7 +2367,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get manualStatusBurning => '*Quemando*: 3 de daño por segundo.';
 
   @override
-  String get manualStatusWet => '*Mojado*: actúa a la mitad de velocidad.';
+  String get manualStatusWet =>
+      '*Mojado*: mitad de velocidad. Algunas cartas de choque lo aturden.';
 
   @override
   String get manualStatusStunned => '*Aturdido*: no se mueve ni ataca.';
@@ -2426,7 +2428,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get manualMapBattle => '*Combate*: 20 Créditos y una carta.';
 
   @override
-  String get manualMapElite => '*Élite*: 40 Créditos y una reliquia.';
+  String get manualMapElite =>
+      '*Élite*: 40 Créditos, una carta y una reliquia.';
 
   @override
   String get manualMapEvent => '*Evento*: decisiones. Puede haber lucha.';
@@ -2438,7 +2441,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get manualMapShop => '*Tienda*: compra o elimina cartas.';
 
   @override
-  String get manualMapBoss => '*Jefe*: elige 1 de 3 reliquias.';
+  String get manualMapBoss =>
+      '*Jefe*: 40 Créditos, una carta rara y 1 de 3 reliquias.';
 
   @override
   String get manualMapFloors =>
@@ -2450,7 +2454,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get manualMapBossHeal =>
-      'Al vencer al jefe, recuperas *75%* del HP que faltaba.';
+      'Al empezar un nuevo acto, recuperas *75%* del HP que faltaba.';
 
   @override
   String get manualRestShopTitle => 'Descanso y tienda';
@@ -2640,6 +2644,25 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get manualTipsLeanDeck =>
       'Un mazo ligero pega fuerte: quita cartas débiles en la tienda.';
+
+  @override
+  String get manualCareerTitle => 'Carrera';
+
+  @override
+  String get manualCareerXp =>
+      'Cada partida da *XP*, ganada o no: pisos, combates, élites, jefes y la victoria.';
+
+  @override
+  String get manualCareerRanks =>
+      'El XP se suma entre partidas. Cada *rango*, de Recluta a Comandante, desbloquea cartas y reliquias nuevas.';
+
+  @override
+  String get manualCareerDecks =>
+      'Un mazo bloqueado muestra una *misión*: cúmplela para desbloquearlo.';
+
+  @override
+  String get manualCareerThreat =>
+      'Con la misión principal cumplida, elige el nivel de *Amenaza* de la partida: más difícil, más XP.';
 
   @override
   String get gameJackInBattle => 'BATTLE';

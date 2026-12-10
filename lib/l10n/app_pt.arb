@@ -2799,14 +2799,14 @@
     "description": "Manual. Em todos os textos do manual, trechos entre *asteriscos* aparecem em amarelo (o negrito do livreto): mantenha os asteriscos na tradução."
   },
   "manualMissionActs": "Cada partida tem *3 Atos*. Em cada um você sobe um mapa até o chefe no topo.",
-  "manualMissionDeck": "Você luta com um *deck de cartas* que cresce a cada vitória. ",
+  "manualMissionDeck": "Você luta com um *deck de cartas* que cresce a cada vitória.",
   "manualControlsTitle": "Controles",
   "@manualControlsTitle": {
     "description": "Manual: título de capítulo."
   },
   "manualControlsSwipe": "*Deslize o dedo* em qualquer lugar: a policial anda uma casa.",
   "manualControlsDrag": "*Continue arrastando* sem soltar para andar mais.",
-  "manualControlsTap": "*Toque numa carta* para usá-la.",
+  "manualControlsTap": "*Toque numa carta* para usá-la. *Segure* para lê-la: a luta pausa.",
   "manualControlsTwoFingers": "Dá para segurar uma carta com um dedo e deslizar com outro.",
   "manualControlsKeyboard": "Teclado e mouse: *setas* ou *WASD* movem. *Passe o mouse* numa carta para lê-la; *clique e solte* nela para usar.",
   "@manualControlsKeyboard": {
@@ -2818,7 +2818,7 @@
   "@manualBattleTitle": {
     "description": "Manual: título de capítulo."
   },
-  "manualBattleGrid": "Grade de *6×3*. As 3 colunas da esquerda (moldura vermelha) são suas; você só anda por elas.",
+  "manualBattleGrid": "Grade de *6×3*: 2 colunas suas (vermelhas), 2 neutras (cinza) e 2 dos inimigos (azuis). Você anda pelas suas e pelas neutras.",
   "manualBattleFacing": "A policial atira e golpeia sempre para a direita.",
   "manualBattleWarning": "Painéis em vermelho e o *sinal de alerta* piscando sobre o inimigo avisam onde e quando o ataque vai cair.",
   "manualBattleTurn": "A cada *10 s* o medidor de turno enche: a mão vai para o descarte e você compra *5 cartas*.",
@@ -2857,10 +2857,10 @@
   },
   "manualFoesMachine": "*Máquina*: Projétil -50%; Energia +100%.",
   "manualFoesOrganic": "*Orgânico*: Projétil +50%; Energia -50%.",
-  "manualFoesEthereal": "*Etéreo*: enquanto em fase, Projétil e Corpo-a-corpo o atravessam e Explosivo causa -50%. Sai de fase quando ataca e por 2 s depois de levar um Explosivo.",
+  "manualFoesEthereal": "*Etéreo*: em fase, Projétil e Corpo-a-corpo o atravessam e Explosivo causa -50%. Fica sólido ao atacar, Enraizado e por 2 s depois de levar um Explosivo.",
   "manualFoesShields": "Escudos frontais só param *tiros retos* de frente: Corpo-a-corpo e Explosivo passam. O Pulso EMP os derruba.",
   "manualStatusBurning": "*Queimando*: 3 de dano por segundo.",
-  "manualStatusWet": "*Molhado*: age na metade da velocidade.",
+  "manualStatusWet": "*Molhado*: metade da velocidade. Algumas cartas de choque o atordoam.",
   "manualStatusStunned": "*Atordoado*: não anda, não ataca.",
   "manualStatusRooted": "*Enraizado*: não anda, mas ataca.",
   "manualStatusMarked": "*Marcado*: +5 de dano em cada acerto.",
@@ -2884,14 +2884,14 @@
     "description": "Manual: título de capítulo."
   },
   "manualMapBattle": "*Combate*: 20 Créditos e uma carta.",
-  "manualMapElite": "*Elite*: 40 Créditos e uma relíquia.",
+  "manualMapElite": "*Elite*: 40 Créditos, uma carta e uma relíquia.",
   "manualMapEvent": "*Evento*: escolhas. Pode ter luta.",
   "manualMapRest": "*Fogueira*: descanse ou melhore.",
   "manualMapShop": "*Loja*: compre ou remova cartas.",
-  "manualMapBoss": "*Chefe*: escolha 1 entre 3 relíquias.",
+  "manualMapBoss": "*Chefe*: 40 Créditos, uma carta rara e 1 de 3 relíquias.",
   "manualMapFloors": "16 andares. O primeiro é sempre combate; o último, uma fogueira antes do chefe. Arraste o mapa para ver tudo.",
   "manualMapRewards": "Após cada vitória, escolha *1 entre 3 cartas* (ou nenhuma). Elites dão cartas melhores; o chefe, só raras.",
-  "manualMapBossHeal": "Vencido o chefe, você recupera *75%* do HP que faltava.",
+  "manualMapBossHeal": "Ao começar um novo ato, você recupera *75%* do HP que faltava.",
   "manualRestShopTitle": "Fogueira e loja",
   "@manualRestShopTitle": {
     "description": "Manual: título de capítulo."
@@ -3000,6 +3000,26 @@
   "manualTipsKinds": "Energia contra Máquinas, Projétil contra Orgânicos.",
   "manualTipsChains": "*Monte correntes*: 3 da mesma família deixam um status.",
   "manualTipsLeanDeck": "Deck enxuto bate forte: remova cartas fracas na loja.",
+  "manualCareerTitle": "Carreira",
+  "@manualCareerTitle": {
+    "description": "Manual: título de capítulo."
+  },
+  "manualCareerXp": "Toda run dá *XP*, vencida ou não: andares, batalhas, elites, chefes e a vitória.",
+  "@manualCareerXp": {
+    "description": "Manual, capítulo Carreira: de onde vem o XP."
+  },
+  "manualCareerRanks": "O XP soma entre as runs. Cada *patente*, de Recruta a Comandante, libera cartas e relíquias novas.",
+  "@manualCareerRanks": {
+    "description": "Manual, capítulo Carreira: patentes liberam cartas e relíquias."
+  },
+  "manualCareerDecks": "Um deck bloqueado mostra uma *missão*: cumpra-a para liberá-lo.",
+  "@manualCareerDecks": {
+    "description": "Manual, capítulo Carreira: as missões (comendas) liberam decks."
+  },
+  "manualCareerThreat": "Com a missão principal cumprida, escolha o nível de *Ameaça* da run: mais difícil, mais XP.",
+  "@manualCareerThreat": {
+    "description": "Manual, capítulo Carreira: Nível de Ameaça."
+  },
   "gameJackInBattle": "BATTLE",
   "@gameJackInBattle": {
     "description": "Palavra grande da animação de entrada numa batalha comum."

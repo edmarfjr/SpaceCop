@@ -2240,7 +2240,8 @@ class AppLocalizationsEn extends AppLocalizations {
       '*Keep dragging* without lifting to move further.';
 
   @override
-  String get manualControlsTap => '*Tap a card* to use it.';
+  String get manualControlsTap =>
+      '*Tap a card* to use it. *Hold* it to read it: the fight pauses.';
 
   @override
   String get manualControlsTwoFingers =>
@@ -2263,7 +2264,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manualBattleGrid =>
-      'A *6×3* grid. The 3 left columns (red frame) are yours; you only move on them.';
+      'A *6×3* grid: 2 columns are yours (red), 2 neutral (gray), 2 the enemies\' (blue). You walk on yours and the neutral ones.';
 
   @override
   String get manualBattleFacing =>
@@ -2324,7 +2325,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manualFoesEthereal =>
-      '*Ethereal*: while phased, Projectile and Melee pass through it and Explosive deals -50%. It leaves phase while attacking and for 2 s after taking an Explosive.';
+      '*Ethereal*: while phased, Projectile and Melee pass through it and Explosive deals -50%. It turns solid while attacking, while Rooted and for 2 s after taking an Explosive.';
 
   @override
   String get manualFoesShields =>
@@ -2334,7 +2335,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get manualStatusBurning => '*Burning*: 3 damage per second.';
 
   @override
-  String get manualStatusWet => '*Wet*: acts at half speed.';
+  String get manualStatusWet => '*Wet*: half speed. Some shock cards stun it.';
 
   @override
   String get manualStatusStunned => '*Stunned*: can\'t move or attack.';
@@ -2391,7 +2392,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get manualMapBattle => '*Battle*: 20 Credits and a card.';
 
   @override
-  String get manualMapElite => '*Elite*: 40 Credits and a relic.';
+  String get manualMapElite => '*Elite*: 40 Credits, a card and a relic.';
 
   @override
   String get manualMapEvent => '*Event*: choices. May have a fight.';
@@ -2403,7 +2404,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get manualMapShop => '*Shop*: buy or remove cards.';
 
   @override
-  String get manualMapBoss => '*Boss*: pick 1 of 3 relics.';
+  String get manualMapBoss =>
+      '*Boss*: 40 Credits, a rare card and 1 of 3 relics.';
 
   @override
   String get manualMapFloors =>
@@ -2415,7 +2417,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manualMapBossHeal =>
-      'Once the boss falls, you recover *75%* of your missing HP.';
+      'When a new act starts, you recover *75%* of your missing HP.';
 
   @override
   String get manualRestShopTitle => 'Campfire and shop';
@@ -2607,6 +2609,25 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get manualTipsLeanDeck =>
       'A lean deck hits hard: remove weak cards at the shop.';
+
+  @override
+  String get manualCareerTitle => 'Career';
+
+  @override
+  String get manualCareerXp =>
+      'Every run gives *XP*, won or lost: floors, battles, elites, bosses and victory.';
+
+  @override
+  String get manualCareerRanks =>
+      'XP adds up across runs. Each *rank*, from Recruit to Commander, unlocks new cards and relics.';
+
+  @override
+  String get manualCareerDecks =>
+      'A locked deck shows a *mission*: complete it to unlock the deck.';
+
+  @override
+  String get manualCareerThreat =>
+      'Once the main mission is done, pick the run\'s *Threat* level: harder, more XP.';
 
   @override
   String get gameJackInBattle => 'BATTLE';
