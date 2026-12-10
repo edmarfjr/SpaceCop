@@ -6604,6 +6604,12 @@ abstract class AppLocalizations {
   /// **'Liberada na patente {rank} ({xp} XP de carreira)'**
   String compendiumLockedHint(String rank, int xp);
 
+  /// Configurações: liga e desliga o filtro de TV antiga (CRT) sobre todas as telas.
+  ///
+  /// In pt, this message translates to:
+  /// **'CRT'**
+  String get settingsCrt;
+
   /// Configurações: ligado, a próxima run começa com o tutorial de combate.
   ///
   /// In pt, this message translates to:

@@ -150,7 +150,7 @@ class BattleWorld extends World
       battle: battle,
       sprites: game.sprites,
       tutorial: tutorial,
-      lateActs: game.run.act >= 2,
+      act: act,
       position: GridComponent.origin,
     );
     await add(_grid);

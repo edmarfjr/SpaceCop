@@ -193,7 +193,7 @@ class MobileCannonBehavior extends EnemyBehavior {
           enemy.state = EnemyState.moving;
         }
       case EnemyState.moving:
-        battle.tryMove(enemy, GridPos(0, (battle.aimPos.y - enemy.pos.y).sign));
+        _stepTowardRow(enemy, battle, (battle.aimPos.y - enemy.pos.y).sign);
         enemy
           ..moveTimer = def.moveTicks
           ..state = EnemyState.idle;
@@ -865,9 +865,29 @@ bool _seekRow(EnemyFighter enemy, BattleState battle, int moveTicks) {
   if (dy == 0) return false;
   if (enemy.moveTimer-- <= 0) {
     enemy.moveTimer = moveTicks;
-    battle.tryMove(enemy, GridPos(0, dy));
+    // Boxed in (no step at all): attacks from where it stands instead of
+    // freezing in place.
+    if (!_stepTowardRow(enemy, battle, dy) && !enemy.attacking) return false;
   }
   return true;
+}
+
+/// One step toward the row [dy] away. When the panel above/below is
+/// blocked (another unit, a hole, the other side), it sidesteps instead,
+/// preferring a column whose panel toward the row is free, so it can go
+/// around the blocker on the next step. False when it couldn't move at all.
+bool _stepTowardRow(EnemyFighter enemy, BattleState battle, int dy) {
+  final vertical = GridPos(0, dy);
+  if (battle.tryMove(enemy, vertical)) return true;
+  final sides = [const GridPos(1, 0), const GridPos(-1, 0)]
+    ..shuffle(battle.random);
+  bool opens(GridPos side) =>
+      battle.canEnter(enemy, enemy.pos + side + vertical);
+  sides.sort((a, b) => (opens(b) ? 1 : 0).compareTo(opens(a) ? 1 : 0));
+  for (final side in sides) {
+    if (battle.tryMove(enemy, side)) return true;
+  }
+  return false;
 }
 
 /// One step every [moveTicks] away from the player: off their row, toward

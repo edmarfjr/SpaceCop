@@ -44,6 +44,16 @@ class GameSettings {
 
   static const _debugKey = 'debug';
 
+  /// The CRT filter over every screen (see CrtFilter). On by default.
+  final ValueNotifier<bool> crt = ValueNotifier(true);
+
+  static const _crtKey = 'crt';
+
+  void setCrt(bool value) {
+    crt.value = value;
+    _prefs?.setBool(_crtKey, value);
+  }
+
   void setDebug(bool value) {
     debug.value = value;
     _prefs?.setBool(_debugKey, value);
@@ -54,6 +64,7 @@ class GameSettings {
     try {
       final prefs = _prefs = await SharedPreferences.getInstance();
       debug.value = prefs.getBool(_debugKey) ?? false;
+      crt.value = prefs.getBool(_crtKey) ?? true;
       final code = prefs.getString('language');
       value = GameLanguage.values.firstWhere(
         (l) => l.name == code,

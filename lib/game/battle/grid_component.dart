@@ -19,7 +19,7 @@ class GridComponent extends PositionComponent {
     required this.battle,
     required this.sprites,
     this.tutorial,
-    this.lateActs = false,
+    this.act = 1,
     super.position,
   }) : super(
          size: Vector2(
@@ -35,8 +35,9 @@ class GridComponent extends PositionComponent {
   /// drawn with the panels, so the fighters stand over it.
   final CombatTutorial? tutorial;
 
-  /// Acts 2 and 3: normal panels use [GameSprites.panel2].
-  final bool lateActs;
+  /// The run's act: acts 2 and 3 draw normal panels with their own
+  /// sprite ([GameSprites.panel2], [GameSprites.panel3]).
+  final int act;
 
   /// The tutorial's frame, inside the cell like a selection frame.
   static final _target = Paint()
@@ -98,8 +99,12 @@ class GridComponent extends PositionComponent {
         final topLeft = cellTopLeft(pos);
         final panel = battle.panelAt(pos);
         // The panel's state, then the owner's frame over it.
-        (lateActs && panel.state == PanelState.normal
-                ? sprites.panel2
+        (panel.state == PanelState.normal
+                ? switch (act) {
+                    1 => sprites.panel(PanelState.normal),
+                    2 => sprites.panel2,
+                    _ => sprites.panel3,
+                  }
                 : sprites.panel(panel.state))
             .render(canvas, position: topLeft, size: panelSize);
         sprites

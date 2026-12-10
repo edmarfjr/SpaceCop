@@ -436,8 +436,11 @@ abstract final class SpriteFiles {
     Team.neutral: 'panels/panel_panelNeutro.png',
   };
 
-  /// Normal panel for acts 2 and 3, in place of [panels]' normal one.
+  /// Normal panel for act 2, in place of [panels]' normal one.
   static const panel2 = 'panels/panel2_panel2_0.png';
+
+  /// Normal panel for act 3, in place of [panels]' normal one.
+  static const panel3 = 'panels/panel3.png';
 
   static const panels = <PanelState, String>{
     PanelState.normal: 'panels/panel_panel.png',
@@ -612,6 +615,7 @@ abstract final class SpriteFiles {
     ...held.values,
     ...panels.values,
     panel2,
+    panel3,
     ...panelFrames.values,
     ...statuses.values,
     ...relics.values,
@@ -965,6 +969,7 @@ class GameSprites {
 
   Sprite panel(PanelState state) => _file(SpriteFiles.panels[state]!);
   late final Sprite panel2 = _file(SpriteFiles.panel2);
+  late final Sprite panel3 = _file(SpriteFiles.panel3);
 
   Sprite panelFrame(Team side) => _file(SpriteFiles.panelFrames[side]!);
 

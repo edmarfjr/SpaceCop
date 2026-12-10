@@ -1084,6 +1084,7 @@
   "careerThreatUnlocked": "¡Amenaza {level} desbloqueada!",
   "compendiumLockedShort": "Rango\n{level}",
   "compendiumLockedHint": "Se desbloquea en el rango {rank} ({xp} XP de carrera)",
+  "settingsCrt": "CRT",
   "settingsTutorial": "Tutorial",
   "settingsTutorialOff": "Desactivado",
   "tutorialCentral": "> CENTRAL",

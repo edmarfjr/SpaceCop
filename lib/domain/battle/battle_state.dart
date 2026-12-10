@@ -1070,7 +1070,7 @@ class BattleState {
   bool boostNextGauge = false;
 
   /// Extra gauge speed, in percent, for the rest of the battle (Gerador de
-  /// Energia).
+  /// Energia; copies multiply).
   int gaugeSpeedBonus = 0;
 
   /// The next chip counts twice in the chain (Sobrecarga).
@@ -2085,7 +2085,10 @@ class BattleState {
         energyMax += amount;
         energyGlowTicks = energyGlowLength;
       case GaugeSpeedEffect(:final percent):
-        gaugeSpeedBonus += percent;
+        // Copies multiply: +20% twice is ×1.2 × 1.2 = +44%, so every copy
+        // cuts the fill time by the same share.
+        gaugeSpeedBonus =
+            ((100 + gaugeSpeedBonus) * (100 + percent) / 100 - 100).round();
         gaugeGlowTicks = energyGlowLength;
       case BurstEffect(:final count, :final gapTicks):
         final from = _homingCell;

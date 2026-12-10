@@ -262,6 +262,24 @@ class _SettingsOverlayState extends State<SettingsOverlay> {
                 ),
               ),
             ),
+            // CRT: the retro TV filter over every screen.
+            Row(
+              children: [
+                _RowLabel(l10n.settingsCrt),
+                PetButton(
+                  label: l10n.settingsOn,
+                  selected: _settings.crt.value,
+                  onPressed: () => setState(() => _settings.setCrt(true)),
+                ),
+                const SizedBox(width: Space.sm),
+                PetButton(
+                  label: l10n.settingsTutorialOff,
+                  selected: !_settings.crt.value,
+                  onPressed: () => setState(() => _settings.setCrt(false)),
+                ),
+              ],
+            ),
+            const SizedBox(height: Space.sm),
             // DEBUG: on, every card, relic and deck is open.
             Row(
               children: [

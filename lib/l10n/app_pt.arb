@@ -4010,6 +4010,8 @@
     "description": "Faixa ao tocar numa carta bloqueada no Compêndio.",
     "placeholders": {"rank": {"type": "String"}, "xp": {"type": "int"}}
   },
+  "settingsCrt": "CRT",
+  "@settingsCrt": {"description": "Configurações: liga e desliga o filtro de TV antiga (CRT) sobre todas as telas."},
   "settingsTutorial": "Tutorial",
   "settingsTutorialOff": "Desligado",
   "@settingsTutorial": {"description": "Configurações: ligado, a próxima run começa com o tutorial de combate."},

@@ -1084,6 +1084,7 @@
   "careerThreatUnlocked": "Threat {level} unlocked!",
   "compendiumLockedShort": "Rank\n{level}",
   "compendiumLockedHint": "Unlocked at rank {rank} ({xp} career XP)",
+  "settingsCrt": "CRT",
   "settingsTutorial": "Tutorial",
   "settingsTutorialOff": "Off",
   "tutorialCentral": "> HQ",

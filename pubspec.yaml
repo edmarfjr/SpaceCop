@@ -84,6 +84,10 @@ flutter:
     - assets/audio/sfx/
     - assets/audio/music/
 
+  # CRT filter over every screen (see lib/ui/crt_filter.dart).
+  shaders:
+    - shaders/crt.frag
+
   fonts:
     - family: Pixel
       fonts:

@@ -11,6 +11,7 @@ import 'game/star_cop_game.dart';
 import 'game/tutorial_progress.dart';
 import 'l10n/l10n.dart';
 import 'ui/components/components.dart';
+import 'ui/crt_filter.dart';
 import 'ui/overlays/battle_hud.dart';
 import 'ui/overlays/compendium.dart';
 import 'ui/overlays/event_overlay.dart';
@@ -39,6 +40,7 @@ Future<void> main() async {
   await BestiaryProgress.instance.init();
   await CareerProgress.instance.init();
   await TutorialProgress.instance.init();
+  await CrtFilter.load();
   runApp(const StarCopApp());
 }
 
@@ -70,6 +72,12 @@ class _StarCopAppState extends State<StarCopApp> {
     // scroll sideways (Compêndio filters, relics) have no other way.
     scrollBehavior: const MaterialScrollBehavior().copyWith(
       dragDevices: PointerDeviceKind.values.toSet(),
+    ),
+    // The CRT filter goes over everything the app draws, every screen and
+    // dialog included.
+    builder: (context, child) => ValueListenableBuilder(
+      valueListenable: GameSettings.instance.crt,
+      builder: (context, crt, _) => CrtFilter(enabled: crt, child: child!),
     ),
     home: Scaffold(
       backgroundColor: Pico.black,

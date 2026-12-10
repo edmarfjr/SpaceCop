@@ -3714,6 +3714,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get settingsCrt => 'CRT';
+
+  @override
   String get settingsTutorial => 'Tutorial';
 
   @override
