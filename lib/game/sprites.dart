@@ -33,6 +33,17 @@ abstract final class SpriteFiles {
   static final enemyGunTips = <String, Vector2>{
     'actors/inimigos_turret.png': Vector2(5, 6),
     'actors/inimigos2_droneLaser.png': Vector2(10.5, 7.5),
+    'actors/Tank.png': Vector2(11, 24),
+  };
+
+  /// Where each enemy's lobbed attacks leave from, in its attack frame's art
+  /// pixels from the frame's top-left corner (like [enemyGunTips]): a
+  /// raised hand, a cannon's mouth. Enemies missing here throw from the
+  /// center of their panel.
+  static final enemyLobOrigins = <String, Vector2>{
+    'actors/inimigos_Artilharia.png': Vector2(4, 9),
+    'actors/inimigos_gruntArt.png': Vector2(7, 11),
+    'actors/Tank.png': Vector2(28, 13),
   };
 
   /// Frames side by side, square: idle (also moving), attack. The older art
@@ -983,6 +994,12 @@ class GameSprites {
   /// edge of its gun's tip (see [_findEnemyGunTip]).
   Vector2? enemyGunTip(EnemyDef def) =>
       _barrelTips[SpriteFiles.enemies[def] ?? SpriteFiles._fallback];
+
+  /// Where [def] throws its lobs from, in its frame's art pixels; null to
+  /// throw from the center of its panel (see [SpriteFiles.enemyLobOrigins]).
+  Vector2? enemyLobOrigin(EnemyDef def) =>
+      SpriteFiles.enemyLobOrigins[SpriteFiles.enemies[def] ??
+          SpriteFiles._fallback];
 
   Sprite panel(PanelState state) => _file(SpriteFiles.panels[state]!);
   late final Sprite panel2 = _file(SpriteFiles.panel2);

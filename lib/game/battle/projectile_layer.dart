@@ -48,6 +48,25 @@ class ProjectileLayer extends Component with ParentIsA<GridComponent> {
   /// Peak height of a lob, in px above the straight line.
   static const double lobHeight = 28;
 
+  /// Where [lob] leaves from: the point of its thrower's art set in
+  /// [SpriteFiles.enemyLobOrigins], else the center of its panel.
+  static Vector2 lobFrom(
+    LobView lob,
+    GridComponent grid,
+    GameSprites sprites,
+    FighterComponent? Function(Fighter fighter) viewOf,
+  ) {
+    if (lob.from case final EnemyFighter enemy) {
+      final origin = sprites.enemyLobOrigin(enemy.def);
+      final view = viewOf(enemy);
+      if (origin != null && view != null) {
+        final topLeft = view.position - Vector2(view.size.x / 2, view.size.y);
+        return topLeft + origin * FighterComponent.artScale;
+      }
+    }
+    return grid.cellCenter(lob.from.pos);
+  }
+
   /// Where a lob is at [t] (0 to 1) of its flight from [from] to [to].
   static Vector2 lobAt(Vector2 from, Vector2 to, double t) =>
       from + (to - from) * t - Vector2(0, lobHeight * 4 * t * (1 - t));
@@ -187,7 +206,7 @@ class ProjectileLayer extends Component with ParentIsA<GridComponent> {
     }
     for (final lob in battle.lobs) {
       if (lob.to.y != row || lob.lob == Lob.self) continue;
-      final from = parent.cellCenter(lob.from.pos);
+      final from = lobFrom(lob, parent, sprites, viewOf);
       final to = parent.cellCenter(lob.to);
       final t = 1 - lob.ticksLeft / lob.flightTicks;
       final at = lobAt(from, to, t);

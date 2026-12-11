@@ -648,7 +648,7 @@ class ChipFxLayer extends Component with ParentIsA<GridComponent> {
       if (lob.lob != Lob.rocket) continue;
       final t = 1 - lob.ticksLeft / lob.flightTicks;
       final at = ProjectileLayer.lobAt(
-        parent.cellCenter(lob.from.pos),
+        ProjectileLayer.lobFrom(lob, parent, sprites, viewOf),
         parent.cellCenter(lob.to),
         t,
       );
