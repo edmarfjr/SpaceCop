@@ -518,6 +518,7 @@ List<(String, List<(EnemyDef, String)>)> _foes(AppLocalizations l) => [
       (Enemies.sentinel, l.manualFoeSentinel),
       (Enemies.scarab, l.manualFoeScarab),
       (Enemies.leaper, l.manualFoeLeaper),
+      (Enemies.laserDrone, l.manualFoeLaserDrone),
     ],
   ),
   (
@@ -527,6 +528,7 @@ List<(String, List<(EnemyDef, String)>)> _foes(AppLocalizations l) => [
       (Enemies.ruinGolem, l.manualFoeRuinGolem),
       (Enemies.priestess, l.manualFoePriestess),
       (Enemies.portal, l.manualFoePortal),
+      (Enemies.etChampion, l.manualFoeEtChampion),
     ],
   ),
   (
@@ -627,15 +629,15 @@ List<_Chapter> _book() => [
       l.manualFoesShields,
     ]),
     (s, l) => _grid([
-        for (final (status, text) in [
-          (Status.burning, l.manualStatusBurning),
-          (Status.wet, l.manualStatusWet),
-          (Status.stunned, l.manualStatusStunned),
-          (Status.rooted, l.manualStatusRooted),
-          (Status.marked, l.manualStatusMarked),
-          (Status.regen, l.manualStatusRegen),
-        ])
-          _item(SheetSprite(sprite: s.status(status)), text),
+      for (final (status, text) in [
+        (Status.burning, l.manualStatusBurning),
+        (Status.wet, l.manualStatusWet),
+        (Status.stunned, l.manualStatusStunned),
+        (Status.rooted, l.manualStatusRooted),
+        (Status.marked, l.manualStatusMarked),
+        (Status.regen, l.manualStatusRegen),
+      ])
+        _item(SheetSprite(sprite: s.status(status)), text),
     ]),
   ]),
   _Chapter((l) => l.manualTerrainTitle, [

@@ -37,8 +37,12 @@ class PauseOverlay extends StatelessWidget {
                 (l10n.pauseViewDeck, game.showDeck),
                 (l10n.commonManual, game.openManualOverRun),
                 (l10n.commonSettings, game.openSettings),
-                // Saved: "Continuar" on the title screen picks it up.
-                (l10n.commonMainMenu, game.saveAndQuit),
+                // An Arena fight isn't saved: back to its screen.
+                if (game.inArena)
+                  (l10n.arenaLeave, game.leaveArenaBattle)
+                else
+                  // Saved: "Continuar" on the title screen picks it up.
+                  (l10n.commonMainMenu, game.saveAndQuit),
               ].indexed)
                 PetButton(label: label, autofocus: i == 0, onPressed: action),
               if (game.tutorial != null)
@@ -51,15 +55,16 @@ class PauseOverlay extends StatelessWidget {
                     builder: (_) => _SkipTutorialDialog(game: game),
                   ),
                 ),
-              PetButton(
-                label: l10n.pauseAbandon,
-                variant: PetButtonVariant.danger,
-                onPressed: () => showDialog<void>(
-                  context: context,
-                  barrierColor: AppColors.scrim,
-                  builder: (_) => _AbandonDialog(game: game),
+              if (!game.inArena)
+                PetButton(
+                  label: l10n.pauseAbandon,
+                  variant: PetButtonVariant.danger,
+                  onPressed: () => showDialog<void>(
+                    context: context,
+                    barrierColor: AppColors.scrim,
+                    builder: (_) => _AbandonDialog(game: game),
+                  ),
                 ),
-              ),
             ],
           ),
         ],

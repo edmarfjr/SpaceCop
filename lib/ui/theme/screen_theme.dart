@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'button_style.dart';
+import 'metrics.dart';
+import 'palette.dart';
 import 'typography.dart';
 
 /// Compact Material theme for widgets inside the virtual screen: no minimum
@@ -14,6 +16,18 @@ ThemeData screenTheme(ThemeData base) {
     textButtonTheme: TextButtonThemeData(style: buttonStyle),
     outlinedButtonTheme: OutlinedButtonThemeData(style: buttonStyle),
     filledButtonTheme: FilledButtonThemeData(style: buttonStyle),
-    tooltipTheme: const TooltipThemeData(textStyle: GbText.small),
+    // Material's default tooltip is a light box, which hid the game's
+    // light text: a dark PET box instead.
+    tooltipTheme: TooltipThemeData(
+      textStyle: GbText.small,
+      padding: const EdgeInsets.symmetric(
+        horizontal: Space.md,
+        vertical: Space.xs,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.backgroundInset,
+        border: Border.all(color: AppColors.frame, width: Stroke.thin),
+      ),
+    ),
   );
 }

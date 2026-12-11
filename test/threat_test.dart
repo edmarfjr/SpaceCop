@@ -31,11 +31,8 @@ void main() {
     expect(hard.maxHp, easy.maxHp - 10);
     expect(hard.hp, hard.maxHp);
     expect(RunState(deck: [], threat: 1).maxHp, easy.maxHp);
-    int credits(RunState run) => run
-        .battleSpoils(elite: false)
-        .whereType<CreditsSpoil>()
-        .single
-        .amount;
+    int credits(RunState run) =>
+        run.battleSpoils(elite: false).whereType<CreditsSpoil>().single.amount;
     expect(credits(hard), (credits(easy) * 0.75).round());
     expect(RunState.fromJson(hard.toJson()).threat, maxThreat);
   });

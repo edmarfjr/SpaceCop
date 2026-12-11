@@ -24,14 +24,14 @@ out vec4 fragColor;
 const vec2 kWarp = vec2(1.0 / 64.0, 1.0 / 40.0);
 // Scanline sharpness: -8 soft, -16 hard. kScanFloor keeps the gap between
 // lines from going fully black.
-const float kHardScan = -10.0;
-const float kScanFloor = 0.38;
+const float kHardScan = -6.0;
+const float kScanFloor = 0.6;
 // Shadow mask: darkness of the two other phosphors, light of the lit one.
-const float kMaskDark = 0.72;
-const float kMaskLight = 1.22;
+const float kMaskDark = 0.8;
+const float kMaskLight = 1.1;
 // Compensates the light the scanlines and the mask take away.
 const float kBrightBoost = 1.32;
-const float kBloom = 0.22;
+const float kBloom = 0.15;
 const float kAberration = 0.0028;
 const float kCorner = 0.035;
 

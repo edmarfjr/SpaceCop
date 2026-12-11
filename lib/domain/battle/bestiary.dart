@@ -1,4 +1,5 @@
 import '../../l10n/l10n.dart';
+import '../grid.dart';
 import 'enemies.dart';
 
 /// Where an enemy shows up, which sets how many fights unlock its entry.
@@ -56,8 +57,10 @@ class FoeEntry {
     'sentinel' => tr.bestiarySentinelDesc,
     'scarab' => tr.bestiaryScarabDesc,
     'leaper' => tr.bestiaryLeaperDesc,
+    'laserDrone' => tr.bestiaryLaserDroneDesc,
     'etRider' => tr.bestiaryEtRiderDesc,
     'ruinGolem' => tr.bestiaryRuinGolemDesc,
+    'etChampion' => tr.bestiaryEtChampionDesc,
     'priestess' => tr.bestiaryPriestessDesc,
     'portal' => tr.bestiaryPortalDesc,
     'tribeKing' => tr.bestiaryTribeKingDesc,
@@ -104,10 +107,12 @@ abstract final class Bestiary {
     FoeEntry('sentinel', Enemies.sentinel, 2, FoeTier.common),
     FoeEntry('scarab', Enemies.scarab, 2, FoeTier.common),
     FoeEntry('leaper', Enemies.leaper, 2, FoeTier.common),
+    FoeEntry('laserDrone', Enemies.laserDrone, 2, FoeTier.common),
     FoeEntry('etRider', Enemies.etRider, 2, FoeTier.elite),
     FoeEntry('ruinGolem', Enemies.ruinGolem, 2, FoeTier.elite),
     FoeEntry('priestess', Enemies.priestess, 2, FoeTier.elite),
     FoeEntry('portal', Enemies.portal, 2, FoeTier.elite),
+    FoeEntry('etChampion', Enemies.etChampion, 2, FoeTier.elite),
     FoeEntry('tribeKing', Enemies.tribeKing, 2, FoeTier.boss),
     FoeEntry('highPriest', Enemies.highPriest, 2, FoeTier.boss),
     FoeEntry('serpent', Enemies.serpent, 2, FoeTier.boss),
@@ -128,4 +133,71 @@ abstract final class Bestiary {
     }
     return null;
   }
+}
+
+/// The Arena, the menu's combat test: fights picked by hand from the
+/// [Bestiary].
+abstract final class Arena {
+  /// Enemies one fight may have; a boss fights alone.
+  static const maxFoes = 3;
+
+  /// Cells tried for each enemy, in order: the enemy side first, from its
+  /// middle row, then the neutral column next to it.
+  static const _cells = [
+    GridPos(4, 1),
+    GridPos(5, 0),
+    GridPos(5, 2),
+    GridPos(4, 0),
+    GridPos(4, 2),
+    GridPos(5, 1),
+    GridPos(3, 1),
+    GridPos(3, 0),
+    GridPos(3, 2),
+  ];
+
+  /// The fight against [foes], or null if it can't be fought: none, too
+  /// many, a boss with company, or no room on the grid for all of them.
+  /// A boss brings its own fight (the Coronel's guards included).
+  static Encounter? encounter(List<FoeEntry> foes) {
+    if (foes.isEmpty || foes.length > maxFoes) return null;
+    if (foes.any((f) => f.tier == FoeTier.boss)) {
+      if (foes.length > 1) return null;
+      final boss = foes.single;
+      for (final fight in Encounters.bossesOf(boss.act)) {
+        if (identical(fight.spawns.first.def, boss.def)) return fight;
+      }
+      return null;
+    }
+    final taken = <GridPos>{};
+    final spawns = <EnemySpawn>[];
+    for (final foe in foes) {
+      final def = foe.def;
+      final minX = Encounters.minColumn(def);
+      // The neutral column (last in [_cells]) only for enemies that may
+      // walk out of the back line.
+      final cells = [
+        for (final cell in _cells)
+          if (cell.x >= minX ||
+              (minX == enemyColumn0 && cell.x == enemyColumn0 - 1))
+            cell,
+      ];
+      GridPos? spot;
+      for (final cell in cells) {
+        final covers = [for (final part in def.footprint) cell + part];
+        if (covers.every((c) => c.inBounds && !taken.contains(c))) {
+          spot = cell;
+          taken.addAll(covers);
+          break;
+        }
+      }
+      if (spot == null) return null;
+      spawns.add(EnemySpawn(def, spot));
+    }
+    return Encounter(spawns);
+  }
+
+  /// The mission whose arena the fight against [foes] is drawn in: the
+  /// latest one among them.
+  static int act(List<FoeEntry> foes) =>
+      foes.fold(1, (act, f) => f.act > act ? f.act : act);
 }

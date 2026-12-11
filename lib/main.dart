@@ -12,6 +12,7 @@ import 'game/tutorial_progress.dart';
 import 'l10n/l10n.dart';
 import 'ui/components/components.dart';
 import 'ui/crt_filter.dart';
+import 'ui/overlays/arena_overlay.dart';
 import 'ui/overlays/battle_hud.dart';
 import 'ui/overlays/compendium.dart';
 import 'ui/overlays/event_overlay.dart';
@@ -103,6 +104,7 @@ class _StarCopAppState extends State<StarCopApp> {
     Overlays.deckSelect: (game) => DeckSelectOverlay(game: game),
     Overlays.compendium: (game) => CompendiumOverlay(game: game),
     Overlays.manual: (game) => ManualOverlay(game: game),
+    Overlays.arena: (game) => ArenaOverlay(game: game),
     Overlays.pickup: (game) => PickupOverlay(game: game),
     Overlays.map: (game) => MapOverlay(game: game),
     Overlays.hud: (game) => BattleHud(game: game),

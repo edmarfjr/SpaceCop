@@ -25,7 +25,10 @@ void main() {
       seen.addAll(battle.flashes.map((f) => f.pos));
     }
     // Panels ahead of it, not only the one the player stands on.
-    final row = {for (final f in seen) if (f.y == brute.pos.y) f.x};
+    final row = {
+      for (final f in seen)
+        if (f.y == brute.pos.y) f.x,
+    };
     expect(row.length, greaterThan(1));
   });
 
@@ -43,5 +46,50 @@ void main() {
     final flash = battle.flashes.single;
     expect(flash.height, FlashHeight.shot);
     expect(flash.shot, same(shot));
+  });
+
+  test('the Nativo Campeão alternates its vertical and horizontal cuts', () {
+    final battle = _battle(Enemies.etChampion);
+    final seen = <HitFlash>{};
+    final cuts = <FlashKind>[];
+    for (var i = 0; i < 20 * ticksPerSecond && cuts.length < 3; i++) {
+      battle.tick();
+      final fresh = battle.flashes.where(seen.add).toList();
+      if (fresh.isEmpty) continue;
+      // One cut: the Espada's slash or the Arma de Haste's, swung leftward.
+      final cut = fresh.single;
+      expect(cut.mirrored, isTrue);
+      cuts.add(cut.kind);
+    }
+    expect(cuts, [FlashKind.slashH, FlashKind.slash, FlashKind.slashH]);
+  });
+
+  test('the Drone Laser fires from itself to the panel it locked', () {
+    final battle = _battle(Enemies.laserDrone);
+    final drone = battle.enemies.single;
+    final target = battle.aimPos;
+    final hp = battle.player.hp;
+    for (var i = 0; i < 6 * ticksPerSecond && battle.zaps.isEmpty; i++) {
+      battle.tick();
+    }
+    final zap = battle.zaps.single;
+    expect(zap.style, ZapStyle.redLaser);
+    expect(zap.from, drone.pos);
+    expect(zap.to, target);
+    expect(battle.player.hp, lessThan(hp));
+  });
+
+  test('the ET Guerreiro swings the Arma de Haste slash leftward', () {
+    final battle = _battle(Enemies.etWarrior);
+    final hp = battle.player.hp;
+    HitFlash? cut;
+    for (var i = 0; i < 10 * ticksPerSecond && cut == null; i++) {
+      battle.tick();
+      cut = battle.flashes.firstOrNull;
+    }
+    expect(cut!.kind, FlashKind.slashH);
+    expect(cut.mirrored, isTrue);
+    expect(battle.flashes, hasLength(1));
+    expect(battle.player.hp, lessThan(hp));
   });
 }

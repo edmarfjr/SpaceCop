@@ -99,12 +99,11 @@ class _RenderCrt extends RenderProxyBox {
   bool get isRepaintBoundary => true;
 
   @override
-  OffsetLayer updateCompositedLayer({
-    required covariant _CrtLayer? oldLayer,
-  }) => (oldLayer ?? _CrtLayer())
-    ..shader = _shader
-    ..size = size
-    ..devicePixelRatio = _devicePixelRatio;
+  OffsetLayer updateCompositedLayer({required covariant _CrtLayer? oldLayer}) =>
+      (oldLayer ?? _CrtLayer())
+        ..shader = _shader
+        ..size = size
+        ..devicePixelRatio = _devicePixelRatio;
 
   @override
   bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
@@ -121,7 +120,6 @@ class _RenderCrt extends RenderProxyBox {
       hitTest: (result, position) => child.hitTest(result, position: position),
     );
   }
-
 }
 
 /// With a shader, composites its children into an image and draws that

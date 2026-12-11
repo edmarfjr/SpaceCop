@@ -73,6 +73,17 @@ class ChipFxLayer extends Component with ParentIsA<GridComponent> {
     ..strokeWidth = 2
     ..style = PaintingStyle.stroke;
 
+  /// The Drone Laser's beam: red, with a pink core.
+  static final _redLaserEdge = Paint()
+    ..color = Pico.red
+    ..strokeWidth = 4
+    ..style = PaintingStyle.stroke;
+  static final _redLaserEdgeFill = Paint()..color = Pico.red;
+  static final _redLaserCore = Paint()
+    ..color = Pico.pink
+    ..strokeWidth = 2
+    ..style = PaintingStyle.stroke;
+
   static final _red = Paint()..color = Pico.red;
   static final _white = Paint()..color = Pico.white;
   static final _blue = Paint()..color = Pico.blue;
@@ -447,7 +458,7 @@ class ChipFxLayer extends Component with ParentIsA<GridComponent> {
     }
     for (final zap in battle.zaps) {
       final from = switch (zap.from) {
-        final GridPos pos => _zapFrom(pos),
+        final GridPos pos => _zapFrom(pos, zap.style),
         null => hand,
       };
       var to = _body(zap.to);
@@ -687,6 +698,13 @@ class ChipFxLayer extends Component with ParentIsA<GridComponent> {
           )
           ..drawLine(a, b, _laserEdge)
           ..drawLine(a, b, _laserCore);
+      case ZapStyle.redLaser:
+        final a = Offset(from.x, from.y);
+        final b = Offset(to.x, to.y);
+        canvas
+          ..drawCircle(b, _redLaserEdge.strokeWidth, _redLaserEdgeFill)
+          ..drawLine(a, b, _redLaserEdge)
+          ..drawLine(a, b, _redLaserCore);
       case ZapStyle.chain:
         _drawChain(canvas, from, to);
       case ZapStyle.tractor:
@@ -1055,12 +1073,23 @@ class ChipFxLayer extends Component with ParentIsA<GridComponent> {
     }
   }
 
-  /// Where a zap from [pos] starts: the sphere atop a Bobina Tesla, else
-  /// the body there.
-  Vector2 _zapFrom(GridPos pos) {
+  /// Where a zap from [pos] starts: the sphere atop a Bobina Tesla, an
+  /// enemy laser's gun, else the body there.
+  Vector2 _zapFrom(GridPos pos, ZapStyle style) {
     if (battle.unitAt(pos) case final Obstacle coil
         when coil.kind == ObstacleKind.tesla) {
       if (viewOf(coil) case final view?) return _coilTop(view);
+    }
+    // An enemy's laser leaves its gun, as read from its art (Drone Laser).
+    if (battle.unitAt(pos) case final EnemyFighter enemy
+        when style == ZapStyle.redLaser) {
+      final view = viewOf(enemy);
+      final tip = sprites.enemyGunTip(enemy.def);
+      if (view != null && tip != null) {
+        return view.position +
+            Vector2(-view.size.x / 2, -view.size.y) +
+            tip * FighterComponent.artScale;
+      }
     }
     return _body(pos);
   }

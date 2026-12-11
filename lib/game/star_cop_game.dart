@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../domain/battle/battle_state.dart';
+import '../domain/battle/bestiary.dart';
 import '../domain/battle/combat_tutorial.dart';
 import '../domain/battle/enemies.dart';
 import '../domain/chips/battle_chip.dart';
@@ -34,6 +35,7 @@ enum GamePhase {
   deckSelect,
   compendium,
   manual,
+  arena,
   map,
   battle,
   reward,
@@ -50,6 +52,7 @@ abstract final class Overlays {
   static const deckSelect = 'deckSelect';
   static const compendium = 'compendium';
   static const manual = 'manual';
+  static const arena = 'arena';
 
   /// Shown on top of any screen while a relic just taken asks for choices
   /// ([RunState.pending]).
@@ -78,6 +81,7 @@ abstract final class Overlays {
     GamePhase.deckSelect => deckSelect,
     GamePhase.compendium => compendium,
     GamePhase.manual => manual,
+    GamePhase.arena => arena,
     GamePhase.map => map,
     GamePhase.battle => hud,
     GamePhase.reward => reward,
@@ -244,6 +248,115 @@ class StarCopGame extends FlameGame with HasKeyboardHandlerComponents {
       : overlays.remove(Overlays.manual);
 
   void backToMenu() => _goTo(GamePhase.menu);
+
+  /// Menu, "Arena": the combat test, a fight picked by hand.
+  void openArena() => _goTo(GamePhase.arena);
+
+  /// The Arena's picks, kept for its screen when a fight ends: the deck
+  /// (null: the first one; ignored while [arenaDraft]) and the enemies.
+  StarterDeck? arenaDeck;
+  bool arenaDraft = false;
+  List<FoeEntry> arenaFoes = [];
+
+  /// The battle being played is an Arena fight: nothing it does counts for
+  /// the run, the career or the Compêndio, and it ends back on the Arena.
+  bool get inArena => _arenaFight;
+  bool _arenaFight = false;
+
+  /// The Arena fight is a boss's: the boss music and jack-in.
+  bool _arenaBoss = false;
+
+  /// The Arena's DRAFT is being picked: its last card reward starts the
+  /// fight against these enemies.
+  List<FoeEntry>? _draftFoes;
+
+  /// Card rewards of an Arena DRAFT, each one card of the deck.
+  static const draftPicks = 15;
+
+  /// Arena, "Lutar": [deck] against [foes], at full HP and with no relics,
+  /// drawn in the latest of their missions. Starts nothing if they can't
+  /// fight together ([Arena.encounter]).
+  void startArenaBattle(StarterDeck deck, List<FoeEntry> foes) {
+    if (Arena.encounter(foes) == null) return;
+    arenaDeck = deck;
+    arenaDraft = false;
+    arenaFoes = List.of(foes);
+    // A run of its own, thrown away after the fight: the saved one, if
+    // any, stays in [savedRun].
+    run = RunState(deck: deck.build());
+    _arenaFightWith(foes);
+  }
+
+  /// Arena, "Lutar" with the DRAFT: a deck built from [draftPicks] card
+  /// rewards (from the cards the career has open), one after the other on
+  /// the Arena's screen, then the fight against [foes].
+  void startArenaDraft(List<FoeEntry> foes) {
+    if (Arena.encounter(foes) == null) return;
+    arenaDraft = true;
+    arenaFoes = List.of(foes);
+    run = RunState(deck: [], lockedCards: CareerProgress.instance.lockedCards);
+    run.pending.addAll([
+      for (var i = 1; i <= draftPicks; i++)
+        CardRewardStep(tr.arenaDraftTitle(i, draftPicks), run.rollRewards(3)),
+    ]);
+    _draftFoes = List.of(foes);
+    overlays.add(Overlays.pickup);
+  }
+
+  /// The DRAFT's card rewards are on screen.
+  bool get drafting => _draftFoes != null;
+
+  /// The DRAFT's "Voltar": its picks dropped, back on the Arena's screen.
+  void cancelArenaDraft() {
+    GameAudio.instance.play(Sfx.cancel);
+    _draftFoes = null;
+    run.pending.clear();
+    overlays.removeAll([Overlays.pickup, Overlays.deck]);
+  }
+
+  /// The run's deck, made, fights [foes] at full HP.
+  void _arenaFightWith(List<FoeEntry> foes) {
+    final encounter = Arena.encounter(foes)!;
+    run
+      ..act = Arena.act(foes)
+      ..hp = run.maxHp;
+    final boss = foes.any((f) => f.tier == FoeTier.boss);
+    final elite = foes.any((f) => f.tier == FoeTier.elite);
+    _arenaFight = true;
+    _arenaBoss = boss;
+    final battle = BattleState(
+      playerHp: run.hp,
+      playerMaxHp: run.maxHp,
+      deckCards: run.deck,
+      encounter: encounter,
+      random: run.random,
+      relics: run.relics,
+      pauseOnNewHand: true,
+    );
+    _goTo(
+      GamePhase.battle,
+      world: BattleWorld(battle: battle, onFinished: _onArenaFinished),
+    );
+    jackIn = boss
+        ? (Pico.red, Pico.burgundy, foes.single.def.name.toUpperCase())
+        : elite
+        ? (Pico.orange, Pico.pumpkin, tr.gameJackInElite)
+        : (Pico.blue, Pico.royal, tr.gameJackInBattle);
+    overlays.add(Overlays.jackIn);
+  }
+
+  void _onArenaFinished(BattleState battle) => leaveArenaBattle();
+
+  /// An Arena fight ended, or was left from the pause: back to the Arena's
+  /// screen, picks kept.
+  void leaveArenaBattle() {
+    _arenaFight = false;
+    _arenaBoss = false;
+    GameAudio.instance.play(
+      battleWorld?.battle.phase == BattlePhase.won ? Sfx.reward : Sfx.cancel,
+    );
+    _goTo(GamePhase.arena);
+  }
 
   /// What the run that just ended gave the career, for its report.
   CareerGain? careerGain;
@@ -478,6 +591,10 @@ class StarCopGame extends FlameGame with HasKeyboardHandlerComponents {
     if (run.pending.isEmpty) {
       overlays.remove(Overlays.pickup);
       if (phase.value == GamePhase.map) RunSave.write(run);
+      // The DRAFT's deck is made: its fight starts.
+      final draftFoes = _draftFoes;
+      _draftFoes = null;
+      if (draftFoes != null) _arenaFightWith(draftFoes);
     }
   }
 
@@ -579,6 +696,7 @@ class StarCopGame extends FlameGame with HasKeyboardHandlerComponents {
     }
     if (next != GamePhase.menu &&
         next != GamePhase.deckSelect &&
+        next != GamePhase.arena &&
         next != GamePhase.compendium &&
         next != GamePhase.manual) {
       checkPickups();
@@ -595,10 +713,13 @@ class StarCopGame extends FlameGame with HasKeyboardHandlerComponents {
       GamePhase.menu ||
       GamePhase.deckSelect ||
       GamePhase.compendium ||
-      GamePhase.manual => Music.menu,
+      GamePhase.manual ||
+      GamePhase.arena => Music.menu,
       GamePhase.map || GamePhase.reward => Music.map,
       GamePhase.battle =>
-        run.current?.type == NodeType.boss ? Music.boss : Music.battle,
+        (_arenaFight ? _arenaBoss : run.current?.type == NodeType.boss)
+            ? Music.boss
+            : Music.battle,
       GamePhase.rest || GamePhase.shop || GamePhase.event => Music.shop,
       GamePhase.gameOver || GamePhase.victory => null,
     });

@@ -28,9 +28,11 @@ abstract final class SpriteFiles {
   /// Gun tips set by hand, in the attack frame's art pixels, for art where
   /// the leftmost pixel is not the gun (see
   /// `GameSprites._findEnemyGunTip`): the Sentinela's base sticks out
-  /// further than its barrel.
+  /// further than its barrel. The Drone Laser fires from the middle of
+  /// its eye.
   static final enemyGunTips = <String, Vector2>{
     'actors/inimigos_turret.png': Vector2(5, 6),
+    'actors/inimigos2_droneLaser.png': Vector2(10.5, 7.5),
   };
 
   /// Frames side by side, square: idle (also moving), attack. The older art
@@ -70,7 +72,9 @@ abstract final class SpriteFiles {
     Enemies.rooster: 'actors/inimigos_rooster.png',
     Enemies.twoHead: 'actors/inimigos_2HeadGrunt.png',
     Enemies.leaper: 'actors/saltador.png',
-    Enemies.ruinGolem: 'actors/bosses_colosso.png',
+    Enemies.laserDrone: 'actors/inimigos2_droneLaser.png',
+    Enemies.ruinGolem: 'actors/inimigos2_golen.png',
+    Enemies.etChampion: 'actors/inimigos2_etCampeao.png',
     Enemies.priestess: 'actors/inimigos2_etSacerdotiza.png',
     Enemies.illusion: 'actors/inimigos2_etSacerdotiza.png',
     Enemies.portal: 'chips/stasisGen.png',
@@ -117,6 +121,9 @@ abstract final class SpriteFiles {
   /// Projectiles and effects, 16x16 frames side by side.
   static const shot = 'projeteis/tiro.png';
 
+  /// Enemy shots in act 2, lobbed ones from [shotLobs] included.
+  static const shot2 = 'projeteis/tiro2.png';
+
   /// The Lança in flight, drawn like [shot] (one frame).
   static const spear = 'projeteis/lanca.png';
   static const ball = 'projeteis/bola.png';
@@ -158,6 +165,10 @@ abstract final class SpriteFiles {
     // Enemies.voidEye: 'projeteis/olhoAbismo.png',
     // Enemies.shadowFly: 'projeteis/sombraAlada.png',
   };
+
+  /// Enemies whose lobbed attacks fly as the [shot] animation ([shot2] in
+  /// act 2), upright.
+  static final shotLobs = <EnemyDef>{Enemies.ruinGolem, Enemies.energySphere};
 
   /// What the player lobs using each card, by card id. Cards missing here
   /// lob their [Lob]'s art.
@@ -584,6 +595,7 @@ abstract final class SpriteFiles {
     chipIncFrameUpgraded,
     chipRaroFrameUpgraded,
     shot,
+    shot2,
     spear,
     c4,
     ...lobs.values,
@@ -789,6 +801,11 @@ class GameSprites {
   late final List<Sprite> shot = [
     for (var i = 0; i < 2; i++) _frame(SpriteFiles.shot, i, 16),
   ];
+
+  /// [shot] for enemies in act 2.
+  late final List<Sprite> shot2 = [
+    for (var i = 0; i < 2; i++) _frame(SpriteFiles.shot2, i, 16),
+  ];
   late final Sprite spear = _file(SpriteFiles.spear);
   late final Sprite missile = _file(SpriteFiles.missile);
   late final Sprite c4 = _file(SpriteFiles.c4);
@@ -866,7 +883,7 @@ class GameSprites {
     for (var i = 0; i < 4; i++) _frame(SpriteFiles.slash, i, 48),
   ];
   late final List<Sprite> slashH = [
-    for (var i = 0; i < 4; i++) _frame(SpriteFiles.slashH, i, 32),
+    for (var i = 0; i < 4; i++) _frame(SpriteFiles.slashH, i, 40),
   ];
   late final List<Sprite> cut = [
     for (var i = 0; i < 4; i++) _frame(SpriteFiles.cut, i, 16),

@@ -143,6 +143,9 @@ class ProjectileLayer extends Component with ParentIsA<GridComponent> {
     },
   };
 
+  /// Enemy shots' frames: act 2 has its own.
+  List<Sprite> get _enemyShot => parent.act == 2 ? sprites.shot2 : sprites.shot;
+
   @override
   void update(double dt) => _frame++;
 
@@ -178,7 +181,8 @@ class ProjectileLayer extends Component with ParentIsA<GridComponent> {
         canvas.restore();
         continue;
       }
-      (shot.fx == ChipFx.spear ? sprites.spear : sprites.shot[_frame ~/ 6 % 2])
+      final frames = shot.team == Team.enemy ? _enemyShot : sprites.shot;
+      (shot.fx == ChipFx.spear ? sprites.spear : frames[_frame ~/ 6 % 2])
           .render(canvas, position: at, size: _size, anchor: Anchor.center);
     }
     for (final lob in battle.lobs) {
@@ -191,6 +195,15 @@ class ProjectileLayer extends Component with ParentIsA<GridComponent> {
         EnemyFighter(:final def) => def,
         _ => null,
       };
+      if (SpriteFiles.shotLobs.contains(enemy)) {
+        _enemyShot[_frame ~/ 6 % 2].render(
+          canvas,
+          position: at,
+          size: _size,
+          anchor: Anchor.center,
+        );
+        continue;
+      }
       final sprite = sprites.lobbed(lob.lob, chip: lob.chip, enemy: enemy);
       canvas
         ..save()
@@ -227,16 +240,14 @@ class ProjectileLayer extends Component with ParentIsA<GridComponent> {
             (HitFlash.lifetime - flash.ticksLeft) *
             sprites.slash.length ~/
             HitFlash.lifetime;
-        sprites.slash[frame.clamp(0, sprites.explosion.length - 1)].render(
+        // Swung leftward (an enemy's), it is laid out on the other side.
+        final side = flash.mirrored ? -1 : 1;
+        _drawSlash(
           canvas,
-          position: parent.cellCenter(flash.pos + const GridPos(1, 0)),
-          size:
-              sprites
-                  .slash[frame.clamp(0, sprites.explosion.length - 1)]
-                  .srcSize *
-              2,
-          anchor: Anchor.center,
-          overridePaint: tint,
+          sprites.slash[frame.clamp(0, sprites.explosion.length - 1)],
+          parent.cellCenter(flash.pos + GridPos(side, 0)),
+          tint,
+          mirrored: flash.mirrored,
         );
         continue;
       }
@@ -246,20 +257,17 @@ class ProjectileLayer extends Component with ParentIsA<GridComponent> {
             (HitFlash.lifetime - flash.ticksLeft) *
             sprites.slashH.length ~/
             HitFlash.lifetime;
+        // Swung leftward (an enemy's): its panel and the one left of it.
+        final side = flash.mirrored ? -1 : 1;
         final from = parent.cellCenter(flash.pos);
         final to =
-            parent.cellCenter(flash.pos + const GridPos(1, 0)) +
-            Vector2(0, -40);
-        sprites.slashH[frame.clamp(0, sprites.explosion.length - 1)].render(
+            parent.cellCenter(flash.pos + GridPos(side, 0)) + Vector2(0, -40);
+        _drawSlash(
           canvas,
-          position: (from + to) / 2,
-          size:
-              sprites
-                  .slashH[frame.clamp(0, sprites.explosion.length - 1)]
-                  .srcSize *
-              2,
-          anchor: Anchor.center,
-          overridePaint: tint,
+          sprites.slashH[frame.clamp(0, sprites.explosion.length - 1)],
+          (from + to) / 2,
+          tint,
+          mirrored: flash.mirrored,
         );
         continue;
       }
@@ -340,6 +348,38 @@ class ProjectileLayer extends Component with ParentIsA<GridComponent> {
         );
       }
     }
+  }
+
+  /// [sprite] at 2x centered on [at], flipped left-right if [mirrored].
+  static void _drawSlash(
+    Canvas canvas,
+    Sprite sprite,
+    Vector2 at,
+    Paint? tint, {
+    required bool mirrored,
+  }) {
+    final size = sprite.srcSize * 2;
+    if (!mirrored) {
+      sprite.render(
+        canvas,
+        position: at,
+        size: size,
+        anchor: Anchor.center,
+        overridePaint: tint,
+      );
+      return;
+    }
+    canvas
+      ..save()
+      ..translate(at.x, at.y)
+      ..scale(-1, 1);
+    sprite.render(
+      canvas,
+      size: size,
+      anchor: Anchor.center,
+      overridePaint: tint,
+    );
+    canvas.restore();
   }
 
   /// Slant of a Foice cut, in radians.

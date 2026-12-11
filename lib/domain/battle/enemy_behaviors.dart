@@ -598,7 +598,7 @@ class LavaGuardBehavior extends EnemyBehavior {
           minWarnTicks,
           () => battle.setPanel(cell, PanelState.lava),
           kind: TelegraphKind.terrain,
-          lob: Lob.ball,
+          lob: Lob.rocket,
         );
       }
     }
@@ -615,7 +615,7 @@ class LavaGuardBehavior extends EnemyBehavior {
       else if (aim.x > 0)
         aim + const GridPos(-1, 0),
     ];
-    battle.schedule(enemy, cells, ticksPerSecond, lob: Lob.ball, () {
+    battle.schedule(enemy, cells, ticksPerSecond, lob: Lob.rocket, () {
       final amount = battle.boosted(enemy, damage);
       for (final cell in cells) {
         battle.strike(cell, amount, Team.player, Element.fire);
@@ -626,8 +626,9 @@ class LavaGuardBehavior extends EnemyBehavior {
 
 /// Colosso Sísmico: hammers the player's column, cracking it (holes on the
 /// second hit), and leaves its fist stuck in column 3 as a weak point.
-/// Below half HP it steals column 2, holes last 20 s and it attacks 25%
-/// faster.
+/// Below half HP it steals area like Roubo de Área, for its side (see
+/// [BattleState.enemyStealArea]): the neutral strip moves one column toward
+/// the player. Holes then last 20 s and it attacks 25% faster.
 class ColossusBehavior extends EnemyBehavior {
   const ColossusBehavior();
 
@@ -658,13 +659,7 @@ class ColossusBehavior extends EnemyBehavior {
       enemy.stage = 1;
       battle
         ..holeReturnTicks = ragingHoleTicks
-        ..setColumnOwner(playerColumns - 1, Team.enemy);
-      for (final cell in _column(playerColumns - 1)) {
-        final unit = battle.unitAt(cell);
-        if (unit != null && unit.team == Team.player) {
-          battle.displace(unit, -1, 0, 1);
-        }
-      }
+        ..enemyStealArea();
     }
     final every = enemy.stage == 1 ? hammerEvery * 3 ~/ 4 : hammerEvery;
     if (++enemy.timer < every) return;
@@ -683,7 +678,7 @@ class ColossusBehavior extends EnemyBehavior {
     });
   }
 
-  /// Taking back column 2 stuns the Colossus.
+  /// Taking back its own side stuns the Colossus.
   @override
   void onAreaStolen(EnemyFighter enemy, BattleState battle, int x) {
     if (x < playerColumns) {
@@ -990,8 +985,12 @@ class GruntDuckBehavior extends EnemyBehavior {
 /// needed; its steps crack panels and set off mines like any move, and a
 /// hole on the way makes it fall and give up. Half a second after arriving
 /// it slashes the panel on its left, switching to its attack frame only
-/// then, and goes back to the panel it came from. Once the slash lands it goes back to a free
-/// panel of its side.
+/// then. Once the slash is over it stands there in its attack frame for
+/// [holdTicks], then walks
+/// back at the same pace, stopping on
+/// the first panel of its side or neutral one it reaches (see [_walkBack]),
+/// and its cycle
+/// starts over from there.
 ///
 /// ET Guerreiro: [reach] 2 (it also hits the panel behind the player's),
 /// faster steps and, with [flee], the first half of its cooldown spent
@@ -1025,6 +1024,16 @@ class GruntMeleeBehavior extends EnemyBehavior {
   /// Ticks per panel while walking to the player.
   static const walkStepTicks = 3;
 
+  /// Ticks it stands still where it slashed, in its attack frame, once the
+  /// attack frame is over, before walking back. None when it gave up
+  /// without slashing.
+  static const holdTicks = ticksPerSecond ~/ 2;
+
+  /// The slash landed: its attack frame lasts [holdTicks] longer, which
+  /// also keeps it from walking back meanwhile.
+  static void _hold(EnemyFighter enemy) =>
+      enemy.attackPose = attackPoseTicks + holdTicks;
+
   // Phases, kept in [EnemyFighter.stage].
   static const _wandering = 0;
   static const _walking = 1;
@@ -1045,20 +1054,9 @@ class GruntMeleeBehavior extends EnemyBehavior {
       return;
     }
     if (enemy.stage == _returning) {
+      // Held in its attack frame after a slash (see [_hold]).
       if (enemy.attacking) return;
-      final home = enemy.home;
-      final spots = _freeEnemyPanels(battle);
-      final back = home != null && spots.contains(home)
-          ? home
-          : spots.isEmpty
-          ? null
-          : spots[battle.random.nextInt(spots.length)];
-      if (back == null) return;
-      enemy
-        ..pos = back
-        ..home = null
-        ..aim = null
-        ..stage = _wandering;
+      _walkBack(enemy, battle);
       return;
     }
     if (enemy.timer > 0) {
@@ -1082,23 +1080,96 @@ class GruntMeleeBehavior extends EnemyBehavior {
       ..moveTimer = walkStepTicks - 1
       ..stage = _walking;
     battle.warn(
-      _reached(aim),
+      _reached(enemy, aim),
       (enemy.pos.x - spot.x).abs() * walkStepTicks + minWarnTicks,
       TelegraphKind.damage,
       enemy,
     );
   }
 
-  /// The panels its slash covers, aimed at [aim].
-  List<GridPos> _reached(GridPos aim) => [
+  /// The panels [enemy]'s next slash covers, aimed at [aim].
+  List<GridPos> _reached(EnemyFighter enemy, GridPos aim) => [
     for (var i = 0; i < reach; i++)
       if (aim + GridPos(-i, 0) case final cell when cell.inBounds) cell,
   ];
+
+  /// Damage of each slash.
+  int get _hitDamage => damage;
+
+  /// Arrived right of [aim]: schedules the slash. A reach of 2 (ET
+  /// Guerreiro) is drawn as the Arma de Haste's slash, swung leftward;
+  /// otherwise each panel hit flashes.
+  void _slash(EnemyFighter enemy, BattleState battle, GridPos aim) {
+    final cells = _reached(enemy, aim);
+    final polearm = reach == 2;
+    battle.schedule(enemy, cells, minWarnTicks, () {
+      GruntMeleeBehavior._hold(enemy);
+      if (polearm) {
+        battle.flashes.add(HitFlash.mirrored(aim, FlashKind.slashH));
+      }
+      for (final cell in cells) {
+        battle.strike(
+          cell,
+          _hitDamage,
+          Team.player,
+          enemy.element,
+          flash: !polearm,
+        );
+      }
+    });
+  }
 
   /// Stunned on the way: gives up and goes home.
   @override
   void onInterrupted(EnemyFighter enemy, BattleState battle) {
     if (enemy.stage == _walking) enemy.stage = _returning;
+  }
+
+  /// Blocked this long on the way back: it climbs onto any free panel of its
+  /// side instead.
+  static const stuckTicks = ticksPerSecond;
+
+  /// Back toward its side at the walk's own pace, one panel right every
+  /// [walkStepTicks], stopping on the first panel it may stand on (its own
+  /// side or a neutral one), at once if it already stands on one. A unit or
+  /// a hole ahead makes it sidestep to a row whose panel ahead is free, or
+  /// wait; [EnemyFighter.attackTimer] counts the blocked steps.
+  void _walkBack(EnemyFighter enemy, BattleState battle) {
+    bool home() => canStand(Team.enemy, battle.ownerAt(enemy.pos));
+    if (home()) {
+      _settle(enemy);
+      return;
+    }
+    if (enemy.moveTimer-- > 0) return;
+    enemy.moveTimer = walkStepTicks - 1;
+    bool free(GridPos p) =>
+        p.inBounds && battle.panelAt(p).walkable && battle.unitAt(p) == null;
+    const ahead = GridPos(1, 0);
+    final sides = [const GridPos(0, 1), const GridPos(0, -1)]
+      ..shuffle(battle.random);
+    for (final step in [ahead, ...sides]) {
+      final next = enemy.pos + step;
+      if (!free(next) || (step != ahead && !free(next + ahead))) continue;
+      battle.stepOver(enemy, next);
+      enemy.attackTimer = 0;
+      if (home()) _settle(enemy);
+      return;
+    }
+    if (++enemy.attackTimer * walkStepTicks < stuckTicks) return;
+    final spots = _freeEnemyPanels(battle);
+    if (spots.isEmpty) return;
+    enemy.pos = spots[battle.random.nextInt(spots.length)];
+    _settle(enemy);
+  }
+
+  /// Back on its side: the cycle starts over from here.
+  void _settle(EnemyFighter enemy) {
+    enemy
+      ..home = null
+      ..aim = null
+      ..attackTimer = 0
+      ..moveTimer = wanderTicks
+      ..stage = _wandering;
   }
 
   /// One panel toward the spot right of [EnemyFighter.aim] every
@@ -1123,11 +1194,92 @@ class GruntMeleeBehavior extends EnemyBehavior {
       if (enemy.pos != spot) return;
     }
     enemy.stage = _returning;
-    final cells = _reached(aim);
+    _slash(enemy, battle, aim);
+  }
+}
+
+/// Nativo Campeão: the ET Guerreiro's walk-up slash, alternating two cuts.
+/// Corte Vertical is the Guerreiro's own (the player's panel and the one
+/// behind it, drawn as the Arma de Haste's slash); Corte Horizontal hits the
+/// player's whole column, 3 panels tall, drawn as the Espada's slash. Both
+/// are swung leftward. [EnemyFighter.countdown] counts the cuts thrown:
+/// even is vertical, odd horizontal.
+class ChampionBehavior extends GruntMeleeBehavior {
+  const ChampionBehavior() : super(reach: 2, wanderTicks: 20, flee: true);
+
+  static const damage = 25;
+
+  @override
+  List<EnemyAttack> attacks(EnemyDef def) => const [
+    EnemyAttack(AttackKind.melee, damage),
+  ];
+
+  bool _horizontal(EnemyFighter enemy) => enemy.countdown.isOdd;
+
+  @override
+  int get _hitDamage => damage;
+
+  @override
+  List<GridPos> _reached(EnemyFighter enemy, GridPos aim) => _horizontal(enemy)
+      ? [
+          for (var dy = -1; dy <= 1; dy++)
+            if (aim + GridPos(0, dy) case final cell when cell.inBounds) cell,
+        ]
+      : super._reached(enemy, aim);
+
+  @override
+  void _slash(EnemyFighter enemy, BattleState battle, GridPos aim) {
+    if (!_horizontal(enemy)) {
+      super._slash(enemy, battle, aim);
+      enemy.countdown++;
+      return;
+    }
+    final cells = _reached(enemy, aim);
+    enemy.countdown++;
     battle.schedule(enemy, cells, minWarnTicks, () {
+      GruntMeleeBehavior._hold(enemy);
+      battle.flashes.add(HitFlash.mirrored(aim, FlashKind.slash));
       for (final cell in cells) {
-        battle.strike(cell, damage, Team.player, enemy.element);
+        battle.strike(cell, damage, Team.player, enemy.element, flash: false);
       }
+    });
+  }
+}
+
+/// Drone Laser: darts around its side every [moveTicks] and, every
+/// [cycleTicks], locks onto the panel the player stands on. After a warning
+/// it fires a red laser from itself to that panel, wherever the player is
+/// by then.
+class LaserDroneBehavior extends EnemyBehavior {
+  const LaserDroneBehavior();
+
+  @override
+  List<EnemyAttack> attacks(EnemyDef def) => const [
+    EnemyAttack(AttackKind.beam, damage),
+  ];
+
+  static const moveTicks = 12;
+  static const cycleTicks = 3 * ticksPerSecond;
+  static const lockTicks = basicWarnTicks;
+  static const damage = 15;
+
+  @override
+  void onBattleStart(EnemyFighter enemy) => enemy.timer = cycleTicks ~/ 2;
+
+  @override
+  int? attackCycle(EnemyFighter enemy) => cycleTicks;
+
+  @override
+  void tick(EnemyFighter enemy, BattleState battle) {
+    _wander(enemy, battle, moveTicks);
+    if (enemy.timer-- > 0) return;
+    enemy.timer = cycleTicks;
+    final aim = battle.aimPos;
+    battle.schedule(enemy, [aim], lockTicks, () {
+      battle.zaps.add(
+        Zap(aim, from: enemy.pos, style: ZapStyle.redLaser, length: 10),
+      );
+      battle.strike(aim, damage, Team.player, enemy.element);
     });
   }
 }
@@ -1266,7 +1418,7 @@ class GruntArtilleryBehavior extends EnemyBehavior {
         enemy.element,
         explosion: true,
       ),
-      lob: Lob.mortar,
+      lob: Lob.rocket,
     );
   }
 }
@@ -1839,8 +1991,9 @@ class PortalBehavior extends EnemyBehavior {
 ///   [overheatTicks];
 /// - Chamado da Tribo: an ET Guerreiro or ET Atirador joins him.
 /// He starts behind 2 Totens and can't be hurt while one stands; they come
-/// back [totemReturn] after the last falls. Below half HP (Fúria) he takes
-/// column 2, attacks faster, sends two crescents and his totems are tougher.
+/// back [totemReturn] after the last falls. Below half HP (Fúria) he steals
+/// area like Roubo de Área, for his side (see [BattleState.enemyStealArea]),
+/// attacks faster, sends two crescents and his totems are tougher.
 class TribeKingBehavior extends EnemyBehavior {
   const TribeKingBehavior();
 
@@ -1925,13 +2078,7 @@ class TribeKingBehavior extends EnemyBehavior {
 
   void _rage(EnemyFighter enemy, BattleState battle) {
     enemy.stage = 1;
-    battle.setColumnOwner(playerColumns - 1, Team.enemy);
-    for (final cell in _column(playerColumns - 1)) {
-      final unit = battle.unitAt(cell);
-      if (unit != null && unit.team == Team.player) {
-        battle.displace(unit, -1, 0, 1);
-      }
-    }
+    battle.enemyStealArea();
   }
 
   /// One crescent, [delay] ticks late: all rows but a free one, from the

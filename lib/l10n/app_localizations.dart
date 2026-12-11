@@ -502,11 +502,23 @@ abstract class AppLocalizations {
   /// **'Besta Saltadora'**
   String get enemyLeaperName;
 
+  /// Nome do inimigo (Enemies.laserDrone), mostrado no HUD da batalha e no Compêndio.
+  ///
+  /// In pt, this message translates to:
+  /// **'Drone Laser'**
+  String get enemyLaserDroneName;
+
   /// Nome do inimigo (Enemies.ruinGolem), mostrado no HUD da batalha e no Compêndio.
   ///
   /// In pt, this message translates to:
   /// **'Golem das Ruínas'**
   String get enemyRuinGolemName;
+
+  /// Nome do inimigo (Enemies.etChampion), mostrado no HUD da batalha e no Compêndio.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nativo Campeão'**
+  String get enemyEtChampionName;
 
   /// Nome do inimigo (Enemies.priestess), mostrado no HUD da batalha e no Compêndio.
   ///
@@ -820,6 +832,12 @@ abstract class AppLocalizations {
   /// **'Besta nativa que ataca com longos saltos.'**
   String get bestiaryLeaperDesc;
 
+  /// Compêndio: como o inimigo laserDrone luta. Caixa pequena; números entre parênteses são dano.
+  ///
+  /// In pt, this message translates to:
+  /// **'Drone de vigilância das ruínas. Muito ágil, trava a mira no seu painel e dispara um laser (15).'**
+  String get bestiaryLaserDroneDesc;
+
   /// Compêndio: como o inimigo etRider luta. Caixa pequena; números entre parênteses são dano.
   ///
   /// In pt, this message translates to:
@@ -831,6 +849,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Antigo construto das ruínas, demole tudo ao seu redor.'**
   String get bestiaryRuinGolemDesc;
+
+  /// Compêndio: como o inimigo etChampion luta. Caixa pequena; números entre parênteses são dano.
+  ///
+  /// In pt, this message translates to:
+  /// **'Guerreiro veterano da tribo. Alterna um corte que alcança 2 painéis em linha e outro que varre a coluna inteira (25).'**
+  String get bestiaryEtChampionDesc;
 
   /// Compêndio: como o inimigo priestess luta. Caixa pequena; números entre parênteses são dano.
   ///
@@ -4582,6 +4606,12 @@ abstract class AppLocalizations {
   /// **'Salta no seu painel (20). Saia dele.'**
   String get manualFoeLeaper;
 
+  /// No description provided for @manualFoeLaserDrone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trava no seu painel e dispara um laser (15). Saia dele.'**
+  String get manualFoeLaserDrone;
+
   /// No description provided for @manualFoeEtRider.
   ///
   /// In pt, this message translates to:
@@ -4593,6 +4623,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Racha sua coluna. Acerte o punho.'**
   String get manualFoeRuinGolem;
+
+  /// No description provided for @manualFoeEtChampion.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alterna corte de 2 painéis e corte de coluna.'**
+  String get manualFoeEtChampion;
 
   /// No description provided for @manualFoePriestess.
   ///
@@ -5553,6 +5589,60 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Novo jogo'**
   String get menuNewGame;
+
+  /// Botão do menu inicial e título da tela de teste de combate: escolhe um deck inicial e inimigos e luta contra eles.
+  ///
+  /// In pt, this message translates to:
+  /// **'Arena'**
+  String get menuArena;
+
+  /// Barra de título da janela com os inimigos escolhidos na Arena (depois de '> '), em maiúsculas. Caixa estreita.
+  ///
+  /// In pt, this message translates to:
+  /// **'INIMIGOS · {count}/{max}'**
+  String arenaFoesTitle(int count, int max);
+
+  /// Barra de título da lista de todos os inimigos na Arena (depois de '> '), em maiúsculas.
+  ///
+  /// In pt, this message translates to:
+  /// **'BESTIÁRIO'**
+  String get arenaListTitle;
+
+  /// Dica na Arena, sob os inimigos escolhidos. Caixa estreita.
+  ///
+  /// In pt, this message translates to:
+  /// **'Até 3 inimigos, ou 1 chefe sozinho. Toque num escolhido para tirá-lo.'**
+  String get arenaHint;
+
+  /// Na lista de inimigos da Arena, quando nenhum foi desbloqueado no Compêndio.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum inimigo registrado no Compêndio ainda. Lute em uma missão para desbloqueá-los.'**
+  String get arenaNoFoes;
+
+  /// Arena: nome do deck DRAFT, montado com {count} recompensas de carta antes de cada luta.
+  ///
+  /// In pt, this message translates to:
+  /// **'Draft · {count} cartas'**
+  String arenaDraftName(int count);
+
+  /// Arena: título de cada recompensa de carta do DRAFT.
+  ///
+  /// In pt, this message translates to:
+  /// **'Draft ({index}/{total})'**
+  String arenaDraftTitle(int index, int total);
+
+  /// Botão da Arena: começa a luta com o deck e os inimigos escolhidos.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lutar'**
+  String get arenaFight;
+
+  /// Botão da pausa numa luta da Arena: sai da luta e volta à tela da Arena.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sair da arena'**
+  String get arenaLeave;
 
   /// Botão do menu inicial: abre o compêndio de cartas, relíquias e inimigos.
   ///

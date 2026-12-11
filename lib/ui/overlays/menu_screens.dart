@@ -59,6 +59,7 @@ class MenuOverlay extends StatelessWidget {
     final buttons = [
       if (game.savedRun != null) (l10n.commonContinue, game.continueRun),
       (l10n.menuNewGame, game.startNewRun),
+      (l10n.menuArena, game.openArena),
       (l10n.menuCompendium, game.openCompendium),
       (l10n.commonManual, game.openManual),
       (l10n.commonSettings, game.openSettings),

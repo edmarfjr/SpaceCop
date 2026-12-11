@@ -40,8 +40,7 @@ import 'package:starcop/domain/grid.dart';
   }
   expect(played, copies);
   // Wait for a new hand, then time until the next one.
-  bool newHand() =>
-      battle.events.any((e) => e.kind == BattleEventKind.newHand);
+  bool newHand() => battle.events.any((e) => e.kind == BattleEventKind.newHand);
   for (var g = 0; g < 2000; g++) {
     battle.tick();
     if (newHand()) break;

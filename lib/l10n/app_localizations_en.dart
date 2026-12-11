@@ -218,7 +218,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enemyLeaperName => 'Leaping Beast';
 
   @override
+  String get enemyLaserDroneName => 'Laser Drone';
+
+  @override
   String get enemyRuinGolemName => 'Ruin Golem';
+
+  @override
+  String get enemyEtChampionName => 'Native Champion';
 
   @override
   String get enemyPriestessName => 'Native Priestess';
@@ -394,12 +400,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bestiaryLeaperDesc => 'Native beast that attacks with long leaps.';
 
   @override
+  String get bestiaryLaserDroneDesc =>
+      'Surveillance drone of the ruins. Very agile, it locks onto your panel and fires a laser (15).';
+
+  @override
   String get bestiaryEtRiderDesc =>
       'Native riding a beast of burden. Watch out for its charges.';
 
   @override
   String get bestiaryRuinGolemDesc =>
       'Ancient construct of the ruins that demolishes everything around it.';
+
+  @override
+  String get bestiaryEtChampionDesc =>
+      'Veteran tribe warrior. Alternates a cut reaching 2 panels in a row and one sweeping the whole column (25).';
 
   @override
   String get bestiaryPriestessDesc =>
@@ -2544,10 +2558,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get manualFoeLeaper => 'Leaps onto your panel (20). Get off it.';
 
   @override
+  String get manualFoeLaserDrone =>
+      'Locks onto your panel and fires a laser (15). Get off it.';
+
+  @override
   String get manualFoeEtRider => '2 panels. Only charges down your row.';
 
   @override
   String get manualFoeRuinGolem => 'Cracks your column. Hit the fist.';
+
+  @override
+  String get manualFoeEtChampion =>
+      'Alternates a 2-panel cut and a column cut.';
 
   @override
   String get manualFoePriestess => 'Teleports and makes frail copies.';
@@ -3087,6 +3109,41 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get menuNewGame => 'New game';
+
+  @override
+  String get menuArena => 'Arena';
+
+  @override
+  String arenaFoesTitle(int count, int max) {
+    return 'ENEMIES · $count/$max';
+  }
+
+  @override
+  String get arenaListTitle => 'BESTIARY';
+
+  @override
+  String get arenaHint =>
+      'Up to 3 enemies, or 1 boss alone. Tap a picked one to remove it.';
+
+  @override
+  String get arenaNoFoes =>
+      'No enemies registered in the Compendium yet. Fight in a mission to unlock them.';
+
+  @override
+  String arenaDraftName(int count) {
+    return 'Draft · $count cards';
+  }
+
+  @override
+  String arenaDraftTitle(int index, int total) {
+    return 'Draft ($index/$total)';
+  }
+
+  @override
+  String get arenaFight => 'Fight';
+
+  @override
+  String get arenaLeave => 'Leave arena';
 
   @override
   String get menuCompendium => 'Compendium';

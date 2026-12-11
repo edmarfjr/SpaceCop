@@ -219,7 +219,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get enemyLeaperName => 'Besta Saltadora';
 
   @override
+  String get enemyLaserDroneName => 'Drone Laser';
+
+  @override
   String get enemyRuinGolemName => 'Golem das Ruínas';
+
+  @override
+  String get enemyEtChampionName => 'Nativo Campeão';
 
   @override
   String get enemyPriestessName => 'Sacerdotisa Nativa';
@@ -395,12 +401,20 @@ class AppLocalizationsPt extends AppLocalizations {
   String get bestiaryLeaperDesc => 'Besta nativa que ataca com longos saltos.';
 
   @override
+  String get bestiaryLaserDroneDesc =>
+      'Drone de vigilância das ruínas. Muito ágil, trava a mira no seu painel e dispara um laser (15).';
+
+  @override
   String get bestiaryEtRiderDesc =>
       'Nativo que cavalga uma besta de carga, cuidado com suas investidas.';
 
   @override
   String get bestiaryRuinGolemDesc =>
       'Antigo construto das ruínas, demole tudo ao seu redor.';
+
+  @override
+  String get bestiaryEtChampionDesc =>
+      'Guerreiro veterano da tribo. Alterna um corte que alcança 2 painéis em linha e outro que varre a coluna inteira (25).';
 
   @override
   String get bestiaryPriestessDesc =>
@@ -2567,10 +2581,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get manualFoeLeaper => 'Salta no seu painel (20). Saia dele.';
 
   @override
+  String get manualFoeLaserDrone =>
+      'Trava no seu painel e dispara um laser (15). Saia dele.';
+
+  @override
   String get manualFoeEtRider => '2 painéis. Só investe pela sua linha.';
 
   @override
   String get manualFoeRuinGolem => 'Racha sua coluna. Acerte o punho.';
+
+  @override
+  String get manualFoeEtChampion =>
+      'Alterna corte de 2 painéis e corte de coluna.';
 
   @override
   String get manualFoePriestess => 'Teleporta e cria cópias frágeis.';
@@ -3119,6 +3141,41 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get menuNewGame => 'Novo jogo';
+
+  @override
+  String get menuArena => 'Arena';
+
+  @override
+  String arenaFoesTitle(int count, int max) {
+    return 'INIMIGOS · $count/$max';
+  }
+
+  @override
+  String get arenaListTitle => 'BESTIÁRIO';
+
+  @override
+  String get arenaHint =>
+      'Até 3 inimigos, ou 1 chefe sozinho. Toque num escolhido para tirá-lo.';
+
+  @override
+  String get arenaNoFoes =>
+      'Nenhum inimigo registrado no Compêndio ainda. Lute em uma missão para desbloqueá-los.';
+
+  @override
+  String arenaDraftName(int count) {
+    return 'Draft · $count cartas';
+  }
+
+  @override
+  String arenaDraftTitle(int index, int total) {
+    return 'Draft ($index/$total)';
+  }
+
+  @override
+  String get arenaFight => 'Lutar';
+
+  @override
+  String get arenaLeave => 'Sair da arena';
 
   @override
   String get menuCompendium => 'Compêndio';

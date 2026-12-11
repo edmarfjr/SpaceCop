@@ -351,13 +351,14 @@ enum Lob {
   molotov,
 
   /// A missile leaving a smoke trail (Foguete Teleguiado, the Tanque de
-  /// Guerra's missiles).
+  /// Guerra's missiles, the Capanga de Artilharia's and the Artilharia
+  /// Autônoma's shells).
   rocket,
 
   /// A stick grenade (Capanga Granada, Capanga de Duas Cabeças).
   stickGrenade,
 
-  /// A mortar shell (Capanga Artilharia).
+  /// A mortar shell (no enemy throws one for now).
   mortar,
 
   /// The owner itself leaps along the arc (Saltador).
@@ -385,6 +386,10 @@ class _Scheduled {
   final void Function() action;
   final Lob lob;
   final List<GridPos> cells;
+
+  /// Something leaves the owner's hands along the arc (not the owner
+  /// itself leaping, [Lob.self]).
+  bool get thrown => lob != Lob.none && lob != Lob.self;
 
   /// The card the player threw [lob] with.
   final ChipDef? chip;
@@ -754,6 +759,9 @@ enum ZapStyle {
   /// A white laser with red edges (Laser de Varredura).
   laser,
 
+  /// An all-red laser from [Zap.from] to its panel (Drone Laser).
+  redLaser,
+
   /// A chain to the target pulled in (Gancho).
   chain,
 
@@ -841,12 +849,22 @@ enum FlashHeight {
 class HitFlash {
   HitFlash(this.pos, [this.kind = FlashKind.explosion, this.element])
     : height = FlashHeight.body,
-      shot = null;
+      shot = null,
+      mirrored = false;
+
+  /// A slash swung leftward, by an enemy at the player: the art flipped
+  /// and laid out toward the left of [pos] instead of the right.
+  HitFlash.mirrored(this.pos, this.kind)
+    : height = FlashHeight.body,
+      shot = null,
+      element = null,
+      mirrored = true;
 
   /// On the panel itself (see [FlashHeight.ground]).
   HitFlash.ground(this.pos, [this.kind = FlashKind.explosion, this.element])
     : height = FlashHeight.ground,
-      shot = null;
+      shot = null,
+      mirrored = false;
 
   /// Where [shot] flew (see [FlashHeight.shot]).
   HitFlash.atShot(
@@ -854,7 +872,8 @@ class HitFlash {
     this.pos, [
     this.kind = FlashKind.explosion,
     this.element,
-  ]) : height = FlashHeight.shot;
+  ]) : height = FlashHeight.shot,
+       mirrored = false;
 
   /// Long enough for the 4-frame explosion.
   static int lifetime = 8;
@@ -868,6 +887,9 @@ class HitFlash {
 
   /// Tints it in this element's color; null keeps the art's.
   final Element? element;
+
+  /// Swung leftward (see [HitFlash.mirrored]).
+  final bool mirrored;
   int ticksLeft = lifetime;
 }
 
@@ -1498,12 +1520,14 @@ class BattleState {
     }
     telegraphs.removeWhere((t) => t.ticksLeft <= 0);
     for (final action in List.of(_scheduled)) {
-      if (--action.ticksLeft > 0) continue;
+      if (--action.ticksLeft == action.flightTicks) _throwPose(action);
+      if (action.ticksLeft > 0) continue;
       _scheduled.remove(action);
       final owner = action.owner;
       if (owner is EnemyFighter) {
         owner.pendingAttacks--;
-        owner.attackPose = attackPoseTicks;
+        // Thrown attacks showed it on the throw instead.
+        if (!action.thrown) owner.attackPose = attackPoseTicks;
       }
       // Attacks from inside a smoke cloud fizzle.
       if (owner != null && (owner.isDead || inSmoke(owner))) continue;
@@ -1563,8 +1587,27 @@ class BattleState {
     ChipDef? chip,
   }) {
     if (telegraph) warn(cells, ticks, kind, owner);
-    _scheduled.add(_Scheduled(owner, ticks, action, lob, cells.toList(), chip));
+    final scheduled = _Scheduled(
+      owner,
+      ticks,
+      action,
+      lob,
+      cells.toList(),
+      chip,
+    );
+    _scheduled.add(scheduled);
     if (owner is EnemyFighter) owner.pendingAttacks++;
+    // A warning no longer than the flight: thrown right away.
+    if (scheduled.ticksLeft == scheduled.flightTicks) _throwPose(scheduled);
+  }
+
+  /// An enemy takes its attack pose as it throws [action]'s lob, not when
+  /// the lob lands.
+  void _throwPose(_Scheduled action) {
+    final owner = action.owner;
+    if (action.thrown && owner is EnemyFighter) {
+      owner.attackPose = attackPoseTicks;
+    }
   }
 
   /// The player lobs [lob] at [cell], thrown with [chip] (drawn as the
@@ -2441,6 +2484,22 @@ class BattleState {
     }
     final x = _frontStealColumn();
     if (x == null) return;
+    // Taking back its own side also returns the neutral panels the enemy
+    // pushed into (see [enemyStealArea]).
+    if (x < playerColumns) {
+      for (var c = 0; c < gridColumns; c++) {
+        for (var y = 0; y < gridRows; y++) {
+          final cell = GridPos(c, y);
+          final panel = panelAt(cell);
+          if (cell.homeSide != Team.neutral || panel.owner != Team.enemy) {
+            continue;
+          }
+          panel
+            ..owner = Team.neutral
+            ..ownerTimer = 0;
+        }
+      }
+    }
     // The enemy column behind the neutral strip turns neutral.
     final behind = x + neutralColumns;
     if (x == playerColumns && behind < gridColumns) {
@@ -2467,6 +2526,49 @@ class BattleState {
     }
     for (final enemy in List.of(enemies)) {
       enemy.def.behavior.onAreaStolen(enemy, this, x);
+    }
+  }
+
+  /// Roubo de Área in reverse, for enemies: pushes the neutral strip one
+  /// column toward the player. The first column (from the right) not owned
+  /// by the enemy becomes theirs and the player column right in front of the
+  /// neutral strip turns neutral, both for [ticks] (0 = for good). Player
+  /// units standing in the taken column are pushed back; panels still
+  /// occupied after the push stay the player's.
+  void enemyStealArea([int ticks = 0]) {
+    int? x;
+    for (var c = gridColumns - 1; c >= 0 && x == null; c--) {
+      for (var y = 0; y < gridRows; y++) {
+        if (ownerAt(GridPos(c, y)) != Team.enemy) {
+          x = c;
+          break;
+        }
+      }
+    }
+    if (x == null) return;
+    int timerFor(GridPos cell) =>
+        cell.homeSide == panelAt(cell).owner ? 0 : ticks;
+    // The player column in front of the neutral strip turns neutral.
+    final front = x - neutralColumns;
+    if (x == enemyColumn0 - 1 && front >= 0) {
+      for (var y = 0; y < gridRows; y++) {
+        final cell = GridPos(front, y);
+        final panel = panelAt(cell);
+        if (panel.owner != Team.player) continue;
+        panel.owner = Team.neutral;
+        panel.ownerTimer = timerFor(cell);
+      }
+    }
+    for (var y = 0; y < gridRows; y++) {
+      final unit = unitAt(GridPos(x, y));
+      if (unit == null || unit.team != Team.player) continue;
+      displace(unit, -1, 0, 1);
+    }
+    for (var y = 0; y < gridRows; y++) {
+      final cell = GridPos(x, y);
+      if (unitAt(cell)?.team == Team.player) continue;
+      panelAt(cell).owner = Team.enemy;
+      panelAt(cell).ownerTimer = timerFor(cell);
     }
   }
 

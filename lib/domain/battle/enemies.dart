@@ -421,6 +421,14 @@ abstract final class Enemies {
     behavior: LeaperBehavior(),
   );
 
+  /// Fast and fragile: locks onto the player's panel and lasers it.
+  static const laserDrone = EnemyDef(
+    nameId: EnemyName.laserDrone,
+    kind: EnemyKind.machine,
+    hp: 35,
+    behavior: LaserDroneBehavior(),
+  );
+
   // Second mission elites.
 
   /// The Colosso's moves, scaled down to an elite.
@@ -431,6 +439,13 @@ abstract final class Enemies {
     footprint: [GridPos(0, 0), GridPos(0, 1)],
     pushable: false,
     behavior: ColossusBehavior(),
+  );
+
+  /// The ET Guerreiro's veteran: alternates a 2-panel and a 3-row cut.
+  static const etChampion = EnemyDef(
+    nameId: EnemyName.etChampion,
+    hp: 140,
+    behavior: ChampionBehavior(),
   );
 
   static const priestess = EnemyDef(
@@ -638,6 +653,7 @@ abstract final class Enemies {
     etHealer,
     sentinel,
     leaper,
+    laserDrone,
   ];
 
   static const shadowBasics = [shadowGun, shadowFly, shadowJumper, shadowNest];
@@ -657,7 +673,7 @@ abstract final class Encounters {
   /// Column the enemy may stand in, at least: the fixed and back-line ones
   /// stay at the back. The Capanga Artilharia stands anywhere, so it
   /// doesn't wall in the CyberGalo patrolling the back column.
-  static int _minX(EnemyDef def) => switch (def) {
+  static int minColumn(EnemyDef def) => switch (def) {
     Enemies.cannon || Enemies.sentinel || Enemies.rooster => 5,
     Enemies.gruntDuck ||
     Enemies.sentry ||
@@ -689,7 +705,7 @@ abstract final class Encounters {
     while (spawns.length < count) {
       final def = draw();
       if (def == Enemies.etHealer) count = 2;
-      final minX = _minX(def);
+      final minX = minColumn(def);
       GridPos pos;
       do {
         pos = GridPos(
@@ -710,6 +726,9 @@ abstract final class Encounters {
       ]),
       (_) => const Encounter([EnemySpawn(Enemies.ruinGolem, GridPos(4, 0))]),
       (_) => const Encounter([EnemySpawn(Enemies.priestess, GridPos(4, 1))]),
+      (random) => Encounter([
+        EnemySpawn(Enemies.etChampion, GridPos(4, random.nextInt(gridRows))),
+      ]),
       (_) => const Encounter([
         EnemySpawn(Enemies.portal, GridPos(5, 1)),
         EnemySpawn(Enemies.etShieldBearer, GridPos(4, 1)),
@@ -807,7 +826,9 @@ enum EnemyName {
   sentinel,
   scarab,
   leaper,
+  laserDrone,
   ruinGolem,
+  etChampion,
   priestess,
   portal,
   tribeKing,
@@ -864,7 +885,9 @@ enum EnemyName {
     EnemyName.sentinel => tr.enemySentinelName,
     EnemyName.scarab => tr.enemyScarabName,
     EnemyName.leaper => tr.enemyLeaperName,
+    EnemyName.laserDrone => tr.enemyLaserDroneName,
     EnemyName.ruinGolem => tr.enemyRuinGolemName,
+    EnemyName.etChampion => tr.enemyEtChampionName,
     EnemyName.priestess => tr.enemyPriestessName,
     EnemyName.portal => tr.enemyPortalName,
     EnemyName.tribeKing => tr.enemyTribeKingName,

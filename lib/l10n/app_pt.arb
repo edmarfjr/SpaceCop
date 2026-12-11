@@ -233,9 +233,17 @@
   "@enemyLeaperName": {
     "description": "Nome do inimigo (Enemies.leaper), mostrado no HUD da batalha e no Compêndio."
   },
+  "enemyLaserDroneName": "Drone Laser",
+  "@enemyLaserDroneName": {
+    "description": "Nome do inimigo (Enemies.laserDrone), mostrado no HUD da batalha e no Compêndio."
+  },
   "enemyRuinGolemName": "Golem das Ruínas",
   "@enemyRuinGolemName": {
     "description": "Nome do inimigo (Enemies.ruinGolem), mostrado no HUD da batalha e no Compêndio."
+  },
+  "enemyEtChampionName": "Nativo Campeão",
+  "@enemyEtChampionName": {
+    "description": "Nome do inimigo (Enemies.etChampion), mostrado no HUD da batalha e no Compêndio."
   },
   "enemyPriestessName": "Sacerdotisa Nativa",
   "@enemyPriestessName": {
@@ -445,6 +453,10 @@
   "@bestiaryLeaperDesc": {
     "description": "Compêndio: como o inimigo leaper luta. Caixa pequena; números entre parênteses são dano."
   },
+  "bestiaryLaserDroneDesc": "Drone de vigilância das ruínas. Muito ágil, trava a mira no seu painel e dispara um laser (15).",
+  "@bestiaryLaserDroneDesc": {
+    "description": "Compêndio: como o inimigo laserDrone luta. Caixa pequena; números entre parênteses são dano."
+  },
   "bestiaryEtRiderDesc": "Nativo que cavalga uma besta de carga, cuidado com suas investidas.",
   "@bestiaryEtRiderDesc": {
     "description": "Compêndio: como o inimigo etRider luta. Caixa pequena; números entre parênteses são dano."
@@ -452,6 +464,10 @@
   "bestiaryRuinGolemDesc": "Antigo construto das ruínas, demole tudo ao seu redor.",
   "@bestiaryRuinGolemDesc": {
     "description": "Compêndio: como o inimigo ruinGolem luta. Caixa pequena; números entre parênteses são dano."
+  },
+  "bestiaryEtChampionDesc": "Guerreiro veterano da tribo. Alterna um corte que alcança 2 painéis em linha e outro que varre a coluna inteira (25).",
+  "@bestiaryEtChampionDesc": {
+    "description": "Compêndio: como o inimigo etChampion luta. Caixa pequena; números entre parênteses são dano."
   },
   "bestiaryPriestessDesc": "Sacerdotisa dos nativos, cria ilusões e se mistura entre elas.",
   "@bestiaryPriestessDesc": {
@@ -2977,8 +2993,10 @@
   "manualFoeSentinel": "Varre suas fileiras com laser.",
   "manualFoeScarab": "Em trio. Ao seu lado, pisca e explode em cruz.",
   "manualFoeLeaper": "Salta no seu painel (20). Saia dele.",
+  "manualFoeLaserDrone": "Trava no seu painel e dispara um laser (15). Saia dele.",
   "manualFoeEtRider": "2 painéis. Só investe pela sua linha.",
   "manualFoeRuinGolem": "Racha sua coluna. Acerte o punho.",
+  "manualFoeEtChampion": "Alterna corte de 2 painéis e corte de coluna.",
   "manualFoePriestess": "Teleporta e cria cópias frágeis.",
   "manualFoePortal": "Solta guerreiros a cada poucos segundos.",
   "manualFoeTribeKing": "Invulnerável enquanto houver Totens.",
@@ -3455,6 +3473,63 @@
   "menuNewGame": "Novo jogo",
   "@menuNewGame": {
     "description": "Botão do menu inicial: começa uma run nova."
+  },
+  "menuArena": "Arena",
+  "@menuArena": {
+    "description": "Botão do menu inicial e título da tela de teste de combate: escolhe um deck inicial e inimigos e luta contra eles."
+  },
+  "arenaFoesTitle": "INIMIGOS · {count}/{max}",
+  "@arenaFoesTitle": {
+    "description": "Barra de título da janela com os inimigos escolhidos na Arena (depois de '> '), em maiúsculas. Caixa estreita.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "arenaListTitle": "BESTIÁRIO",
+  "@arenaListTitle": {
+    "description": "Barra de título da lista de todos os inimigos na Arena (depois de '> '), em maiúsculas."
+  },
+  "arenaHint": "Até 3 inimigos, ou 1 chefe sozinho. Toque num escolhido para tirá-lo.",
+  "@arenaHint": {
+    "description": "Dica na Arena, sob os inimigos escolhidos. Caixa estreita."
+  },
+  "arenaNoFoes": "Nenhum inimigo registrado no Compêndio ainda. Lute em uma missão para desbloqueá-los.",
+  "@arenaNoFoes": {
+    "description": "Na lista de inimigos da Arena, quando nenhum foi desbloqueado no Compêndio."
+  },
+  "arenaDraftName": "Draft · {count} cartas",
+  "@arenaDraftName": {
+    "description": "Arena: nome do deck DRAFT, montado com {count} recompensas de carta antes de cada luta.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "arenaDraftTitle": "Draft ({index}/{total})",
+  "@arenaDraftTitle": {
+    "description": "Arena: título de cada recompensa de carta do DRAFT.",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "arenaFight": "Lutar",
+  "@arenaFight": {
+    "description": "Botão da Arena: começa a luta com o deck e os inimigos escolhidos."
+  },
+  "arenaLeave": "Sair da arena",
+  "@arenaLeave": {
+    "description": "Botão da pausa numa luta da Arena: sai da luta e volta à tela da Arena."
   },
   "menuCompendium": "Compêndio",
   "@menuCompendium": {

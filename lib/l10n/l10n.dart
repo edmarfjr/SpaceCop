@@ -18,9 +18,7 @@ extension L10nContext on BuildContext {
 AppLocalizations get tr => L10n._current;
 
 abstract final class L10n {
-  static AppLocalizations _current = lookupAppLocalizations(
-    const Locale('pt'),
-  );
+  static AppLocalizations _current = lookupAppLocalizations(const Locale('pt'));
 
   /// Locales the game is translated to, the first one the default.
   static const supportedLocales = AppLocalizations.supportedLocales;
@@ -28,6 +26,5 @@ abstract final class L10n {
   static const delegates = AppLocalizations.localizationsDelegates;
 
   /// Switches [tr] to [locale]'s texts.
-  static void load(Locale locale) =>
-      _current = lookupAppLocalizations(locale);
+  static void load(Locale locale) => _current = lookupAppLocalizations(locale);
 }

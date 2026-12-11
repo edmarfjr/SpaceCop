@@ -285,13 +285,19 @@ class CardReward extends StatelessWidget {
     required this.game,
     required this.onPick,
     required this.onSkip,
+    this.onLeave,
   });
 
   final String title;
   final List<ChipDef> cards;
   final StarCopGame game;
   final ValueChanged<ChipDef> onPick;
-  final VoidCallback onSkip;
+
+  /// "Pular"; null hides it.
+  final VoidCallback? onSkip;
+
+  /// "Voltar", leaving the whole choice; null hides it.
+  final VoidCallback? onLeave;
 
   @override
   Widget build(BuildContext context) => ScreenPanel(
@@ -318,8 +324,14 @@ class CardReward extends StatelessWidget {
             label: context.l10n.pauseViewDeck,
             onPressed: game.showDeck,
           ),
-          const SizedBox(width: Space.xl),
-          PetButton(label: context.l10n.rewardSkip, onPressed: onSkip),
+          if (onSkip case final onSkip?) ...[
+            const SizedBox(width: Space.xl),
+            PetButton(label: context.l10n.rewardSkip, onPressed: onSkip),
+          ],
+          if (onLeave case final onLeave?) ...[
+            const SizedBox(width: Space.xl),
+            PetButton(label: context.l10n.commonBack, onPressed: onLeave),
+          ],
         ],
       ),
     ],
@@ -504,7 +516,12 @@ class _PickupOverlayState extends State<PickupOverlay> {
         cards: step.cards,
         game: game,
         onPick: (def) => setState(() => game.resolvePickup(reward: def)),
-        onSkip: () => setState(() => game.resolvePickup()),
+        // The Arena's DRAFT can't skip a card (its deck is all of them),
+        // only give up and go back to the Arena.
+        onSkip: game.drafting
+            ? null
+            : () => setState(() => game.resolvePickup()),
+        onLeave: game.drafting ? game.cancelArenaDraft : null,
       ),
     };
   }

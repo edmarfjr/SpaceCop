@@ -13,9 +13,7 @@ void main() {
       playerHp: 100,
       playerMaxHp: 100,
       deckCards: [ChipCard(Chips.shot)],
-      encounter: const Encounter([
-        EnemySpawn(Enemies.brute, GridPos(4, 1)),
-      ]),
+      encounter: const Encounter([EnemySpawn(Enemies.brute, GridPos(4, 1))]),
       random: Random(1),
     );
     final brute = battle.enemies.single;
