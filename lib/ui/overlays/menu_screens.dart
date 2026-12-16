@@ -73,7 +73,7 @@ class MenuOverlay extends StatelessWidget {
           width: 104,
           children: [
             for (final (i, (label, action)) in buttons.indexed)
-              PetButton(label: label, autofocus: i == 0, onPressed: action),
+              PetButton(label: label, onPressed: action),
           ],
         ),
       ],

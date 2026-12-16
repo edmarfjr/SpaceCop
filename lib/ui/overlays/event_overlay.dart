@@ -61,7 +61,6 @@ class _EventOverlayState extends State<EventOverlay> {
             _EventOptionButton(
               label: offer.label,
               reward: offer.description,
-              autofocus: i == 0,
               onPressed: () => game.pickOffer(offer),
             ),
         ],
@@ -128,7 +127,6 @@ class _EventOverlayState extends State<EventOverlay> {
             label: option.label,
             reward: option.reward,
             cost: option.cost,
-            autofocus: i == 0,
             onPressed: !option.available(game.run)
                 ? null
                 : () => option.pick != EventPick.none

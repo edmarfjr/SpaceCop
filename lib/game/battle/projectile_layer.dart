@@ -91,8 +91,12 @@ class ProjectileLayer extends Component with ParentIsA<GridComponent> {
     return (to.x >= from.x ? 1 : -1) * t * 2 * pi;
   }
 
-  static final _danger = Paint()
-    ..color = Pico.white
+  static final _dangerWhite = Paint()
+    ..color = Pico.yellow
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 2;
+  static final _dangerRed = Paint()
+    ..color = Pico.red
     ..style = PaintingStyle.stroke
     ..strokeWidth = 2;
   static final _terrain = Paint()
@@ -101,6 +105,8 @@ class ProjectileLayer extends Component with ParentIsA<GridComponent> {
     ..strokeWidth = 2;
 
   int _frame = 0;
+
+  Paint get _dangerPaint => (_frame ~/ 3).isEven ? _dangerWhite : _dangerRed;
 
   PlayerAttackArt? _art;
 
@@ -439,15 +445,16 @@ class ProjectileLayer extends Component with ParentIsA<GridComponent> {
   /// Outlines of the warned panels and of the panels enemy shots are on
   /// (the cart's warning), under the fighters.
   void _renderGround(Canvas canvas) {
+    final dangerPaint = _dangerPaint;
     for (final telegraph in battle.telegraphs) {
       canvas.drawRect(
         parent.cellRect(telegraph.pos).deflate(2),
-        telegraph.kind == TelegraphKind.damage ? _danger : _terrain,
+        telegraph.kind == TelegraphKind.damage ? dangerPaint : _terrain,
       );
     }
     for (final shot in battle.projectiles) {
       if (shot.team != Team.player) {
-        canvas.drawRect(parent.cellRect(shot.pos).deflate(2), _danger);
+        canvas.drawRect(parent.cellRect(shot.pos).deflate(2), dangerPaint);
       }
     }
   }

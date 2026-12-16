@@ -625,7 +625,7 @@ class _HeldCard extends StatelessWidget {
   final BattleWorld world;
   final GameSprites sprites;
 
-  static const double width = 80;
+  static const double width = 64;
 
   /// Hand inset from the screen's bottom-right corner.
   static const double _margin = 2;
@@ -641,7 +641,7 @@ class _HeldCard extends StatelessWidget {
     final right = (fromRight - width / 2).clamp(_margin, double.infinity);
     return Positioned(
       right: right,
-      bottom: _margin + _Hand.cardWidth * 1.5 + 4,
+      bottom: _margin + _Hand.cardWidth * 1.5,
       child: IgnorePointer(
         child: ChipCardView(
           def: card!.def,

@@ -124,7 +124,7 @@ class _ChipCardViewState extends State<ChipCardView> {
     final card = GestureDetector(
       onTap: withTap(onTap),
       child: Opacity(
-        opacity: widget.dimmed ? Fade.dimmed : 1,
+        opacity: widget.dimmed ? Fade.dimmed : 0.8,
         child: SizedBox(
           width: widget.width,
           height: _frame.height * scale,
