@@ -1106,6 +1106,8 @@ class GruntMeleeBehavior extends EnemyBehavior {
       GruntMeleeBehavior._hold(enemy);
       if (polearm) {
         battle.flashes.add(HitFlash.mirrored(aim, FlashKind.slashH));
+      }else{
+        battle.flashes.add(HitFlash.mirrored(aim, FlashKind.cut));
       }
       for (final cell in cells) {
         battle.strike(
@@ -1113,7 +1115,7 @@ class GruntMeleeBehavior extends EnemyBehavior {
           _hitDamage,
           Team.player,
           enemy.element,
-          flash: !polearm,
+          flash: false,
         );
       }
     });
@@ -1337,8 +1339,8 @@ class TwoHeadBehavior extends EnemyBehavior {
   static const grenadeStagger = 8;
   static const grenadeDamage = 10;
 
-  static const shootPose = 1;
-  static const tossPose = 2;
+  static const shootPose = 0;
+  static const tossPose = 1;
 
   @override
   void onBattleStart(EnemyFighter enemy) => enemy.timer = cycleTicks ~/ 2;

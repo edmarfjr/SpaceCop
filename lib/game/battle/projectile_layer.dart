@@ -297,36 +297,23 @@ class ProjectileLayer extends Component with ParentIsA<GridComponent> {
         continue;
       }
       if (flash.kind == FlashKind.cut) {
-        // Half the slash, leaning toward the panel it hits.
-        final cut = sprites.cut;
+        // Across its panel and the next one, centered between them.
         final frame =
             (HitFlash.lifetime - flash.ticksLeft) *
             sprites.cut.length ~/
             HitFlash.lifetime;
-        final at = parent.cellCenter(flash.pos) + Vector2(0, -24);
-        canvas
-          ..save()
-          ..translate(
-            at.x,
-            flash.pos.y < battle.player.pos.y ||
-                    flash.pos.y > battle.player.pos.y
-                ? at.y + 24
-                : at.y,
-          )
-          ..rotate(
-            flash.pos.y < battle.player.pos.y
-                ? -_cutAngle
-                : flash.pos.y > battle.player.pos.y
-                ? _cutAngle
-                : 0,
-          );
-        cut[frame.clamp(0, sprites.explosion.length - 1)].render(
+        // Swung leftward (an enemy's): its panel and the one left of it.
+        final side = flash.mirrored ? -1 : 1;
+        final from = parent.cellCenter(flash.pos);
+        final to =
+            parent.cellCenter(flash.pos) + Vector2(0, -40);
+        _drawSlash(
           canvas,
-          size: cut[frame.clamp(0, sprites.explosion.length - 1)].srcSize * 2,
-          anchor: Anchor.center,
-          overridePaint: tint,
+          sprites.cut[frame.clamp(0, sprites.explosion.length - 1)],
+          (from + to) / 2,
+          tint,
+          mirrored: flash.mirrored,
         );
-        canvas.restore();
         continue;
       }
       final frame =
