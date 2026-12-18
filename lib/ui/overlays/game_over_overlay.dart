@@ -85,7 +85,6 @@ class GameOverOverlay extends StatelessWidget {
               children: [
                 PetButton(
                   label: l10n.gameOverNewRun,
-                  autofocus: true,
                   onPressed: game.startNewRun,
                 ),
                 const SizedBox(width: Space.xl),

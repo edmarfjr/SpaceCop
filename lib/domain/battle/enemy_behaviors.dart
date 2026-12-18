@@ -1339,8 +1339,8 @@ class TwoHeadBehavior extends EnemyBehavior {
   static const grenadeStagger = 8;
   static const grenadeDamage = 10;
 
-  static const shootPose = 0;
-  static const tossPose = 1;
+  static const shootPose = 1;
+  static const tossPose = 2;
 
   @override
   void onBattleStart(EnemyFighter enemy) => enemy.timer = cycleTicks ~/ 2;

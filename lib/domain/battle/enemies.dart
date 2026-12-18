@@ -729,11 +729,10 @@ abstract final class Encounters {
       (random) => Encounter([
         EnemySpawn(Enemies.etChampion, GridPos(4, random.nextInt(gridRows))),
       ]),
-      (_) => const Encounter([
+     /* (_) => const Encounter([
         EnemySpawn(Enemies.portal, GridPos(5, 1)),
         EnemySpawn(Enemies.etShieldBearer, GridPos(4, 1)),
-      ]),
-    ],
+      ]),*/    ],
     3 => [
       (_) => const Encounter([EnemySpawn(Enemies.predator, GridPos(4, 1))]),
       (_) => const Encounter([EnemySpawn(Enemies.stalker, GridPos(4, 1))]),
